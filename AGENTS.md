@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Landing page lives in src/routes/index.tsx; colors/fonts are tokens in src/styles.css (ink/accent palette, Fraunces + Inter Tight). Why: single design system.
+- Per PRD Option A: Lovable owns frontend, sign-in and schema; the Python FastAPI backend is built elsewhere (Claude Code). Why: Lovable cannot host Python.
