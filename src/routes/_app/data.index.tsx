@@ -1,10 +1,11 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { Database } from "lucide-react";
 import { EmptyState } from "@/components/states/EmptyState";
 import { PageHeader } from "@/components/states/PageHeader";
 
 export const Route = createFileRoute("/_app/data/")({
-  head: () => ({ meta: [{ title: "Data — RetailInsight AI" }] }),
+  head: () => pageMeta("Data", "Manage sales datasets in your RetailInsight AI workspace."),
   component: Page,
 });
 

@@ -1,10 +1,11 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { LayoutDashboard } from "lucide-react";
 import { EmptyState } from "@/components/states/EmptyState";
 import { PageHeader } from "@/components/states/PageHeader";
 
 export const Route = createFileRoute("/_app/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — RetailInsight AI" }] }),
+  head: () => pageMeta("Dashboard", "Your retail business overview and active sales dataset."),
   component: Page,
 });
 

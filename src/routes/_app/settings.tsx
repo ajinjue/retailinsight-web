@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/states/PageHeader";
@@ -6,7 +7,7 @@ import { useSessionUser } from "@/hooks/use-session-user";
 import { useSignOut } from "@/hooks/use-sign-out";
 
 export const Route = createFileRoute("/_app/settings")({
-  head: () => ({ meta: [{ title: "Settings — RetailInsight AI" }] }),
+  head: () => pageMeta("Settings", "Manage your RetailInsight AI account settings."),
   component: Page,
 });
 

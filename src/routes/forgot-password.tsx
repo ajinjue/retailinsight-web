@@ -1,10 +1,11 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
 export const Route = createFileRoute("/forgot-password")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Forgot password — RetailInsight AI" }] }),
+  head: () => pageMeta("Forgot password", "Request a password reset for your RetailInsight AI account."),
   component: () => (
     <AuthCard
       title="Reset your password"

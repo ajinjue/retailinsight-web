@@ -2,9 +2,13 @@ import { useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { AppSidebar } from "./AppSidebar";
 import { TopBar } from "./TopBar";
+import { useBusinessProfile } from "@/hooks/use-business-profile";
+import { BusinessProfileForm } from "@/components/business/BusinessProfileForm";
+import { PageHeader } from "@/components/states/PageHeader";
 
-export function AppLayout({ children }: { children: ReactNode }) {
+export function AppLayout({ children, userId }: { children: ReactNode; userId: string }) {
   const [open, setOpen] = useState(false);
+  const { data: profile } = useBusinessProfile(userId);
   return (
     <div className="flex min-h-screen bg-app-bg font-sans">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 md:block">
@@ -17,8 +21,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </SheetContent>
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar onOpenMenu={() => setOpen(true)} />
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <TopBar onOpenMenu={() => setOpen(true)} businessName={profile?.business_name ?? null} />
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
+          {profile ? children : <>
+            <PageHeader title="Set up your business" description="Business Profile" />
+            <BusinessProfileForm userId={userId} onDone={() => {}} />
+          </>}
+        </main>
       </div>
     </div>
   );

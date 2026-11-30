@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { SignInForm } from "@/components/auth/SignInForm";
@@ -11,9 +12,9 @@ export const Route = createFileRoute("/sign-in")({
   },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
-    if (data.session) throw redirect({ to: "/dashboard" });
+    if (data.session && !data.session.user.is_anonymous) throw redirect({ to: "/dashboard" });
   },
-  head: () => ({ meta: [{ title: "Sign in — RetailInsight AI" }] }),
+  head: () => pageMeta("Sign in", "Sign in to your RetailInsight AI retail analytics workspace."),
   component: SignInPage,
 });
 

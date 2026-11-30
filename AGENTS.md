@@ -35,3 +35,7 @@ use the editor.
 - Protected pages live under src/routes/_app/ (pathless, ssr:false, beforeLoad getUser → /sign-in?redirect). Why: session is in localStorage.
 - App shell uses navy/teal/app-bg tokens in src/styles.css; landing keeps ink/accent until Phase 7. Why: user decision.
 - Import Supabase only from src/lib/supabase.ts (re-exports the generated client). Why: one entry point.
+- Business profile reads and writes live in a user-keyed Query hook, with shared Zod field validation; insert once and then update only editable fields. Why: keep ownership safe and the top bar consistent with confirmed saves.
+- The signed-in app layout displays onboarding instead of page content until an own profile exists; profile read errors never count as missing profiles. Why: cover every first-sign-in destination without extra redirects.
+- Currency and time-zone controls use fixed selection lists, with a validated browser time-zone default. Why: prevent free-text preference values.
+- Content routes use a shared metadata helper for app-specific titles and descriptions; the landing keeps its own metadata. Why: keep page previews complete without changing landing content.
