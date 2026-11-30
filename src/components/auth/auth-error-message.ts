@@ -1,4 +1,4 @@
-export const RATE_LIMIT_MESSAGE = "We've sent too many emails confirmations in the last hour. Please wait a few minutes and try again.";
+export const RATE_LIMIT_MESSAGE = "We've sent too many emails in the last hour. Please wait a few minutes and try again.";
 export const GENERIC_AUTH_MESSAGE = "Something went wrong. Please try again.";
 export const UNCONFIRMED_MESSAGE = "Your email is not confirmed yet. Open the confirmation link we sent you, then sign in.";
 export const INVALID_CREDENTIALS_MESSAGE = "Incorrect email or password.";
