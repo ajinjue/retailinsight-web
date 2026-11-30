@@ -3,7 +3,7 @@ export const GENERIC_AUTH_MESSAGE = "Something went wrong. Please try again.";
 export const UNCONFIRMED_MESSAGE = "Your email is not confirmed yet. Open the confirmation link we sent you, then sign in.";
 export const INVALID_CREDENTIALS_MESSAGE = "Incorrect email or password.";
 
-type AuthErrorLike = { message?: string; code?: string; status?: number };
+type AuthErrorLike = { message?: string | undefined; code?: string | undefined; status?: number | undefined };
 
 export function isRateLimited(err: AuthErrorLike): boolean {
   return err.status === 429 || err.code === "over_email_send_rate_limit" || /rate limit/i.test(err.message ?? "");
