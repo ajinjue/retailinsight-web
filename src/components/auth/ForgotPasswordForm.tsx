@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { FormMessage } from "./FormMessage";
+import { friendlyAuthError } from "./auth-error-message";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -20,7 +21,7 @@ export function ForgotPasswordForm() {
     });
     setBusy(false);
     if (err) {
-      setError(err.message);
+      setError(friendlyAuthError(err, "forgot-password"));
       return;
     }
     setSent(true);

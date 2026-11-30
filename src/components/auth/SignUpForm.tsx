@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { CheckEmailNotice } from "./CheckEmailNotice";
 import { FormMessage } from "./FormMessage";
+import { friendlyAuthError } from "./auth-error-message";
 
 export function SignUpForm() {
   const [email, setEmail] = useState("");
@@ -28,7 +29,7 @@ export function SignUpForm() {
     });
     setBusy(false);
     if (err) {
-      setError(err.message);
+      setError(friendlyAuthError(err, "sign-up"));
       return;
     }
     setSent(true);

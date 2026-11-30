@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { FormMessage } from "./FormMessage";
+import { friendlyAuthError } from "./auth-error-message";
 
 export function SignInForm({ redirectTo }: { redirectTo: string }) {
   const navigate = useNavigate();
@@ -20,10 +21,7 @@ export function SignInForm({ redirectTo }: { redirectTo: string }) {
     const { error: err } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (err) {
-      const unconfirmed = err.code === "email_not_confirmed" || /not confirmed/i.test(err.message);
-      setError(unconfirmed
-        ? "Your email is not confirmed yet. Open the confirmation link we sent you, then sign in."
-        : "Incorrect email or password.");
+      setError(friendlyAuthError(err, "sign-in"));
       return;
     }
     navigate({ to: redirectTo, replace: true });
