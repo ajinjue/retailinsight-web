@@ -4,3 +4,8 @@
 - [x] Top-bar business name and registered-user access.
 - [x] Verify available flows and provide manual test checklist (36 tests pass; signed-out desktop/mobile access checked).
 - [ ] Real signed-in onboarding, profile save/readback, and signed-in phone layout: blocked because user-managed Supabase sessions cannot be supplied by the test tools; manual checks required.
+
+# Landing page sign-in entry points
+- [x] Top-bar "Sign in" / "Create account" and CTA "Create a free account", with client-only session check and tests.
+- [x] "Go to dashboard" swap for signed-in registered users; 360 px and desktop layout checked in preview.
+- [ ] Sign-in and sign-up with a real account from the landing page: manual check required.
