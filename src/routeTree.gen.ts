@@ -10,33 +10,194 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignUpRouteImport } from './routes/sign-up'
+import { Route as AppBusinessProfileRouteImport } from './routes/_app/business-profile'
+import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppInsightsRouteImport } from './routes/_app/insights'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppAnalystIndexRouteImport } from './routes/_app/analyst.index'
+import { Route as AppAnalystConversationIdRouteImport } from './routes/_app/analyst.$conversationId'
+import { Route as AppDataIndexRouteImport } from './routes/_app/data.index'
+import { Route as AppDataDatasetIdRouteImport } from './routes/_app/data.$datasetId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppBusinessProfileRoute = AppBusinessProfileRouteImport.update({
+  id: '/business-profile',
+  path: '/business-profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInsightsRoute = AppInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnalystIndexRoute = AppAnalystIndexRouteImport.update({
+  id: '/analyst/',
+  path: '/analyst/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnalystConversationIdRoute =
+  AppAnalystConversationIdRouteImport.update({
+    id: '/analyst/$conversationId',
+    path: '/analyst/$conversationId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppDataIndexRoute = AppDataIndexRouteImport.update({
+  id: '/data/',
+  path: '/data/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDataDatasetIdRoute = AppDataDatasetIdRouteImport.update({
+  id: '/data/$datasetId',
+  path: '/data/$datasetId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/business-profile': typeof AppBusinessProfileRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/insights': typeof AppInsightsRoute
+  '/settings': typeof AppSettingsRoute
+  '/analyst/$conversationId': typeof AppAnalystConversationIdRoute
+  '/data/$datasetId': typeof AppDataDatasetIdRoute
+  '/analyst/': typeof AppAnalystIndexRoute
+  '/data/': typeof AppDataIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/business-profile': typeof AppBusinessProfileRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/insights': typeof AppInsightsRoute
+  '/settings': typeof AppSettingsRoute
+  '/analyst/$conversationId': typeof AppAnalystConversationIdRoute
+  '/data/$datasetId': typeof AppDataDatasetIdRoute
+  '/analyst': typeof AppAnalystIndexRoute
+  '/data': typeof AppDataIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/_app/business-profile': typeof AppBusinessProfileRoute
+  '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/insights': typeof AppInsightsRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/analyst/$conversationId': typeof AppAnalystConversationIdRoute
+  '/_app/data/$datasetId': typeof AppDataDatasetIdRoute
+  '/_app/analyst/': typeof AppAnalystIndexRoute
+  '/_app/data/': typeof AppDataIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/forgot-password'
+    | '/reset-password'
+    | '/sign-in'
+    | '/sign-up'
+    | '/business-profile'
+    | '/dashboard'
+    | '/insights'
+    | '/settings'
+    | '/analyst/$conversationId'
+    | '/data/$datasetId'
+    | '/analyst/'
+    | '/data/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/forgot-password'
+    | '/reset-password'
+    | '/sign-in'
+    | '/sign-up'
+    | '/business-profile'
+    | '/dashboard'
+    | '/insights'
+    | '/settings'
+    | '/analyst/$conversationId'
+    | '/data/$datasetId'
+    | '/analyst'
+    | '/data'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/forgot-password'
+    | '/reset-password'
+    | '/sign-in'
+    | '/sign-up'
+    | '/_app/business-profile'
+    | '/_app/dashboard'
+    | '/_app/insights'
+    | '/_app/settings'
+    | '/_app/analyst/$conversationId'
+    | '/_app/data/$datasetId'
+    | '/_app/analyst/'
+    | '/_app/data/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SignInRoute: typeof SignInRoute
+  SignUpRoute: typeof SignUpRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +209,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/business-profile': {
+      id: '/_app/business-profile'
+      path: '/business-profile'
+      fullPath: '/business-profile'
+      preLoaderRoute: typeof AppBusinessProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/insights': {
+      id: '/_app/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof AppInsightsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/analyst/': {
+      id: '/_app/analyst/'
+      path: '/analyst'
+      fullPath: '/analyst/'
+      preLoaderRoute: typeof AppAnalystIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/analyst/$conversationId': {
+      id: '/_app/analyst/$conversationId'
+      path: '/analyst/$conversationId'
+      fullPath: '/analyst/$conversationId'
+      preLoaderRoute: typeof AppAnalystConversationIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/data/': {
+      id: '/_app/data/'
+      path: '/data'
+      fullPath: '/data/'
+      preLoaderRoute: typeof AppDataIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/data/$datasetId': {
+      id: '/_app/data/$datasetId'
+      path: '/data/$datasetId'
+      fullPath: '/data/$datasetId'
+      preLoaderRoute: typeof AppDataDatasetIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppBusinessProfileRoute: typeof AppBusinessProfileRoute
+  AppDashboardRoute: typeof AppDashboardRoute
+  AppInsightsRoute: typeof AppInsightsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppAnalystConversationIdRoute: typeof AppAnalystConversationIdRoute
+  AppDataDatasetIdRoute: typeof AppDataDatasetIdRoute
+  AppAnalystIndexRoute: typeof AppAnalystIndexRoute
+  AppDataIndexRoute: typeof AppDataIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppBusinessProfileRoute: AppBusinessProfileRoute,
+  AppDashboardRoute: AppDashboardRoute,
+  AppInsightsRoute: AppInsightsRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppAnalystConversationIdRoute: AppAnalystConversationIdRoute,
+  AppDataDatasetIdRoute: AppDataDatasetIdRoute,
+  AppAnalystIndexRoute: AppAnalystIndexRoute,
+  AppDataIndexRoute: AppDataIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SignInRoute: SignInRoute,
+  SignUpRoute: SignUpRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

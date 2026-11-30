@@ -57,6 +57,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-teal: var(--teal);
+  --color-app-bg: var(--app-bg);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
@@ -80,6 +84,11 @@
 }
 
 :root {
+  /* App shell (navy/teal); the landing keeps its ink/accent tokens */
+  --navy: oklch(0.27 0.06 260);
+  --navy-foreground: oklch(0.97 0.005 260);
+  --teal: oklch(0.58 0.1 190);
+  --app-bg: oklch(0.985 0.003 250);
   --radius: 0.75rem;
   --background: oklch(0.985 0.008 85);
   --foreground: oklch(0.2 0.03 160);

@@ -32,3 +32,6 @@ use the editor.
 ## Project rules
 - Landing page lives in src/routes/index.tsx; colors/fonts are tokens in src/styles.css (ink/accent palette, Fraunces + Inter Tight). Why: single design system.
 - Per PRD Option A: Lovable owns frontend, sign-in and schema; the Python FastAPI backend is built elsewhere (Claude Code). Why: Lovable cannot host Python.
+- Protected pages live under src/routes/_app/ (pathless, ssr:false, beforeLoad getUser → /sign-in?redirect). Why: session is in localStorage.
+- App shell uses navy/teal/app-bg tokens in src/styles.css; landing keeps ink/accent until Phase 7. Why: user decision.
+- Import Supabase only from src/lib/supabase.ts (re-exports the generated client). Why: one entry point.
