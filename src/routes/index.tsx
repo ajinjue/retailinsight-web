@@ -16,6 +16,8 @@ import {
   Terminal,
   Wand2,
 } from "lucide-react";
+import { LandingAuthEntry } from "@/components/landing/LandingAuthEntry";
+import { LandingCtaAuth } from "@/components/landing/LandingCtaAuth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -102,24 +104,27 @@ function Index() {
     <div className="min-h-screen bg-background font-sans text-foreground">
       {/* Nav */}
       <header className="absolute inset-x-0 top-0 z-20">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <a href="#top" className="flex items-center gap-2 text-ink-foreground">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-5">
+          <a href="#top" className="flex min-w-0 shrink-0 items-center gap-2 text-ink-foreground">
             <span className="grid size-8 place-items-center rounded-lg bg-accent text-accent-foreground">
               <BarChart3 className="size-4" />
             </span>
             <span className="font-display text-lg font-semibold">RetailInsight AI</span>
           </a>
-          <nav className="hidden items-center gap-8 text-sm text-ink-muted md:flex">
+          <nav className="hidden items-center gap-8 text-sm text-ink-muted lg:flex">
             <a href="#how" className="hover:text-ink-foreground">How it works</a>
             <a href="#principles" className="hover:text-ink-foreground">Principles</a>
             <a href="#stack" className="hover:text-ink-foreground">Built with</a>
           </nav>
-          <a
-            href="#cta"
-            className="rounded-full border border-ink-border px-4 py-2 text-sm text-ink-foreground hover:bg-ink-foreground/10"
-          >
-            Try the demo
-          </a>
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 lg:ml-0">
+            <a
+              href="#cta"
+              className="rounded-full border border-ink-border px-4 py-2 text-sm text-ink-foreground hover:bg-ink-foreground/10"
+            >
+              Try the demo
+            </a>
+            <LandingAuthEntry />
+          </div>
         </div>
       </header>
 
@@ -347,6 +352,7 @@ function Index() {
               <span className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-accent-foreground">
                 Guest demo — coming soon <ArrowRight className="size-4" />
               </span>
+              <LandingCtaAuth />
             </div>
           </div>
         </div>
