@@ -1,0 +1,9 @@
+# For the Lovable repository. Only GitHub Actions versions are updated here; routine npm upgrades are left to
+# Lovable, which owns the frontend stack. Turn on "Dependabot security updates" in the repository settings so
+# vulnerable npm packages still get pull requests. You review and merge every pull request (touches Lovable).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

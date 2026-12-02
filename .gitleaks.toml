@@ -1,0 +1,12 @@
+# gitleaks configuration for the web CI secret scan: the default rules, plus one allowlist.
+# Supabase publishable keys (sb_publishable_...) are public by design: they ship to every
+# browser and only grant what row-level security allows. Secret keys (sb_secret_...) are not
+# allowlisted and must never appear in this repository.
+title = "retailinsight-web"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase publishable keys are public by design"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
