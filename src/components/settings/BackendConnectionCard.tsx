@@ -21,9 +21,7 @@ export function BackendConnectionCard({ userId }: { userId: string }) {
   return (
     <section className="mt-6 max-w-lg rounded-lg border border-border bg-card p-6">
       <h2 className="text-base font-semibold">Backend connection</h2>
-      {q.isPending || (!friendly && !me) ? (
-        <LoadingState label="Checking connection…" />
-      ) : friendly ? (
+      {friendly ? (
         <div role="alert" className="mt-3 rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm">
           <p className="font-semibold">{friendly.title}</p>
           <p className="mt-1 text-muted-foreground">{friendly.message}</p>
@@ -34,6 +32,8 @@ export function BackendConnectionCard({ userId }: { userId: string }) {
             </Button>
           ) : null}
         </div>
+      ) : !me ? (
+        <LoadingState label="Checking connection…" />
       ) : (
         <dl className="mt-3 space-y-3 text-sm">
           <div><dt className="text-muted-foreground">User ID</dt><dd className="font-medium break-all">{me.user_id}</dd></div>
