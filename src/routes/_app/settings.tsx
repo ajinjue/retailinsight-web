@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/states/PageHeader";
 import { LoadingState } from "@/components/states/LoadingState";
 import { useSessionUser } from "@/hooks/use-session-user";
 import { useSignOut } from "@/hooks/use-sign-out";
+import { BackendConnectionCard } from "@/components/settings/BackendConnectionCard";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => pageMeta("Settings", "Manage your RetailInsight AI account settings."),
@@ -28,6 +29,7 @@ function Page() {
           <Button variant="outline" className="mt-6" onClick={() => void signOut()}>Sign out</Button>
         </div>
       )}
+      {user ? <BackendConnectionCard userId={user.id} /> : null}
     </>
   );
 }

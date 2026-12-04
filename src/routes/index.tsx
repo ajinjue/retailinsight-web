@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { api } from "@/lib/api/client";
 import {
   ArrowRight,
   BarChart3,
@@ -100,6 +102,7 @@ const collaborators = [
 const bars = [62, 48, 70, 55, 78, 92, 66];
 
 function Index() {
+  useEffect(() => api.wake(), []);
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       {/* Nav */}
