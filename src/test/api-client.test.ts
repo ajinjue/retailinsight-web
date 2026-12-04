@@ -20,7 +20,7 @@ describe("api client", () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fail"));
     const err = await apiRequest("/api/me").catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
-    expect(err.code).toBe("network_error");
+    expect((err as ApiError).code).toBe("network_error");
   });
   it("maps unauthorized and unknown codes", () => {
     expect(friendlyApiError(new ApiError("unauthorized", "", 401)).signInAgain).toBe(true);
