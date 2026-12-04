@@ -16,6 +16,7 @@ export function BackendConnectionCard({ userId }: { userId: string }) {
       const t = setTimeout(() => navigate({ to: "/sign-in", replace: true }), 2000);
       return () => clearTimeout(t);
     }
+    return undefined;
   }, [friendly?.signInAgain, navigate]);
 
   return (
