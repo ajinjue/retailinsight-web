@@ -1,6 +1,10 @@
 // The only place that calls the backend API.
 import { API_BASE_URL } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
+import type { components } from "@/lib/api/types";
+
+export type MeResponse = components["schemas"]["MeResponse"];
+type ErrorResponse = components["schemas"]["ErrorResponse"];
 
 const TIMEOUT_MS = 60_000;
 const SLOW_MS = 3_000;
@@ -18,13 +22,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Response of GET /api/me. Local until generated types replace it. */
-export interface MeResponse {
-  user_id: string;
-  is_anonymous: boolean;
-  usage: { questions_used: number; questions_limit: number; uploads_used: number; uploads_limit: number };
-}
-
 const inFlight = new Set<number>();
 
 /** True while any request has been waiting longer than 3 seconds. */
@@ -40,7 +37,7 @@ async function parseError(res: Response): Promise<ApiError> {
   } catch {
     body = null;
   }
-  const e = (body as { error?: Record<string, unknown> } | null)?.error;
+  const e = (body as Partial<ErrorResponse> | null)?.error as Record<string, unknown> | undefined;
   const str = (v: unknown) => (typeof v === "string" ? v : null);
   const code = str(e?.["code"]) ?? (res.status === 401 ? "unauthorized" : res.status >= 500 ? "internal_error" : "unknown_error");
   const retry = e?.["retry_after"];
