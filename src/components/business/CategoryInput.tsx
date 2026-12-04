@@ -2,13 +2,19 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { profileSchema } from "@/lib/business-profile";
 
 export function CategoryInput({ values, onChange, draft, onDraftChange }: {
   values: string[]; onChange: (values: string[]) => void; draft: string; onDraftChange: (value: string) => void;
 }) {
   const [error, setError] = useState("");
   function add() {
-    const items = draft.split(",").map((v) => v.trim()).filter(Boolean);
+    const items: string[] = [];
+    for (const item of draft.split(",")) {
+      const parsed = profileSchema.shape.product_categories.element.safeParse(item);
+      if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Enter a category name."); return; }
+      items.push(parsed.data);
+    }
     const next = [...new Set([...values, ...items])];
     if (next.length > 30) { setError("Add at most 30 product categories."); return; }
     onChange(next); onDraftChange(""); setError("");

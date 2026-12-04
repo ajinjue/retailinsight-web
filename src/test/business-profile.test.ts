@@ -21,6 +21,17 @@ describe("business profile validation", () => {
     expect(profileSchema.safeParse({ ...valid, product_categories: Array(30).fill("Clothing") }).success).toBe(true);
     expect(profileSchema.safeParse({ ...valid, product_categories: Array(31).fill("Clothing") }).success).toBe(false);
   });
+  it("trims each product category before saving", () => {
+    expect(profileUpdate({ ...valid, product_categories: ["  Clothing  ", " Shoes "] }).product_categories).toEqual(["Clothing", "Shoes"]);
+  });
+  it("rejects empty product category tags", () => {
+    for (const tag of ["", "   "]) expect(profileSchema.safeParse({ ...valid, product_categories: [tag] }).success).toBe(false);
+    expect(profileSchema.safeParse({ ...valid, product_categories: [] }).success).toBe(true);
+  });
+  it("limits each trimmed product category to 80 characters", () => {
+    expect(profileSchema.safeParse({ ...valid, product_categories: [` ${"x".repeat(80)} `] }).success).toBe(true);
+    expect(profileSchema.safeParse({ ...valid, product_categories: ["x".repeat(81)] }).success).toBe(false);
+  });
   it("limits goals to 1,000 characters", () => {
     expect(profileSchema.safeParse({ ...valid, goals: "x".repeat(1000) }).success).toBe(true);
     expect(profileSchema.safeParse({ ...valid, goals: "x".repeat(1001) }).success).toBe(false);

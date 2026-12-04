@@ -52,7 +52,7 @@ export function BusinessProfileForm({ userId, profile, onDone, onCancel }: {
       if (validate(values, true)) setStep(2);
       return;
     }
-    const categories = [...new Set([...values.product_categories, ...categoryDraft.split(",").map((v) => v.trim()).filter(Boolean)])];
+    const categories = [...new Set([...values.product_categories, ...(categoryDraft === "" ? [] : categoryDraft.split(",").map((v) => v.trim()))])];
     const next = { ...values, product_categories: categories };
     if (!validate(next)) return;
     saving.current = true;

@@ -20,6 +20,43 @@ function setup() {
 }
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 describe("onboarding and profile form interactions", () => {
+  it.each(["onboarding", "edit"])("rejects invalid category drafts before saving in %s", async (mode) => {
+    const queryClient = setup(); const done = vi.fn();
+    render(<QueryClientProvider client={queryClient}><BusinessProfileForm userId={userId} {...(mode === "edit" ? { profile: row } : {})} onDone={done} /></QueryClientProvider>);
+    if (mode === "onboarding") {
+      fireEvent.change(screen.getByLabelText("Business name *"), { target: { value: "Maple Retail" } });
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    }
+    const input = screen.getByLabelText("Product categories");
+    const saveButton = screen.getByRole("button", { name: mode === "edit" ? "Save changes" : "Save profile" });
+    for (const draft of [" ", "Clothing,,Shoes", "x".repeat(81)]) {
+      fireEvent.change(input, { target: { value: draft } });
+      fireEvent.click(saveButton);
+      expect(api.insert).not.toHaveBeenCalled();
+      expect(api.update).not.toHaveBeenCalled();
+    }
+    api.single.mockResolvedValue({ data: row, error: null });
+    fireEvent.change(input, { target: { value: `  ${"x".repeat(80)}  ` } });
+    fireEvent.click(saveButton);
+    await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+    const write = mode === "edit" ? api.update : api.insert;
+    expect(write.mock.calls[0]?.[0]).toMatchObject({ product_categories: ["x".repeat(80)] });
+  });
+  it("validates and trims tags when adding them", () => {
+    const queryClient = setup();
+    render(<QueryClientProvider client={queryClient}><BusinessProfileForm userId={userId} profile={row} onDone={vi.fn()} /></QueryClientProvider>);
+    const input = screen.getByLabelText("Product categories");
+    for (const draft of ["   ", "x".repeat(81)]) {
+      fireEvent.change(input, { target: { value: draft } });
+      fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+      expect(screen.queryByRole("button", { name: `Remove ${draft.trim()}` })).not.toBeInTheDocument();
+      expect(input).toHaveValue(draft);
+    }
+    fireEvent.change(input, { target: { value: "  Clothing  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+    expect(screen.getByRole("button", { name: "Remove Clothing" })).toBeInTheDocument();
+    expect(input).toHaveValue("");
+  });
   it("requires a name even when skipping optional business details, then inserts just once", async () => {
     const queryClient = setup(); const done = vi.fn();
     render(<QueryClientProvider client={queryClient}><BusinessProfileForm userId={userId} onDone={done} /></QueryClientProvider>);

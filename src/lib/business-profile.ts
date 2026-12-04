@@ -10,7 +10,7 @@ export const profileSchema = z.object({
   country: optionalText(80),
   region: optionalText(80),
   sales_channels: z.array(z.string().trim().min(1)).max(10, "Choose at most 10 sales channels."),
-  product_categories: z.array(z.string().trim().min(1, "Enter a category name.")).max(30, "Add at most 30 product categories."),
+  product_categories: z.array(z.string().trim().min(1, "Enter a category name.").max(80, "Use 80 characters or fewer.")).max(30, "Add at most 30 product categories."),
   goals: optionalText(1000),
   currency: z.string().regex(/^[A-Z]{3}$/, "Choose a three-letter currency code.").refine((v) => currencyCodes.includes(v), "Choose an ISO currency from the list."),
   locale: z.enum(["en-CA", "fr-CA", "en-US", "en-GB"], { error: "Choose a number and date format from the list." }),
