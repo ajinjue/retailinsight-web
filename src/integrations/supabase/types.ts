@@ -29,7 +29,7 @@ export type Database = {
           llm_ms: number | null
           model: string | null
           output_tokens: number | null
-          parameters_json: Json
+          parameters_json: NonNullable<Json>
           prompt_version: string | null
           result_json: Json | null
           status: string
@@ -38,6 +38,7 @@ export type Database = {
           user_id: string
           validation_retries: number
         }
+        ComputedFields: never
         Insert: {
           chart_spec_json?: Json | null
           conversation_id?: string | null
@@ -52,7 +53,7 @@ export type Database = {
           llm_ms?: number | null
           model?: string | null
           output_tokens?: number | null
-          parameters_json?: Json
+          parameters_json?: NonNullable<Json>
           prompt_version?: string | null
           result_json?: Json | null
           status: string
@@ -75,7 +76,7 @@ export type Database = {
           llm_ms?: number | null
           model?: string | null
           output_tokens?: number | null
-          parameters_json?: Json
+          parameters_json?: NonNullable<Json>
           prompt_version?: string | null
           result_json?: Json | null
           status?: string
@@ -110,6 +111,7 @@ export type Database = {
           rating: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           analysis_run_id: string
           comment?: string | null
@@ -154,6 +156,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           business_name: string
           business_type?: string | null
@@ -199,6 +202,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dataset_id: string
@@ -244,6 +248,7 @@ export type Database = {
           suggested_role: string | null
           unit: string | null
         }
+        ComputedFields: never
         Insert: {
           column_name: string
           confirmed_role?: string | null
@@ -308,6 +313,7 @@ export type Database = {
           status: string
           version_no: number
         }
+        ComputedFields: never
         Insert: {
           column_count?: number | null
           created_at?: string
@@ -373,6 +379,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           business_profile_id?: string | null
           created_at?: string
@@ -429,6 +436,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           analysis_run_id?: string | null
           answer_json?: Json | null
@@ -480,6 +488,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           analysis_run_id: string
           created_at?: string
@@ -515,6 +524,7 @@ export type Database = {
           usage_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           questions?: number
           uploads?: number
@@ -534,7 +544,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      is_guest: { Args: never; Returns: boolean }
+      is_guest: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
