@@ -357,11 +357,11 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "dataset_versions_parent_version_id_fkey"
-            columns: ["parent_version_id"]
+            foreignKeyName: "dataset_versions_parent_fk"
+            columns: ["parent_version_id", "dataset_id"]
             isOneToOne: false
             referencedRelation: "dataset_versions"
-            referencedColumns: ["id"]
+            referencedColumns: ["id", "dataset_id"]
           },
         ]
       }
@@ -416,10 +416,10 @@ export type Database = {
           },
           {
             foreignKeyName: "datasets_current_version_fk"
-            columns: ["current_version_id"]
+            columns: ["current_version_id", "id"]
             isOneToOne: false
             referencedRelation: "dataset_versions"
-            referencedColumns: ["id"]
+            referencedColumns: ["id", "dataset_id"]
           },
         ]
       }
@@ -545,6 +545,10 @@ export type Database = {
     }
     Functions: {
       is_guest: { Args: Record<PropertyKey, never>; Returns: boolean }
+      text_items_ok: {
+        Args: { items: string[]; max_len: number }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
