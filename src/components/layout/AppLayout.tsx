@@ -11,7 +11,9 @@ export function AppLayout({ children, userId }: { children: ReactNode; userId: s
   const [open, setOpen] = useState(false);
   const { data: profile } = useBusinessProfile(userId);
   return (
-    <div className="flex min-h-screen bg-app-bg font-sans">
+    <div className="flex min-h-screen flex-col bg-app-bg font-sans">
+      <TopBar onOpenMenu={() => setOpen(true)} businessName={profile?.business_name ?? null} />
+      <div className="flex min-w-0 flex-1">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 md:block">
         <AppSidebar />
       </aside>
@@ -22,13 +24,13 @@ export function AppLayout({ children, userId }: { children: ReactNode; userId: s
         </SheetContent>
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar onOpenMenu={() => setOpen(true)} businessName={profile?.business_name ?? null} />
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
           {profile ? children : <>
             <PageHeader title="Set up your business" description="Business Profile" />
             <BusinessProfileForm userId={userId} onDone={() => {}} />
           </>}
         </main>
+      </div>
       </div>
       <Toaster />
     </div>

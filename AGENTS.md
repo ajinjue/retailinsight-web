@@ -41,3 +41,4 @@ use the editor.
 - Content routes use a shared metadata helper for app-specific titles and descriptions; the landing keeps its own metadata. Why: keep page previews complete without changing landing content.
 - Data section: dataset lists/versions read via supabase-js in src/hooks/use-datasets.ts; all dataset writes go through the API. Uploads use XMLHttpRequest in client.ts for real progress. API error messages are shown verbatim via ApiErrorNotice. Why: user rule, API owns these tables.
 - Column suggestions are dropdown placeholders until explicitly drafted; confirmation counts use saved columns only. Why: selecting a suggestion must create a saveable change without implying it is already saved.
+- Signed-in navigation lives in the shared full-width TopBar; HeaderNavigation provides section links and the existing sidebar sheet provides the collapsed menu. Why: keep navigation consistent without changing authentication or individual pages.

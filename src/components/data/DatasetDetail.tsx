@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -24,6 +26,9 @@ export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; ta
   const readOnly = isGuest || d.is_demo;
   return (
     <>
+      <Link to="/data" className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-teal hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden />Back to Data
+      </Link>
       <PageHeader title={d.name} description="Profile, preview, columns and versions."
         actions={<div className="flex gap-2">{d.is_demo ? <Badge className="bg-teal/10 text-teal hover:bg-teal/10">Sample</Badge> : null}
           <Badge variant="outline">Current version: v{d.version?.version_no ?? "—"}</Badge></div>} />

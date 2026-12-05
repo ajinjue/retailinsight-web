@@ -14,3 +14,8 @@
 - [x] Fix individual and bulk suggested-role confirmation, unsaved labels and saved-only confirmation counts.
 - [x] Data list (Sample first, owner-only delete), upload dialog with progress, detail tabs (Overview, Preview, Columns, Versions).
 - [ ] Upload, column save and delete against the live API with a real account: manual check required.
+
+# Signed-in navigation
+- [x] Shared home-linked brand, section links, email and sign-out control, collapsed mobile menu, and dataset Back to Data link.
+- [x] Verify header navigation actions and available regression tests; mobile landing and signed-out access remain unchanged.
+- [ ] Check the signed-in header, mobile menu and dataset back link with a real account: no test session is available.
