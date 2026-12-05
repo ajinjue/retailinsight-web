@@ -23,3 +23,16 @@ export function friendlyApiError(err: unknown): FriendlyError {
       return { ...base, message: e.message };
   }
 }
+
+export interface ApiErrorDetail {
+  message: string;
+  retryAfter: number | null;
+  requestId: string | null;
+}
+
+/** The API's own message, shown exactly; client-side failures get a plain fallback. */
+export function apiErrorDetail(err: unknown): ApiErrorDetail {
+  if (!(err instanceof ApiError)) return { message: "Something went wrong. Please try again.", retryAfter: null, requestId: null };
+  if (err.code === "network_error") return { message: "We couldn't reach the server. Check your connection and try again.", retryAfter: null, requestId: null };
+  return { message: err.message, retryAfter: err.retryAfter, requestId: err.requestId };
+}

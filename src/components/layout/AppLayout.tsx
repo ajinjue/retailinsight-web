@@ -5,6 +5,7 @@ import { TopBar } from "./TopBar";
 import { useBusinessProfile } from "@/hooks/use-business-profile";
 import { BusinessProfileForm } from "@/components/business/BusinessProfileForm";
 import { PageHeader } from "@/components/states/PageHeader";
+import { Toaster } from "@/components/ui/sonner";
 
 export function AppLayout({ children, userId }: { children: ReactNode; userId: string }) {
   const [open, setOpen] = useState(false);
@@ -29,6 +30,7 @@ export function AppLayout({ children, userId }: { children: ReactNode; userId: s
           </>}
         </main>
       </div>
+      <Toaster />
     </div>
   );
 }

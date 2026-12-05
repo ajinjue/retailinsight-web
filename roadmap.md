@@ -9,3 +9,7 @@
 - [x] Top-bar "Sign in" / "Create account" and CTA "Create a free account", with client-only session check and tests.
 - [x] "Go to dashboard" swap for signed-in registered users; 360 px and desktop layout checked in preview.
 - [ ] Sign-in and sign-up with a real account from the landing page: manual check required.
+
+# Data section
+- [x] Data list (Sample first, owner-only delete), upload dialog with progress, detail tabs (Overview, Preview, Columns, Versions).
+- [ ] Upload, column save and delete against the live API with a real account: manual check required.

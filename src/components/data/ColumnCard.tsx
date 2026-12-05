@@ -1,0 +1,59 @@
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { ColumnProfile, ColumnRole, DatasetColumn } from "@/lib/api/client";
+import { COLUMN_ROLES, DESCRIPTION_MAX, UNIT_MAX, type ColumnDraft } from "@/lib/dataset-columns";
+
+interface Props {
+  column: DatasetColumn;
+  stats: ColumnProfile | undefined;
+  draft: ColumnDraft;
+  readOnly: boolean;
+  onChange: (d: ColumnDraft) => void;
+}
+
+export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Props) {
+  const attention = c.needs_confirmation && !c.confirmed_role;
+  const role = draft.role ?? c.confirmed_role ?? c.suggested_role ?? "";
+  const id = `col-${c.position}`;
+  const descTooLong = draft.description.trim().length > DESCRIPTION_MAX;
+  const unitTooLong = draft.unit.trim().length > UNIT_MAX;
+  return (
+    <li className={`rounded-lg border p-4 ${attention ? "border-amber-400 bg-amber-50" : "border-border bg-card"}`}>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className="font-semibold text-foreground">{c.column_name}</span>
+        {c.source_name && c.source_name !== c.column_name ? <span className="text-xs text-muted-foreground">{c.source_name}</span> : null}
+        <span className="text-xs text-muted-foreground">· {c.inferred_type}</span>
+        {attention ? <span className="text-xs font-medium text-amber-700">Needs confirmation</span> : null}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Suggested: {c.suggested_role ?? "—"}{c.role_confidence != null ? ` (${Math.round(c.role_confidence * 100)}%)` : ""}
+        {stats ? ` · Missing ${stats.null_pct}% · ${stats.distinct_count} distinct` : ""}
+      </p>
+      {stats && stats.sample_values.length > 0 ? (
+        <p className="mt-1 truncate text-xs text-muted-foreground">Samples: {stats.sample_values.slice(0, 5).map((v) => (v === null ? "(empty)" : String(v))).join(", ")}</p>
+      ) : null}
+      <div className="mt-3 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)_120px]">
+        <div className="space-y-1">
+          <Label htmlFor={`${id}-role`}>Role</Label>
+          <Select value={role} disabled={readOnly} onValueChange={(v) => onChange({ ...draft, role: v as ColumnRole })}>
+            <SelectTrigger id={`${id}-role`}><SelectValue placeholder="Choose a role" /></SelectTrigger>
+            <SelectContent>{COLUMN_ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor={`${id}-desc`}>Description</Label>
+          <Input id={`${id}-desc`} value={draft.description} readOnly={readOnly} aria-invalid={descTooLong}
+            onChange={(e) => onChange({ ...draft, description: e.target.value })} />
+          {descTooLong ? <p className="text-xs text-destructive">Up to {DESCRIPTION_MAX} characters.</p> : null}
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor={`${id}-unit`}>Unit</Label>
+          <Input id={`${id}-unit`} value={draft.unit} readOnly={readOnly} aria-invalid={unitTooLong}
+            onChange={(e) => onChange({ ...draft, unit: e.target.value })} />
+          {unitTooLong ? <p className="text-xs text-destructive">Up to {UNIT_MAX} characters.</p> : null}
+        </div>
+      </div>
+    </li>
+  );
+}

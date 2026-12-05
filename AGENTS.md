@@ -39,3 +39,4 @@ use the editor.
 - The signed-in app layout displays onboarding instead of page content until an own profile exists; profile read errors never count as missing profiles. Why: cover every first-sign-in destination without extra redirects.
 - Currency and time-zone controls use fixed selection lists, with a validated browser time-zone default. Why: prevent free-text preference values.
 - Content routes use a shared metadata helper for app-specific titles and descriptions; the landing keeps its own metadata. Why: keep page previews complete without changing landing content.
+- Data section: dataset lists/versions read via supabase-js in src/hooks/use-datasets.ts; all dataset writes go through the API. Uploads use XMLHttpRequest in client.ts for real progress. API error messages are shown verbatim via ApiErrorNotice. Why: user rule, API owns these tables.
