@@ -11,5 +11,6 @@
 - [ ] Sign-in and sign-up with a real account from the landing page: manual check required.
 
 # Data section
+- [x] Fix individual and bulk suggested-role confirmation, unsaved labels and saved-only confirmation counts.
 - [x] Data list (Sample first, owner-only delete), upload dialog with progress, detail tabs (Overview, Preview, Columns, Versions).
 - [ ] Upload, column save and delete against the live API with a real account: manual check required.

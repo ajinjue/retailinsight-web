@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { ColumnProfile, ColumnRole, DatasetColumn } from "@/lib/api/client";
@@ -15,6 +16,7 @@ interface Props {
 export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Props) {
   const attention = c.needs_confirmation && !c.confirmed_role;
   const role = draft.role ?? c.confirmed_role ?? c.suggested_role ?? "";
+  const unsaved = draft.role !== null && draft.role !== c.confirmed_role;
   const id = `col-${c.position}`;
   const descTooLong = draft.description.trim().length > DESCRIPTION_MAX;
   const unitTooLong = draft.unit.trim().length > UNIT_MAX;
@@ -24,7 +26,7 @@ export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Prop
         <span className="font-semibold text-foreground">{c.column_name}</span>
         {c.source_name && c.source_name !== c.column_name ? <span className="text-xs text-muted-foreground">{c.source_name}</span> : null}
         <span className="text-xs text-muted-foreground">· {c.inferred_type}</span>
-        {attention ? <span className="text-xs font-medium text-amber-700">Needs confirmation</span> : null}
+        {unsaved ? <span className="text-xs font-medium text-muted-foreground">Unsaved</span> : attention ? <span className="text-xs font-medium text-amber-700">Needs confirmation</span> : null}
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
         Suggested: {c.suggested_role ?? "—"}{c.role_confidence != null ? ` (${Math.round(c.role_confidence * 100)}%)` : ""}
@@ -33,13 +35,17 @@ export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Prop
       {stats && stats.sample_values.length > 0 ? (
         <p className="mt-1 truncate text-xs text-muted-foreground">Samples: {stats.sample_values.slice(0, 5).map((v) => (v === null ? "(empty)" : String(v))).join(", ")}</p>
       ) : null}
-      <div className="mt-3 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)_120px]">
+      <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(220px,auto)_minmax(0,1fr)_120px]">
         <div className="space-y-1">
           <Label htmlFor={`${id}-role`}>Role</Label>
-          <Select value={role} disabled={readOnly} onValueChange={(v) => onChange({ ...draft, role: v as ColumnRole })}>
-            <SelectTrigger id={`${id}-role`}><SelectValue placeholder="Choose a role" /></SelectTrigger>
+          <div className="flex items-center gap-2">
+          <Select value={draft.role ?? c.confirmed_role ?? ""} disabled={readOnly} onValueChange={(v) => onChange({ ...draft, role: v as ColumnRole })}>
+            <SelectTrigger id={`${id}-role`}><SelectValue placeholder={c.suggested_role ?? "Choose a role"} /></SelectTrigger>
             <SelectContent>{COLUMN_ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
           </Select>
+          {!readOnly && !c.confirmed_role ? <Button variant="outline" size="sm" disabled={!role}
+            onClick={() => { if (role) onChange({ ...draft, role: role as ColumnRole }); }}>Confirm</Button> : null}
+          </div>
         </div>
         <div className="space-y-1">
           <Label htmlFor={`${id}-desc`}>Description</Label>

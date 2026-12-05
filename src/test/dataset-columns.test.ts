@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedColumns, draftsValid, emptyDraft } from "@/lib/dataset-columns";
+import { changedColumns, confirmSuggestions, draftsValid, emptyDraft } from "@/lib/dataset-columns";
 import type { DatasetColumn } from "@/lib/api/client";
 
 const col = (o: Partial<DatasetColumn>): DatasetColumn => ({
@@ -16,6 +16,26 @@ describe("changedColumns", () => {
     const a = col({}), b = col({ column_name: "qty", unit: "pcs" });
     const out = changedColumns([a, b], { sales: { role: "revenue", description: "", unit: "" }, qty: emptyDraft(b) });
     expect(out).toEqual([{ column_name: "sales", confirmed_role: "revenue" }]);
+  });
+  it("counts selecting the displayed suggestion as an explicit confirmation", () => {
+    const c = col({});
+    expect(changedColumns([c], { sales: { ...emptyDraft(c), role: "revenue" } }))
+      .toEqual([{ column_name: "sales", confirmed_role: "revenue" }]);
+  });
+  it("bulk confirms every unconfirmed suggestion while preserving saved roles and text edits", () => {
+    const a = col({}), b = col({ column_name: "qty", suggested_role: "quantity", needs_confirmation: false });
+    const saved = col({ column_name: "price", confirmed_role: "unit_price", suggested_role: "revenue" });
+    const drafts = { sales: { ...emptyDraft(a), description: "Sales total", unit: "CAD" }, price: emptyDraft(saved) };
+    const next = confirmSuggestions([a, b, saved], drafts);
+    expect(next["sales"]).toEqual({ role: "revenue", description: "Sales total", unit: "CAD" });
+    expect(next["qty"]?.role).toBe("quantity");
+    expect(next["price"]).toEqual(emptyDraft(saved));
+    expect(a.confirmed_role).toBeNull();
+    expect(drafts.sales.role).toBeNull();
+  });
+  it("does not invent a role when a suggestion is missing", () => {
+    const c = col({ suggested_role: null });
+    expect(changedColumns([c], confirmSuggestions([c], { sales: emptyDraft(c) }))).toEqual([]);
   });
   it("clears a field to null and trims text", () => {
     const c = col({ description: "old" });

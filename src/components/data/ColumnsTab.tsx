@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/states/LoadingState";
 import { useDatasetProfile, useSaveColumns } from "@/hooks/use-dataset-api";
-import { changedColumns, draftsValid, emptyDraft, type ColumnDraft } from "@/lib/dataset-columns";
+import { changedColumns, confirmSuggestions, draftsValid, emptyDraft, type ColumnDraft } from "@/lib/dataset-columns";
 import { ApiErrorNotice } from "./ApiErrorNotice";
 import { ColumnCard } from "./ColumnCard";
 import { TabError } from "./TabError";
@@ -29,21 +29,27 @@ export function ColumnsTab({ datasetId, readOnly }: { datasetId: string; readOnl
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {pending > 0 ? <span className="font-medium text-amber-700">{pending} columns need your confirmation</span> : "All columns are confirmed."}
         </p>
         {!readOnly ? (
+          <div className="flex flex-wrap gap-2">
+          {cols.some((c) => !c.confirmed_role) ? <Button variant="outline"
+            disabled={save.isPending} onClick={() => setDrafts((prev) => confirmSuggestions(cols, prev))}>
+            Confirm all suggestions
+          </Button> : null}
           <Button disabled={changes.length === 0 || !valid || save.isPending} className="bg-teal text-white hover:bg-teal/90"
             onClick={() => save.mutate(changes, { onSuccess: () => toast.success("Column definitions saved") })}>
             {save.isPending ? "Saving…" : "Save column definitions"}
           </Button>
+          </div>
         ) : null}
       </div>
       {save.isError ? <ApiErrorNotice error={save.error} /> : null}
       <ul className="space-y-3">
         {cols.map((c) => (
-          <ColumnCard key={c.column_name} column={c} stats={stats.get(c.column_name)} readOnly={readOnly}
+          <ColumnCard key={c.column_name} column={c} stats={stats.get(c.column_name)} readOnly={readOnly || save.isPending}
             draft={drafts[c.column_name] ?? emptyDraft(c)}
             onChange={(d) => setDrafts((prev) => ({ ...prev, [c.column_name]: d }))} />
         ))}

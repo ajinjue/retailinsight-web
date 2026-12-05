@@ -1,0 +1,81 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { ColumnsTab } from "@/components/data/ColumnsTab";
+import type { DatasetColumn } from "@/lib/api/client";
+
+const api = vi.hoisted(() => ({ datasetProfile: vi.fn(), updateColumns: vi.fn() }));
+vi.mock("@/lib/api/client", () => ({ api }));
+vi.mock("@/components/data/ApiErrorNotice", () => ({ ApiErrorNotice: () => <div role="alert">Save failed</div> }));
+
+const column: DatasetColumn = {
+  column_name: "sales", confirmed_role: null, description: null, inferred_type: "decimal", needs_confirmation: true,
+  position: 0, role_confidence: 0.8, source_name: null, suggested_role: "revenue", unit: null,
+};
+function setup(readOnly = false, columns = [column]) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(["dataset-profile", "dataset"], { columns, profile: { columns: [] } });
+  api.datasetProfile.mockImplementation(() => new Promise(() => {}));
+  render(<QueryClientProvider client={client}><ColumnsTab datasetId="dataset" readOnly={readOnly} /></QueryClientProvider>);
+  return client;
+}
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = () => false;
+  Element.prototype.setPointerCapture = vi.fn();
+  Element.prototype.releasePointerCapture = vi.fn();
+});
+afterEach(() => { cleanup(); vi.resetAllMocks(); });
+
+describe("column confirmation", () => {
+  it("individual confirmation enables saving the displayed suggestion", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: /^Confirm$/ }));
+    api.updateColumns.mockResolvedValue({ columns: [{ ...column, confirmed_role: "revenue", needs_confirmation: false }] });
+    fireEvent.click(screen.getByRole("button", { name: "Save column definitions" }));
+    await waitFor(() => expect(api.updateColumns).toHaveBeenCalledWith("dataset", {
+      columns: [{ column_name: "sales", confirmed_role: "revenue" }],
+    }));
+  });
+  it("selecting the suggestion itself drafts a confirmation", async () => {
+    setup();
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+    fireEvent.keyDown(await screen.findByRole("option", { name: "revenue" }), { key: "Enter" });
+    expect(screen.getByRole("button", { name: "Save column definitions" })).toBeEnabled();
+  });
+  it("bulk confirmation leaves the saved count unchanged until the response succeeds", async () => {
+    const second = { ...column, column_name: "qty", position: 1, suggested_role: "quantity" as const };
+    const client = setup(false, [column, second]);
+    let resolve: ((value: { columns: DatasetColumn[] }) => void) | undefined;
+    api.updateColumns.mockImplementation(() => new Promise((done) => { resolve = done; }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm all suggestions" }));
+    expect(client.getQueryData<{ columns: DatasetColumn[] }>(["dataset-profile", "dataset"])?.columns.filter((c) => !c.confirmed_role)).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Save column definitions" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Save column definitions" }));
+    await waitFor(() => expect(api.updateColumns).toHaveBeenCalled());
+    expect(api.updateColumns).toHaveBeenCalledWith("dataset", { columns: [
+      { column_name: "sales", confirmed_role: "revenue" }, { column_name: "qty", confirmed_role: "quantity" },
+    ] });
+    await act(async () => { resolve?.({ columns: [
+      { ...column, confirmed_role: "revenue", needs_confirmation: false },
+      { ...second, confirmed_role: "quantity", needs_confirmation: false },
+    ] }); });
+    await waitFor(() => expect(client.getQueryData<{ columns: DatasetColumn[] }>(["dataset-profile", "dataset"])?.columns.filter((c) => !c.confirmed_role)).toHaveLength(0));
+    expect(screen.getByRole("button", { name: "Save column definitions" })).toBeDisabled();
+  });
+  it("failed saves retain the draft and leave confirmed roles unchanged", async () => {
+    const client = setup();
+    api.updateColumns.mockRejectedValue(new Error("Unavailable"));
+    fireEvent.click(screen.getByRole("button", { name: /^Confirm$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save column definitions" }));
+    await screen.findByRole("alert");
+    expect(client.getQueryData<{ columns: DatasetColumn[] }>(["dataset-profile", "dataset"])?.columns[0]?.confirmed_role).toBeNull();
+    expect(screen.getByRole("button", { name: "Save column definitions" })).toBeEnabled();
+  });
+  it("read-only columns cannot confirm or save roles", () => {
+    setup(true);
+    expect(within(screen.getByRole("list")).getByRole("combobox")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Confirm/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Save column definitions" })).toBeNull();
+  });
+});

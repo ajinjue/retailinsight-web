@@ -17,6 +17,17 @@ export interface ColumnDraft {
 
 export const emptyDraft = (c: DatasetColumn): ColumnDraft => ({ role: null, description: c.description ?? "", unit: c.unit ?? "" });
 
+/** Confirm available suggestions without changing saved roles or text edits. */
+export function confirmSuggestions(columns: DatasetColumn[], drafts: Record<string, ColumnDraft>) {
+  const next = { ...drafts };
+  for (const c of columns) {
+    if (!c.confirmed_role && c.suggested_role) {
+      next[c.column_name] = { ...(next[c.column_name] ?? emptyDraft(c)), role: c.suggested_role };
+    }
+  }
+  return next;
+}
+
 const norm = (v: string) => (v.trim() === "" ? null : v.trim());
 
 /** Only changed columns, each with only its changed fields. */
