@@ -4,6 +4,91 @@
  */
 
 export interface paths {
+    "/api/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Dataset */
+        post: operations["upload_dataset_api_datasets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/datasets/{dataset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Dataset */
+        delete: operations["remove_dataset_api_datasets__dataset_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/datasets/{dataset_id}/columns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Columns */
+        patch: operations["patch_columns_api_datasets__dataset_id__columns_patch"];
+        trace?: never;
+    };
+    "/api/datasets/{dataset_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Dataset */
+        get: operations["preview_dataset_api_datasets__dataset_id__preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/datasets/{dataset_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_datasets__dataset_id__profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -59,6 +144,91 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Body_upload_dataset_api_datasets_post */
+        Body_upload_dataset_api_datasets_post: {
+            /** File */
+            file: string;
+        };
+        /** CategoricalSummary */
+        CategoricalSummary: {
+            /** Top Values */
+            top_values: components["schemas"]["TopValue"][];
+            /** Unique Count */
+            unique_count: number;
+        };
+        /** ColumnProfile */
+        ColumnProfile: {
+            categorical?: components["schemas"]["CategoricalSummary"] | null;
+            /** Count */
+            count: number;
+            date_range?: components["schemas"]["DateRange"] | null;
+            /** Distinct Count */
+            distinct_count: number;
+            /**
+             * Inferred Type
+             * @enum {string}
+             */
+            inferred_type: "integer" | "decimal" | "boolean" | "date" | "datetime" | "category" | "string";
+            /** Name */
+            name: string;
+            /** Needs Confirmation */
+            needs_confirmation: boolean;
+            /** Null Count */
+            null_count: number;
+            /** Null Pct */
+            null_pct: number;
+            numeric?: components["schemas"]["NumericSummary"] | null;
+            /** Position */
+            position: number;
+            /** Role Confidence */
+            role_confidence: number;
+            /**
+             * Sample Values
+             * @default []
+             */
+            sample_values: (string | number | boolean | null)[];
+            /** Source Name */
+            source_name: string;
+            /**
+             * Suggested Role
+             * @enum {string}
+             */
+            suggested_role: "date" | "revenue" | "net_revenue" | "quantity" | "unit_price" | "discount" | "cost" | "profit" | "margin" | "product" | "category" | "channel" | "location" | "attribute" | "identifier" | "other";
+        };
+        /**
+         * ColumnUpdate
+         * @description Fields left out stay unchanged; null clears a field.
+         */
+        ColumnUpdate: {
+            /** Column Name */
+            column_name: string;
+            /** Confirmed Role */
+            confirmed_role?: ("date" | "revenue" | "net_revenue" | "quantity" | "unit_price" | "discount" | "cost" | "profit" | "margin" | "product" | "category" | "channel" | "location" | "attribute" | "identifier" | "other") | null;
+            /** Description */
+            description?: string | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /** ColumnsUpdateRequest */
+        ColumnsUpdateRequest: {
+            /** Columns */
+            columns: components["schemas"]["ColumnUpdate"][];
+        };
+        /** ColumnsUpdateResponse */
+        ColumnsUpdateResponse: {
+            /** Columns */
+            columns: components["schemas"]["DatasetColumn"][];
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
         /** DatabaseHealthResponse */
         DatabaseHealthResponse: {
             /**
@@ -73,6 +243,90 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * DatasetColumn
+         * @description A column of the current version with its suggested and confirmed role.
+         */
+        DatasetColumn: {
+            /** Column Name */
+            column_name: string;
+            /** Confirmed Role */
+            confirmed_role: ("date" | "revenue" | "net_revenue" | "quantity" | "unit_price" | "discount" | "cost" | "profit" | "margin" | "product" | "category" | "channel" | "location" | "attribute" | "identifier" | "other") | null;
+            /** Description */
+            description: string | null;
+            /** Inferred Type */
+            inferred_type: string;
+            /** Needs Confirmation */
+            needs_confirmation: boolean;
+            /** Position */
+            position: number;
+            /** Role Confidence */
+            role_confidence: number | null;
+            /** Source Name */
+            source_name: string | null;
+            /** Suggested Role */
+            suggested_role: ("date" | "revenue" | "net_revenue" | "quantity" | "unit_price" | "discount" | "cost" | "profit" | "margin" | "product" | "category" | "channel" | "location" | "attribute" | "identifier" | "other") | null;
+            /** Unit */
+            unit: string | null;
+        };
+        /** DatasetProfile */
+        DatasetProfile: {
+            /** Column Count */
+            column_count: number;
+            /** Columns */
+            columns: components["schemas"]["ColumnProfile"][];
+            /** Duplicate Pct */
+            duplicate_pct: number;
+            /** Duplicate Rows */
+            duplicate_rows: number;
+            /** Row Count */
+            row_count: number;
+            source: components["schemas"]["SourceDetails"];
+            /** Warnings */
+            warnings: components["schemas"]["QualityWarning"][];
+        };
+        /** DatasetUploadResponse */
+        DatasetUploadResponse: {
+            /** Columns */
+            columns: components["schemas"]["DatasetColumn"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * File Type
+             * @enum {string}
+             */
+            file_type: "csv" | "xlsx";
+            /** Name */
+            name: string;
+            /** Original Filename */
+            original_filename: string;
+            profile: components["schemas"]["DatasetProfile"];
+            /**
+             * Status
+             * @constant
+             */
+            status: "ready";
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** DateRange */
+        DateRange: {
+            /** Max */
+            max: string;
+            /** Min */
+            min: string;
         };
         /** ErrorDetail */
         ErrorDetail: {
@@ -112,6 +366,110 @@ export interface components {
              */
             user_id: string;
         };
+        /** NumericSummary */
+        NumericSummary: {
+            /** Count */
+            count: number;
+            /** Max */
+            max: number | null;
+            /** Mean */
+            mean: number | null;
+            /** Median */
+            median: number | null;
+            /** Min */
+            min: number | null;
+            /** Std */
+            std: number | null;
+            /** Sum */
+            sum: number | null;
+        };
+        /** PreviewColumn */
+        PreviewColumn: {
+            /** Inferred Type */
+            inferred_type: string;
+            /** Name */
+            name: string;
+        };
+        /** PreviewResponse */
+        PreviewResponse: {
+            /** Columns */
+            columns: components["schemas"]["PreviewColumn"][];
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Row Count */
+            row_count: number;
+            /** Rows */
+            rows: (string | number | boolean | null)[][];
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** ProfileResponse */
+        ProfileResponse: {
+            /** Columns */
+            columns: components["schemas"]["DatasetColumn"][];
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            profile: components["schemas"]["DatasetProfile"];
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** QualityWarning */
+        QualityWarning: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "high_missing" | "duplicate_rows" | "mixed_types" | "unparseable_dates" | "mixed_date_formats" | "negative_values" | "category_variants" | "renamed_columns" | "decimal_comma" | "non_finite_values";
+            /** Column */
+            column?: string | null;
+            /** Count */
+            count?: number | null;
+            /** Message */
+            message: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "info" | "warning";
+            /** Suggestion */
+            suggestion?: ("remove_exact_duplicates" | "drop_rows_with_missing" | "fill_missing" | "trim_and_normalise_text" | "merge_category_variants" | "parse_dates" | "convert_to_numeric") | null;
+            /**
+             * Values
+             * @default []
+             */
+            values: string[];
+        };
+        /** SourceDetails */
+        SourceDetails: {
+            /** Delimiter */
+            delimiter?: string | null;
+            /** Encoding */
+            encoding?: string | null;
+            /**
+             * File Type
+             * @enum {string}
+             */
+            file_type: "csv" | "xlsx";
+        };
+        /** TopValue */
+        TopValue: {
+            /** Count */
+            count: number;
+            /** Value */
+            value: string | number | boolean | null;
+        };
         /** UsageToday */
         UsageToday: {
             /** Questions Limit */
@@ -132,6 +490,390 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    upload_dataset_api_datasets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_dataset_api_datasets_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetUploadResponse"];
+                };
+            };
+            /** @description Wrong type, corrupted, empty, macro-enabled, too many columns or cells */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Guests may not change datasets */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Size or row limit exceeded */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Daily upload limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_dataset_api_datasets__dataset_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Guests may not change datasets */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    patch_columns_api_datasets__dataset_id__columns_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ColumnsUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColumnsUpdateResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Guests may not change datasets */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_dataset_api_datasets__dataset_id__preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_profile_api_datasets__dataset_id__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_me_api_me_get: {
         parameters: {
             query?: never;

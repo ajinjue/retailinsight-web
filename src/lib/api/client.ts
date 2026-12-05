@@ -3,7 +3,13 @@ import { API_BASE_URL } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 import type { components } from "@/lib/api/types";
 
-export type MeResponse = components["schemas"]["MeResponse"];
+type Schemas = components["schemas"];
+export type MeResponse = Schemas["MeResponse"];
+export type DatasetUploadResponse = Schemas["DatasetUploadResponse"];
+export type ColumnsUpdateRequest = Schemas["ColumnsUpdateRequest"];
+export type ColumnsUpdateResponse = Schemas["ColumnsUpdateResponse"];
+export type PreviewResponse = Schemas["PreviewResponse"];
+export type ProfileResponse = Schemas["ProfileResponse"];
 type ErrorResponse = components["schemas"]["ErrorResponse"];
 
 const TIMEOUT_MS = 60_000;
@@ -80,6 +86,22 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, auth =
 
 export const api = {
   me: () => apiRequest<MeResponse>("/api/me"),
+  uploadDataset: (file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return apiRequest<DatasetUploadResponse>("/api/datasets", { method: "POST", body });
+  },
+  deleteDataset: (datasetId: string) =>
+    apiRequest<void>(`/api/datasets/${encodeURIComponent(datasetId)}`, { method: "DELETE" }),
+  updateColumns: (datasetId: string, update: ColumnsUpdateRequest) =>
+    apiRequest<ColumnsUpdateResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/columns`, {
+      method: "PATCH",
+      body: JSON.stringify(update),
+    }),
+  datasetPreview: (datasetId: string) =>
+    apiRequest<PreviewResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/preview`),
+  datasetProfile: (datasetId: string) =>
+    apiRequest<ProfileResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/profile`),
   /** Wake the backend; errors ignored. */
   wake: () => {
     void apiRequest<unknown>("/health", {}, false).catch(() => undefined);
