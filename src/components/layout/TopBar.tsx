@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { useSessionUser } from "@/hooks/use-session-user";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { DatasetSwitcher } from "./DatasetSwitcher";
-import { HeaderNavigation } from "./HeaderNavigation";
 import { BrandIcon } from "./nav-items";
 
 export function TopBar({ onOpenMenu, businessName }: { onOpenMenu: () => void; businessName: string | null }) {
@@ -18,8 +17,7 @@ export function TopBar({ onOpenMenu, businessName }: { onOpenMenu: () => void; b
           <BrandIcon className="h-5 w-5 text-teal" aria-hidden />
           <span>RetailInsight AI</span>
         </Link>
-        <HeaderNavigation />
-        <Button variant="ghost" size="icon" className="ml-auto lg:hidden" aria-label="Open navigation" onClick={onOpenMenu}>
+        <Button variant="ghost" size="icon" className="ml-auto md:hidden" aria-label="Open navigation" onClick={onOpenMenu}>
           <Menu className="h-5 w-5" />
         </Button>
         <div className="flex w-full min-w-0 items-center justify-end gap-3 lg:ml-auto lg:w-auto lg:max-w-xs">

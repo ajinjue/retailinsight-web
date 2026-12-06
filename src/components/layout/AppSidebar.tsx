@@ -4,10 +4,10 @@ import { BrandIcon, NAV_ITEMS } from "./nav-items";
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Main" className="flex h-full flex-col bg-navy text-navy-foreground">
-      <div className="flex h-14 items-center gap-2 border-b border-white/10 px-5">
+      <Link to="/" aria-label="RetailInsight AI home" onClick={onNavigate} className="flex h-14 items-center gap-2 border-b border-navy-foreground/10 px-5">
         <BrandIcon className="h-5 w-5 text-teal" aria-hidden />
         <span className="font-semibold">RetailInsight AI</span>
-      </div>
+      </Link>
       <ul className="flex-1 space-y-1 p-3">
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <li key={to}>
