@@ -14,6 +14,12 @@ export type DatasetColumn = Schemas["DatasetColumn"];
 export type ColumnProfile = Schemas["ColumnProfile"];
 export type ColumnUpdate = Schemas["ColumnUpdate"];
 export type QualityWarning = Schemas["QualityWarning"];
+export type AnalyzeRequest = Schemas["AnalyzeRequest"];
+export type AnalyzeResponse = Schemas["AnalyzeResponse"];
+export type ResultDisplay = Schemas["ResultDisplay"];
+export type PresentedChartSpec = Schemas["PresentedChartSpec"];
+export type HealthResponse = Schemas["HealthResponse"];
+export type DatabaseHealthResponse = Schemas["DatabaseHealthResponse"];
 export type ColumnRole = NonNullable<DatasetColumn["suggested_role"]>;
 type ErrorResponse = components["schemas"]["ErrorResponse"];
 
@@ -144,6 +150,11 @@ export const api = {
     apiRequest<PreviewResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/preview`),
   datasetProfile: (datasetId: string) =>
     apiRequest<ProfileResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/profile`),
+  analyzeDataset: (datasetId: string, request: AnalyzeRequest) =>
+    apiRequest<AnalyzeResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/analyze`, {
+      method: "POST",
+      body: JSON.stringify(request),
+    }),
   /** Wake the backend; errors ignored. */
   wake: () => {
     void apiRequest<unknown>("/health", {}, false).catch(() => undefined);

@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/datasets/{dataset_id}/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Analyze Dataset */
+        post: operations["analyze_dataset_api_datasets__dataset_id__analyze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/datasets/{dataset_id}/columns": {
         parameters: {
             query?: never;
@@ -144,6 +161,70 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AnalyzeRequest
+         * @description One allowlisted tool and its explicit parameters (validated by the tool registry).
+         */
+        AnalyzeRequest: {
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /** Tool */
+            tool: string;
+        };
+        /** AnalyzeResponse */
+        AnalyzeResponse: {
+            /**
+             * Analysis Run Id
+             * Format: uuid
+             */
+            analysis_run_id: string;
+            /** Anchor Date */
+            anchor_date?: string | null;
+            chart_spec: components["schemas"]["PresentedChartSpec"];
+            /** Data */
+            data: unknown;
+            /** Dataset Id */
+            dataset_id: string | null;
+            /** Dataset Version Id */
+            dataset_version_id: string | null;
+            date_range?: components["schemas"]["ResolvedDateRange"] | null;
+            display: components["schemas"]["ResultDisplay"];
+            /** Duration Ms */
+            duration_ms: number;
+            /**
+             * Executed At
+             * Format: date-time
+             */
+            executed_at: string;
+            /**
+             * Filters
+             * @default []
+             */
+            filters: components["schemas"]["Filter"][];
+            /** Grouping */
+            grouping?: {
+                [key: string]: unknown;
+            } | null;
+            metric?: components["schemas"]["Metric"] | null;
+            /** Row Count Used */
+            row_count_used: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "empty";
+            /** Tool Name */
+            tool_name: string;
+            /** Unit */
+            unit?: ("currency" | "count" | "ratio") | null;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: components["schemas"]["ToolWarning"][];
+        };
         /** Body_upload_dataset_api_datasets_post */
         Body_upload_dataset_api_datasets_post: {
             /** File */
@@ -328,6 +409,16 @@ export interface components {
             /** Min */
             min: string;
         };
+        /**
+         * DisplayTable
+         * @description The result's main rows as display strings; columns name the keys of the data rows.
+         */
+        DisplayTable: {
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: string[][];
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /**
@@ -346,6 +437,18 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
         };
+        /** Filter */
+        Filter: {
+            /** Column */
+            column: string;
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "eq" | "neq" | "in" | "not_in" | "gt" | "gte" | "lt" | "lte" | "between" | "contains";
+            /** Value */
+            value: boolean | number | string | (boolean | number | string)[];
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -354,6 +457,24 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * KpiDisplay
+         * @description KPI card text: the value, and for a comparison the change and both periods.
+         */
+        KpiDisplay: {
+            /** Base Period */
+            base_period?: string | null;
+            /** Change */
+            change?: string | null;
+            /** Pct Change */
+            pct_change?: string | null;
+            /** Percent */
+            percent?: string | null;
+            /** Period */
+            period?: string | null;
+            /** Value */
+            value: string;
         };
         /** MeResponse */
         MeResponse: {
@@ -365,6 +486,16 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** Metric */
+        Metric: {
+            /**
+             * Agg
+             * @enum {string}
+             */
+            agg: "sum" | "mean" | "median" | "count" | "count_distinct" | "min" | "max";
+            /** Column */
+            column: string;
         };
         /** NumericSummary */
         NumericSummary: {
@@ -382,6 +513,50 @@ export interface components {
             std: number | null;
             /** Sum */
             sum: number | null;
+        };
+        /** ParamWarning */
+        ParamWarning: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "partial_period" | "empty_period" | "unknown_time_zone";
+            /** Column */
+            column?: string | null;
+            /** End */
+            end?: string | null;
+            /** Start */
+            start?: string | null;
+            /** Time Zone */
+            time_zone?: string | null;
+        };
+        /** PresentedChartSpec */
+        PresentedChartSpec: {
+            /** Currency */
+            currency: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en-CA" | "fr-CA" | "en-US" | "en-GB";
+            /** Orientation */
+            orientation?: ("horizontal" | "vertical") | null;
+            /**
+             * Sorted
+             * @default false
+             */
+            sorted: boolean;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "kpi" | "line" | "bar" | "donut" | "scatter" | "table";
+            /** Unit */
+            unit?: ("currency" | "count" | "ratio") | null;
+            /** X */
+            x?: string | null;
+            /** Y */
+            y?: string | null;
         };
         /** PreviewColumn */
         PreviewColumn: {
@@ -451,6 +626,93 @@ export interface components {
              */
             values: string[];
         };
+        /**
+         * ResolvedDateRange
+         * @description The inclusive dates to analyse; period_* is the calendar period before clipping.
+         */
+        ResolvedDateRange: {
+            /**
+             * Anchor
+             * @enum {string}
+             */
+            anchor: "data" | "today";
+            /**
+             * Anchor Date
+             * Format: date
+             */
+            anchor_date: string;
+            /** Column */
+            column: string;
+            /**
+             * Data End
+             * Format: date
+             */
+            data_end: string;
+            /**
+             * Data Start
+             * Format: date
+             */
+            data_start: string;
+            /** Empty */
+            empty: boolean;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Partial */
+            partial: boolean;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Preset */
+            preset: ("full" | "last_7_days" | "last_30_days" | "last_month" | "month_to_date" | "last_quarter" | "year_to_date" | "last_n_days") | null;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Time Zone */
+            time_zone: string;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: components["schemas"]["ParamWarning"][];
+        };
+        /**
+         * ResultDisplay
+         * @description Display strings for the business locale; None values are shown as a dash.
+         */
+        ResultDisplay: {
+            /** Currency */
+            currency: string;
+            /** Date Range */
+            date_range?: string | null;
+            kpi?: components["schemas"]["KpiDisplay"] | null;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en-CA" | "fr-CA" | "en-US" | "en-GB";
+            /**
+             * Point Labels
+             * @default []
+             */
+            point_labels: string[];
+            table?: components["schemas"]["DisplayTable"] | null;
+            /** Values */
+            values: {
+                [key: string]: string;
+            };
+        };
         /** SourceDetails */
         SourceDetails: {
             /** Delimiter */
@@ -462,6 +724,24 @@ export interface components {
              * @enum {string}
              */
             file_type: "csv" | "xlsx";
+        };
+        /** ToolWarning */
+        ToolWarning: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "partial_period" | "empty_period" | "unknown_time_zone" | "zero_base" | "not_causation" | "constant_values" | "too_few_values" | "truncated" | "missing_values";
+            /** Column */
+            column?: string | null;
+            /** Count */
+            count?: number | null;
+            /** End */
+            end?: string | null;
+            /** Start */
+            start?: string | null;
+            /** Time Zone */
+            time_zone?: string | null;
         };
         /** TopValue */
         TopValue: {
@@ -632,6 +912,77 @@ export interface operations {
                 };
             };
             /** @description Invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analyze_dataset_api_datasets__dataset_id__analyze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyzeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyzeResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unknown tool or invalid parameters */
             422: {
                 headers: {
                     [name: string]: unknown;
