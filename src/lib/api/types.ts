@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Conversation */
+        post: operations["start_conversation_api_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask */
+        post: operations["ask_api_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{conversation_id}/messages/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Stream */
+        post: operations["ask_stream_api_conversations__conversation_id__messages_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/datasets": {
         parameters: {
             query?: never;
@@ -225,6 +276,16 @@ export interface components {
              */
             warnings: components["schemas"]["ToolWarning"][];
         };
+        /** AskRequest */
+        AskRequest: {
+            /**
+             * Client Message Id
+             * Format: uuid
+             */
+            client_message_id: string;
+            /** Content */
+            content: string;
+        };
         /** Body_upload_dataset_api_datasets_post */
         Body_upload_dataset_api_datasets_post: {
             /** File */
@@ -236,6 +297,16 @@ export interface components {
             top_values: components["schemas"]["TopValue"][];
             /** Unique Count */
             unique_count: number;
+        };
+        /** Clarification */
+        Clarification: {
+            /**
+             * Options
+             * @default []
+             */
+            options: string[];
+            /** Question */
+            question: string;
         };
         /** ColumnProfile */
         ColumnProfile: {
@@ -309,6 +380,39 @@ export interface components {
              * Format: uuid
              */
             version_id: string;
+        };
+        /** ConversationResponse */
+        ConversationResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** CreateConversationRequest */
+        CreateConversationRequest: {
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Title
+             * @default New conversation
+             */
+            title: string;
         };
         /** DatabaseHealthResponse */
         DatabaseHealthResponse: {
@@ -425,13 +529,25 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "invalid_file" | "file_too_large" | "unauthorized" | "guest_not_allowed" | "not_found" | "invalid_parameters" | "daily_limit" | "global_limit" | "llm_busy" | "llm_unavailable" | "service_unavailable" | "internal_error";
+            code: "invalid_file" | "file_too_large" | "unauthorized" | "guest_not_allowed" | "not_found" | "invalid_parameters" | "daily_limit" | "global_limit" | "question_in_progress" | "llm_busy" | "llm_unavailable" | "service_unavailable" | "internal_error";
             /** Message */
             message: string;
             /** Request Id */
             request_id: string;
             /** Retry After */
             retry_after?: number | null;
+        };
+        /**
+         * ErrorEvent
+         * @description The API's usual error shape (Build Guide Appendix C) as the stream's last event.
+         */
+        ErrorEvent: {
+            error: components["schemas"]["ErrorDetail"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            event: "error";
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -558,6 +674,53 @@ export interface components {
             /** Y */
             y?: string | null;
         };
+        /** PresentedResult */
+        PresentedResult: {
+            /** Anchor Date */
+            anchor_date?: string | null;
+            chart_spec: components["schemas"]["PresentedChartSpec"];
+            /** Data */
+            data: unknown;
+            /** Dataset Id */
+            dataset_id: string | null;
+            /** Dataset Version Id */
+            dataset_version_id: string | null;
+            date_range?: components["schemas"]["ResolvedDateRange"] | null;
+            display: components["schemas"]["ResultDisplay"];
+            /** Duration Ms */
+            duration_ms: number;
+            /**
+             * Executed At
+             * Format: date-time
+             */
+            executed_at: string;
+            /**
+             * Filters
+             * @default []
+             */
+            filters: components["schemas"]["Filter"][];
+            /** Grouping */
+            grouping?: {
+                [key: string]: unknown;
+            } | null;
+            metric?: components["schemas"]["Metric"] | null;
+            /** Row Count Used */
+            row_count_used: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "empty";
+            /** Tool Name */
+            tool_name: string;
+            /** Unit */
+            unit?: ("currency" | "count" | "ratio") | null;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: components["schemas"]["ToolWarning"][];
+        };
         /** PreviewColumn */
         PreviewColumn: {
             /** Inferred Type */
@@ -625,6 +788,56 @@ export interface components {
              * @default []
              */
             values: string[];
+        };
+        /**
+         * QuestionResponse
+         * @description One answer: exactly one of answer, clarification or unsupported is set (by kind).
+         */
+        QuestionResponse: {
+            /**
+             * Analysis Run Id
+             * Format: uuid
+             */
+            analysis_run_id: string;
+            answer?: components["schemas"]["StructuredAnswer"] | null;
+            clarification?: components["schemas"]["Clarification"] | null;
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            /**
+             * Data Lists Truncated
+             * @default []
+             */
+            data_lists_truncated: string[];
+            /** Explanation Source */
+            explanation_source?: ("ai" | "template") | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "answer" | "clarification" | "unsupported";
+            /**
+             * Message Id
+             * Format: uuid
+             */
+            message_id: string;
+            result?: components["schemas"]["PresentedResult"] | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Table Rows Total */
+            table_rows_total?: number | null;
+            unsupported?: components["schemas"]["Unsupported"] | null;
+            /**
+             * User Message Id
+             * Format: uuid
+             */
+            user_message_id: string;
         };
         /**
          * ResolvedDateRange
@@ -713,6 +926,15 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** ResultEvent */
+        ResultEvent: {
+            data: components["schemas"]["QuestionResponse"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            event: "result";
+        };
         /** SourceDetails */
         SourceDetails: {
             /** Delimiter */
@@ -724,6 +946,44 @@ export interface components {
              * @enum {string}
              */
             file_type: "csv" | "xlsx";
+        };
+        /** StageEvent */
+        StageEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            event: "stage";
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "understanding" | "choosing" | "validating" | "calculating" | "explaining" | "checking";
+        };
+        /**
+         * StreamEventDoc
+         * @description One Server-Sent Event of the stream route: its data line is this JSON (OpenAPI only).
+         */
+        StreamEventDoc: components["schemas"]["StageEvent"] | components["schemas"]["ResultEvent"] | components["schemas"]["ErrorEvent"];
+        /**
+         * StructuredAnswer
+         * @description A checked answer: sanitised, within the limits and (for "ai") grounded.
+         */
+        StructuredAnswer: {
+            /**
+             * Caveats
+             * @default []
+             */
+            caveats: string[];
+            /** Details */
+            details: string[];
+            /**
+             * Explanation Source
+             * @enum {string}
+             */
+            explanation_source: "ai" | "template";
+            /** Headline */
+            headline: string;
         };
         /** ToolWarning */
         ToolWarning: {
@@ -750,6 +1010,21 @@ export interface components {
             /** Value */
             value: string | number | boolean | null;
         };
+        /** Unsupported */
+        Unsupported: {
+            /**
+             * Missing Fields
+             * @default []
+             */
+            missing_fields: string[];
+            /** Reason */
+            reason: string;
+            /**
+             * Suggested Alternative
+             * @default
+             */
+            suggested_alternative: string;
+        };
         /** UsageToday */
         UsageToday: {
             /** Questions Limit */
@@ -770,6 +1045,254 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    start_conversation_api_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ask_api_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description This question is still being answered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request, or an id reused for other text */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Daily or global question limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ask_stream_api_conversations__conversation_id__messages_stream_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description text/event-stream: stage events, then one result or error event; each data line is one of these JSON objects; comment lines are heartbeats */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamEventDoc"];
+                    "text/event-stream": components["schemas"]["StreamEventDoc"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description This question is still being answered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request, or an id reused for other text */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Daily or global question limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     upload_dataset_api_datasets_post: {
         parameters: {
             query?: never;
