@@ -68,4 +68,13 @@ describe("Analyst question identity and retry", () => {
     expect(create).toHaveBeenCalledOnce();
     expect(create).toHaveBeenCalledWith({ dataset_id: "dataset", title: "First question" });
   });
+  it("clears the run and returns to /analyst when the open conversation is deleted", async () => {
+    mocks.request.mockRejectedValueOnce(new ApiError("service_unavailable", "Unavailable", 503, null, 0));
+    const { result } = setup();
+    act(() => result.current.send("Q", "dataset", "conversation"));
+    await waitFor(() => expect(result.current.run?.status).toBe("error"));
+    act(() => result.current.forgetConversation("conversation", true));
+    expect(result.current.run).toBeNull();
+    expect(mocks.navigate).toHaveBeenLastCalledWith({ to: "/analyst" });
+  });
 });

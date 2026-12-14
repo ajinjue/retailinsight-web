@@ -253,6 +253,13 @@ export const api = {
   me: () => apiRequest<MeResponse>("/api/me"),
   createConversation: (request: CreateConversationRequest) =>
     apiRequest<ConversationResponse>("/api/conversations", { method: "POST", body: JSON.stringify(request) }),
+  renameConversation: (conversationId: string, title: string) =>
+    apiRequest<ConversationResponse>(`/api/conversations/${encodeURIComponent(conversationId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ title }),
+    }),
+  deleteConversation: (conversationId: string) =>
+    apiRequest<void>(`/api/conversations/${encodeURIComponent(conversationId)}`, { method: "DELETE" }),
   askQuestion: (conversationId: string, request: AskRequest) =>
     apiRequest<QuestionResponse>(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
       method: "POST",

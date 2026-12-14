@@ -30,6 +30,7 @@ interface ControllerValue {
   retrySaved: (datasetId: string, conversationId: string, message: ConversationMessage) => void;
   resumePending: (datasetId: string, conversationId: string, message: ConversationMessage) => void;
   newConversation: () => void;
+  forgetConversation: (conversationId: string, wasOpen: boolean) => void;
 }
 
 const ControllerContext = createContext<ControllerValue | null>(null);
@@ -211,8 +212,17 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
     navigate({ to: "/analyst" });
   };
 
+  const forgetConversation = (conversationId: string, wasOpen: boolean) => {
+    const current = runRef.current;
+    if (current?.conversationId === conversationId || wasOpen) {
+      if (current) clearRetryTimer(current.clientId);
+      if (!inFlight.current) replaceRun(null);
+    }
+    if (wasOpen) { setDraft(""); navigate({ to: "/analyst" }); }
+  };
+
   const value: ControllerValue = {
-    run, draft, setDraft, sending: run?.status === "sending", send, retry, tryNow, retrySaved, resumePending, newConversation,
+    run, draft, setDraft, sending: run?.status === "sending", send, retry, tryNow, retrySaved, resumePending, newConversation, forgetConversation,
   };
   return <ControllerContext.Provider value={value}>{children}</ControllerContext.Provider>;
 }
