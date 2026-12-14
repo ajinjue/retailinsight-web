@@ -26,10 +26,21 @@ describe("Analyst answers", () => {
     expect(screen.getByText("Ask for revenue.")).toBeInTheDocument();
   });
 
-  it("labels template explanations without calling them AI explanations", () => {
+  it("shows the same Explanation heading for every answer", () => {
     render(<AnswerCard response={{ ...base, explanation_source: "template" }} onOption={vi.fn()} />);
     expect(screen.getByRole("region", { name: "Explanation" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "AI explanation" })).not.toBeInTheDocument();
+  });
+
+  it("notes standard wording only for template explanations", () => {
+    const note = "Standard wording is shown for this answer. The numbers and chart are not affected.";
+    const template = render(<AnswerCard response={{ ...base, explanation_source: "template" }} onOption={vi.fn()} />);
+    expect(template.getByText(note)).toBeInTheDocument();
+    expect(template.queryByText("Explanation simplified")).not.toBeInTheDocument();
+    template.unmount();
+    const ai = render(<AnswerCard response={base} onOption={vi.fn()} />);
+    expect(ai.queryByText(note)).not.toBeInTheDocument();
+    expect(ai.getByRole("region", { name: "Explanation" })).toBeInTheDocument();
   });
 
   it("renders HTML in AI text literally, never as markup", () => {

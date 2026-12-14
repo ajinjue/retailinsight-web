@@ -77,7 +77,7 @@ describe("Analyst layout controls", () => {
     container.getBoundingClientRect = () => ({ top: 100 }) as DOMRect;
     view.rerender(<ScrollHarness current={run("client", "sending")} messages={[first]} />);
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: "auto" });
-    const answerStart = screen.getByRole("region", { name: "AI explanation" }).parentElement;
+    const answerStart = screen.getByRole("region", { name: "Explanation" }).parentElement;
     expect(answerStart).not.toBeNull();
     answerStart!.getBoundingClientRect = () => ({ top: 500 }) as DOMRect;
     view.rerender(<ScrollHarness current={run("client", "done", answer("answer-1"))} messages={[first]} />);
