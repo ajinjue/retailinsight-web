@@ -1,4 +1,4 @@
-import type { PresentedChartSpec, QuestionResponse } from "@/lib/api/client";
+import type { QuestionResponse } from "@/lib/api/client";
 
 export type PresentedResult = NonNullable<QuestionResponse["result"]>;
 export type ChartRow = Record<string, unknown> & { __pointLabel?: string; __name?: string };
@@ -93,20 +93,6 @@ export function unitLabel(result: PresentedResult): string | null {
   if (unit === "count") return "Unit: Count";
   if (unit === "ratio") return "Unit: Ratio";
   return null;
-}
-
-/** Axis ticks are the only browser-formatted values in a result. */
-export function formatAxisTick(value: unknown, spec: PresentedChartSpec): string {
-  if (!numeric(value)) return "";
-  const unit = spec.unit;
-  const options: Intl.NumberFormatOptions = unit === "currency"
-    ? { style: "currency", currency: spec.currency, maximumFractionDigits: 2 }
-    : unit === "count" ? { maximumFractionDigits: 0 } : { maximumFractionDigits: 3 };
-  try {
-    return new Intl.NumberFormat(spec.locale, options).format(value);
-  } catch {
-    return new Intl.NumberFormat(spec.locale, { maximumFractionDigits: 3 }).format(value);
-  }
 }
 
 export function shortName(value: unknown): string {

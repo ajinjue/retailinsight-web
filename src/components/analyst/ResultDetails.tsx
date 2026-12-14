@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDatasetVersions } from "@/hooks/use-datasets";
 import { columnHeading, toolLabel, type PresentedResult } from "@/lib/analyst-result";
+import { formatRowCount } from "@/lib/analyst-chart-format";
 
 const WARNING_TEXT: Record<string, string> = {
   partial_period: "This period is not complete yet.",
@@ -42,7 +43,7 @@ export function ResultDetails({ result }: { result: PresentedResult }) {
           <div><dt className="text-xs font-medium text-muted-foreground">Metric</dt><dd className="mt-1">{metric}</dd></div>
           <div><dt className="text-xs font-medium text-muted-foreground">Date range</dt><dd className="mt-1">{result.display.date_range ?? (result.date_range ? `${result.date_range.start} to ${result.date_range.end}` : "Not supplied")}</dd></div>
           <div><dt className="text-xs font-medium text-muted-foreground">Dataset version</dt><dd className="mt-1">{versionText}</dd></div>
-          <div><dt className="text-xs font-medium text-muted-foreground">Rows used</dt><dd className="mt-1">{result.display.values["row_count_used"] ?? result.row_count_used}</dd></div>
+          <div><dt className="text-xs font-medium text-muted-foreground">Rows used</dt><dd className="mt-1">{formatRowCount(result.row_count_used, result.display.locale)}</dd></div>
         </dl>
         <div className="mt-4"><h4 className="text-xs font-medium text-muted-foreground">Filters</h4>
           {result.filters.length ? <ul className="mt-1 list-disc space-y-1 pl-5">{result.filters.map((filter, index) => <li key={index}>{columnHeading(filter.column)} {OPERATIONS[filter.op] ?? filter.op} {filterValue(filter.value)}</li>)}</ul> : <p className="mt-1">None</p>}

@@ -6,6 +6,7 @@ import { AnswerResult } from "@/components/analyst/AnswerResult";
 import { ChatTranscript } from "@/components/analyst/ChatTranscript";
 import type { PresentedChartSpec, QuestionResponse } from "@/lib/api/client";
 import type { PresentedResult } from "@/lib/analyst-result";
+import { formatAxisTick, numericAxisWidth } from "@/lib/analyst-chart-format";
 import type { ConversationMessage } from "@/lib/analyst";
 
 vi.mock("recharts", async (importOriginal) => {
@@ -61,6 +62,31 @@ describe("Analyst result charts", () => {
     ] }, display: { ...baseResult.display, point_labels: ["1 Jan: CA$10.00", "2 Jan: —"] } });
     expect(container.querySelector(".recharts-line-curve")).not.toBeNull();
     expect(screen.getByRole("img", { name: /1 Jan: CA\$10\.00/ })).toBeInTheDocument();
+  });
+
+  it("formats monthly and daily ISO dates in the result locale without a time-zone shift", () => {
+    const monthly = renderResult({ grouping: { period: "month" }, data: { rows: [
+      { period_start: "2025-08-01", value: 10 }, { period_start: "2025-09-01", value: 20 },
+    ] } });
+    expect(screen.getByText("Aug 2025")).toBeInTheDocument();
+    monthly.unmount();
+    const daily = renderResult({ grouping: { period: "day" }, data: { rows: [
+      { period_start: "2025-08-01", value: 10 }, { period_start: "2025-08-02", value: 20 },
+    ] } });
+    expect(daily.container.querySelector(".recharts-xAxis")?.textContent).toContain("Aug 1, 2025");
+  });
+
+  it("uses straight line segments rather than curves between values", () => {
+    const { container } = renderResult({ data: { rows: [
+      { period_start: "2026-01-01", value: 10 }, { period_start: "2026-01-02", value: 30 }, { period_start: "2026-01-03", value: 20 },
+    ] } });
+    expect(container.querySelector(".recharts-line-curve")?.getAttribute("d")).not.toContain("C");
+  });
+
+  it("compacts long currency ticks and reserves more width for longer labels", () => {
+    const xof = { ...spec("line"), currency: "XOF" };
+    expect(formatAxisTick(240000, xof, true)).toBe("F\u202fCFA\u00a0240K");
+    expect(numericAxisWidth([240000], xof, false)).toBeGreaterThan(numericAxisWidth([20], xof, false));
   });
 
   it("draws negative bars with a zero reference and formatted bar labels", () => {
@@ -134,9 +160,10 @@ describe("Analyst result charts", () => {
     expect(screen.getByText("Showing the first 1 of 25 rows")).toBeInTheDocument();
   });
 
-  it("shows calculation details, version lookup and warning details", () => {
-    renderResult({ warnings: [{ code: "missing_values", column: "value", count: 4 }] });
+  it("shows calculation details, localized row counts, version lookup and warning details", () => {
+    renderResult({ row_count_used: 12345, warnings: [{ code: "missing_values", column: "value", count: 4 }] });
     fireEvent.click(screen.getByRole("button", { name: "How this was calculated" }));
+    expect(screen.getByText("12,345")).toBeInTheDocument();
     expect(screen.getByText("v3")).toBeInTheDocument();
     expect(screen.getByText("Some rows had missing values.")).toBeInTheDocument();
     expect(screen.getByText("Column: value · Count: 4")).toBeInTheDocument();

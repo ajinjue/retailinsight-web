@@ -26,6 +26,12 @@ describe("Analyst answers", () => {
     expect(screen.getByText("Ask for revenue.")).toBeInTheDocument();
   });
 
+  it("labels template explanations without calling them AI explanations", () => {
+    render(<AnswerCard response={{ ...base, explanation_source: "template" }} onOption={vi.fn()} />);
+    expect(screen.getByRole("region", { name: "Explanation" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "AI explanation" })).not.toBeInTheDocument();
+  });
+
   it("renders HTML in AI text literally, never as markup", () => {
     const { container } = render(<AnswerCard response={{ ...base, answer: { headline: "<img src=x onerror=alert(1)>", details: ["<b>Bold</b>"], caveats: [], explanation_source: "ai" } }} onOption={vi.fn()} />);
     expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();

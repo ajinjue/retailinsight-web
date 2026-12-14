@@ -33,8 +33,8 @@ export function AnswerCard({ response, onOption }: { response: QuestionResponse;
   const simplified = (response.explanation_source ?? answer.explanation_source) === "template";
   return (
     <>
-    <section aria-label="AI explanation" className="rounded-lg border border-border bg-card p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-teal">AI explanation</p>
+    <section aria-label={simplified ? "Explanation" : "AI explanation"} className="rounded-lg border border-border bg-card p-4">
+      <p className="text-xs font-medium uppercase tracking-wide text-teal">{simplified ? "Explanation" : "AI explanation"}</p>
       <h3 className="mt-2 whitespace-pre-wrap font-semibold text-foreground">{answer.headline}</h3>
       <div className="mt-3 space-y-2">{answer.details.map((detail, index) => <p key={index} className="whitespace-pre-wrap text-sm leading-6 text-foreground">{detail}</p>)}</div>
       {answer.caveats.length ? <ul className="mt-4 space-y-2">{answer.caveats.map((caveat, index) => <li key={index} className="flex gap-2 text-xs leading-5 text-muted-foreground"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /><span className="whitespace-pre-wrap">{caveat}</span></li>)}</ul> : null}

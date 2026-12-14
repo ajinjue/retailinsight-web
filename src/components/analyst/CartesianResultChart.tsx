@@ -3,33 +3,40 @@ import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
 import { ChartPointTooltip } from "./ChartPointTooltip";
 import { BarPointLabel } from "./BarPointLabel";
 import { ResultDot } from "./ResultDot";
-import { columnHeading, formatAxisTick, shortName, type ChartRow } from "@/lib/analyst-result";
+import { columnHeading, shortName, type ChartRow } from "@/lib/analyst-result";
+import { categoryAxisWidth, formatAxisTick, formatDateAxisTick, monthlyDateAxis, numericAxisWidth, shouldCompactAxis } from "@/lib/analyst-chart-format";
 import type { PresentedChartSpec } from "@/lib/api/client";
 
 const config = { series: { label: "Value", color: "var(--chart-2)" } } satisfies ChartConfig;
-const margin = { top: 16, right: 20, bottom: 42, left: 8 };
+const margin = { top: 16, right: 20, bottom: 8, left: 8 };
 
 interface Props {
   rows: ChartRow[];
   spec: PresentedChartSpec;
   summary: string;
   toolName: string;
+  grouping: Record<string, unknown> | null | undefined;
 }
 
-export function CartesianResultChart({ rows, spec, summary, toolName }: Props) {
+export function CartesianResultChart({ rows, spec, summary, toolName, grouping }: Props) {
   const x = spec.x ?? "key";
   const y = spec.y ?? "value";
-  const tick = (value: unknown) => formatAxisTick(value, spec);
-  const xLabel = { value: columnHeading(x), position: "insideBottom" as const, offset: -24 };
-  const yLabel = { value: columnHeading(y), angle: -90, position: "insideLeft" as const };
+  const values = rows.map((row) => row[y]);
+  const compact = shouldCompactAxis(values, spec);
+  const tick = (value: unknown) => formatAxisTick(value, spec, compact);
+  const valueWidth = numericAxisWidth(values, spec, compact);
+  const xLabel = { value: columnHeading(x), position: "insideBottom" as const, offset: 10 };
+  const yLabel = { value: columnHeading(y), angle: -90, position: "insideLeft" as const, offset: 0 };
+  const monthly = monthlyDateAxis(rows, x, grouping);
+  const dateTick = (value: unknown) => formatDateAxisTick(value, spec, monthly);
 
   if (spec.type === "bar") {
     return (
       <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary}>
         <BarChart data={rows} layout="vertical" margin={{ ...margin, right: rows.length <= 20 ? 88 : 24 }} accessibilityLayer>
           <CartesianGrid horizontal={false} stroke="var(--border)" />
-          <XAxis type="number" tickFormatter={tick} tickLine={false} axisLine={false} label={{ value: columnHeading(y), position: "insideBottom", offset: -24 }} />
-          <YAxis type="category" dataKey={x} width={116} tickFormatter={shortName} tickLine={false} axisLine={false} label={{ value: columnHeading(x), angle: -90, position: "insideLeft" }} />
+          <XAxis type="number" height={52} tickFormatter={tick} tickLine={false} axisLine={false} label={{ value: columnHeading(y), position: "insideBottom", offset: 10 }} />
+          <YAxis type="category" dataKey={x} width={categoryAxisWidth(rows, x)} tickFormatter={shortName} tickLine={false} axisLine={false} label={{ value: columnHeading(x), angle: -90, position: "insideLeft", offset: 0 }} />
           <ChartPointTooltip />
           <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeDasharray="4 4" ifOverflow="extendDomain" />
           <Bar dataKey={y} name={columnHeading(y)} fill="var(--color-series)" radius={3} isAnimationActive={false}>
@@ -41,12 +48,14 @@ export function CartesianResultChart({ rows, spec, summary, toolName }: Props) {
   }
 
   if (spec.type === "scatter") {
+    const compactScatter = compact || shouldCompactAxis(rows.map((row) => row[x]), spec);
+    const scatterTick = (value: unknown) => formatAxisTick(value, spec, compactScatter);
     return (
       <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary}>
         <ScatterChart margin={margin} accessibilityLayer>
           <CartesianGrid stroke="var(--border)" />
-          <XAxis type="number" dataKey={x} name={columnHeading(x)} tickFormatter={tick} tickLine={false} axisLine={false} label={xLabel} />
-          <YAxis type="number" dataKey={y} name={columnHeading(y)} width={68} tickFormatter={tick} tickLine={false} axisLine={false} label={yLabel} />
+          <XAxis type="number" dataKey={x} name={columnHeading(x)} height={52} tickFormatter={scatterTick} tickLine={false} axisLine={false} label={xLabel} />
+          <YAxis type="number" dataKey={y} name={columnHeading(y)} width={valueWidth} tickFormatter={scatterTick} tickLine={false} axisLine={false} label={yLabel} />
           <Scatter data={rows} fill="var(--color-series)" shape="circle" isAnimationActive={false} />
         </ScatterChart>
       </ChartContainer>
@@ -59,11 +68,11 @@ export function CartesianResultChart({ rows, spec, summary, toolName }: Props) {
       <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary}>
         <LineChart data={rows} margin={margin} accessibilityLayer>
           <CartesianGrid vertical={false} stroke="var(--border)" />
-          <XAxis dataKey={x} minTickGap={36} tickLine={false} axisLine={false} label={xLabel} />
-          <YAxis width={68} tickFormatter={tick} tickLine={false} axisLine={false} label={yLabel} />
+          <XAxis dataKey={x} height={52} minTickGap={36} tickFormatter={dateTick} tickLine={false} axisLine={false} label={xLabel} />
+          <YAxis width={valueWidth} tickFormatter={tick} tickLine={false} axisLine={false} label={yLabel} />
           <ChartPointTooltip />
           <Line
-            type="monotone" dataKey={y} name={columnHeading(y)} stroke="var(--color-series)" strokeWidth={2}
+            type="linear" dataKey={y} name={columnHeading(y)} stroke="var(--color-series)" strokeWidth={2}
             connectNulls={false} isAnimationActive={false} activeDot={{ r: 4 }}
             dot={(props) => {
               const row = props.payload as ChartRow | undefined;

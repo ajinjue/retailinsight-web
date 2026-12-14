@@ -34,3 +34,9 @@
 - [x] Missing-data table fallback, empty state, negative zero line, outlier markers, screen-reader summaries and 1,000-point limits.
 - [x] Thirteen focused Vitest cases and isolated Chromium checks for live/reopened results and 375 px controls.
 - [ ] Verify every result shape against the live backend with a real account: manual check required; browser responses were isolated fixtures.
+
+# AI Analyst layout and charts
+- [x] Full-width viewport-height Analyst shell, compact header, growing composer, centred answers and persistent desktop conversation-list toggle.
+- [x] Reader-aware question/answer scrolling, locale-aware calendar dates, compact fitted axis ticks, straight line segments and localized row counts.
+- [x] Template explanation label plus focused Vitest coverage and isolated Chromium checks at 375, 768, 1280 and 1920 px; Dashboard retains its previous width.
+- [ ] Verify the revised layout and charts with a real account and live API: manual check required; browser responses were isolated fixtures.
