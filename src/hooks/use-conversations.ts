@@ -38,7 +38,7 @@ export const messagesQuery = (userId: string, conversationId: string) => queryOp
   queryFn: async (): Promise<ConversationMessage[]> => {
     const { data, error } = await supabase
       .from("messages")
-      .select("id, role, content, status, created_at, client_message_id, answer_json")
+      .select("id, role, content, status, created_at, client_message_id, analysis_run_id, answer_json")
       .eq("user_id", userId)
       .eq("conversation_id", conversationId)
       .order("created_at", { ascending: true });

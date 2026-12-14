@@ -80,7 +80,7 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
               {run?.status === "error" ? <div className="mt-4"><AnalystErrorNotice run={run} questionsLimit={me.data?.usage.questions_limit ?? null} onRetry={controller.retry} onTryNow={controller.tryNow} /></div> : null}
             </div>
           </div>
-          <QuestionComposer userId={id} draft={controller.draft} setDraft={controller.setDraft} sending={controller.sending} disabled={!currentDataset || currentDataset.status !== "ready"} onSend={() => send(controller.draft)} />
+          <QuestionComposer userId={id} draft={controller.draftFor(conversationId)} setDraft={(text) => controller.setDraft(conversationId, text)} sending={controller.sending} disabled={!currentDataset || currentDataset.status !== "ready"} onSend={() => send(controller.draftFor(conversationId))} />
         </div>
       </section>
       <Sheet open={listOpen} onOpenChange={setListOpen}><SheetContent side="left" className="w-80 max-w-[85vw] p-0"><SheetTitle className="sr-only">Conversations</SheetTitle>{list}</SheetContent></Sheet>

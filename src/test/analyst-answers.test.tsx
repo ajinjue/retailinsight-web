@@ -43,8 +43,8 @@ describe("Analyst answers", () => {
   it("reopens saved answers and retries a failed question with its saved message", () => {
     const retry = vi.fn();
     const messages: ConversationMessage[] = [
-      { id: "user", role: "user", content: "Saved question", status: "failed", created_at: "1", client_message_id: "saved-id", answer_json: null },
-      { id: "assistant", role: "assistant", content: "fallback", status: "done", created_at: "2", client_message_id: null, answer_json: base },
+      { id: "user", role: "user", content: "Saved question", status: "failed", created_at: "1", client_message_id: "saved-id", analysis_run_id: null, answer_json: null },
+      { id: "assistant", role: "assistant", content: "fallback", status: "done", created_at: "2", client_message_id: null, analysis_run_id: null, answer_json: base },
     ];
     render(<ChatTranscript messages={messages} run={null} onRetrySaved={retry} onOption={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Headline" })).toBeInTheDocument();
@@ -53,7 +53,7 @@ describe("Analyst answers", () => {
   });
 
   it("falls back to saved plain content when answer_json has the wrong schema", () => {
-    const messages: ConversationMessage[] = [{ id: "assistant", role: "assistant", content: "<i>Plain fallback</i>", status: "done", created_at: "1", client_message_id: null, answer_json: { ...base, schema_version: 2 } }];
+    const messages: ConversationMessage[] = [{ id: "assistant", role: "assistant", content: "<i>Plain fallback</i>", status: "done", created_at: "1", client_message_id: null, analysis_run_id: null, answer_json: { ...base, schema_version: 2 } }];
     const { container } = render(<ChatTranscript messages={messages} run={null} onRetrySaved={vi.fn()} onOption={vi.fn()} />);
     expect(screen.getByText("<i>Plain fallback</i>")).toBeInTheDocument();
     expect(container.querySelector("i")).toBeNull();

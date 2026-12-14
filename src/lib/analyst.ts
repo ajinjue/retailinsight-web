@@ -15,6 +15,7 @@ export interface ConversationMessage {
   status: string;
   created_at: string;
   client_message_id: string | null;
+  analysis_run_id: string | null;
   answer_json: unknown;
 }
 
@@ -48,9 +49,11 @@ export function savedAnswer(message: ConversationMessage): QuestionResponse | nu
 }
 
 export function answerForClientMessage(messages: ConversationMessage[], clientId: string): QuestionResponse | null {
-  const questionIndex = messages.findIndex((m) => m.role === "user" && m.client_message_id === clientId);
-  if (questionIndex < 0) return null;
-  for (const message of messages.slice(questionIndex + 1)) {
+  const question = messages.find((m) => m.role === "user" && m.client_message_id === clientId);
+  const runId = question?.analysis_run_id;
+  if (!runId) return null;
+  for (const message of messages) {
+    if (message.role !== "assistant" || message.analysis_run_id !== runId) continue;
     const answer = savedAnswer(message);
     if (answer) return answer;
   }

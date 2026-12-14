@@ -4,7 +4,7 @@ import type { AnalysisStage } from "@/lib/api/client";
 import { useSlowFlag } from "@/hooks/use-slow-flag";
 
 export function ProgressStages({ current }: { current: AnalysisStage | null }) {
-  const slow = useSlowFlag(true);
+  const slow = useSlowFlag(current === null);
   const currentIndex = current ? STAGES.findIndex((stage) => stage.id === current) : -1;
   const announcement = current ? STAGES[currentIndex]?.label : "Waiting for the analysis to start…";
   return (
@@ -20,7 +20,7 @@ export function ProgressStages({ current }: { current: AnalysisStage | null }) {
           </li>;
         })}
       </ol>
-      {slow ? <div className="mt-4 border-t border-border pt-3 text-xs leading-5 text-muted-foreground"><p className="font-medium text-foreground">Waking up the server…</p><p className="mt-1">The demo server sleeps when nobody is using it. This usually takes a few seconds.</p></div> : null}
+      {slow && current === null ? <div className="mt-4 border-t border-border pt-3 text-xs leading-5 text-muted-foreground"><p className="font-medium text-foreground">Waking up the server…</p><p className="mt-1">The demo server sleeps when nobody is using it. This usually takes a few seconds.</p></div> : null}
     </div>
   );
 }

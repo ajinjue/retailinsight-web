@@ -13,15 +13,23 @@ const AGGREGATIONS: Record<string, string> = {
 };
 
 export function columnHeading(key: string): string {
-  return HEADINGS[key] ?? key;
+  return HEADINGS[key] ?? readableKey(key);
+}
+
+/** Readable words for a data key, display only: product_name → "Product name". */
+export function readableKey(key: string): string {
+  const words = key.replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim().replace(/\s+/g, " ").toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : key;
 }
 
 export function toolLabel(tool: string): string {
   const labels: Record<string, string> = {
-    outlier_check: "Outlier check", period_comparison: "Period comparison", correlation: "Correlation",
-    category_share: "Category share", top_n: "Top items", time_series: "Sales over time",
+    aggregate_metric: "Total or average", compare_periods: "Period comparison", correlation_check: "Correlation",
+    dataset_overview: "Dataset overview", duplicate_report: "Duplicate check", group_by_dimension: "Breakdown by group",
+    missingness_report: "Missing data check", outlier_check: "Unusual values", time_series_summary: "Trend over time",
+    top_bottom_n: "Top and bottom items",
   };
-  return labels[tool] ?? tool.replaceAll("_", " ");
+  return labels[tool] ?? readableKey(tool);
 }
 
 function record(value: unknown): Record<string, unknown> | null {

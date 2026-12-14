@@ -17,7 +17,7 @@ const answer = (id: string): QuestionResponse => ({
   message_id: id, schema_version: 1, user_message_id: "user",
   answer: { headline: "Headline", details: [], caveats: [], explanation_source: "ai" },
 } as QuestionResponse);
-const saved = (id: string): ConversationMessage => ({ id, role: "assistant", content: "", status: "done", created_at: "1", client_message_id: null, answer_json: answer(id) });
+const saved = (id: string): ConversationMessage => ({ id, role: "assistant", content: "", status: "done", created_at: "1", client_message_id: null, analysis_run_id: null, answer_json: answer(id) });
 const run = (id: string, status: AnalystRun["status"], response: QuestionResponse | null = null): AnalystRun => ({
   clientId: "client", text: "Question", datasetId: "dataset", conversationId: "conversation", status,
   answer: response, error: null, stage: null, preserveText: false, autoRetryUsed: false, busyRepeated: false,

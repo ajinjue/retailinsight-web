@@ -174,7 +174,7 @@ describe("Analyst result charts", () => {
     const first = render(<AnswerCard response={response} onOption={vi.fn()} />);
     expect(screen.getByText("CA$20.00")).toBeInTheDocument();
     first.unmount();
-    const message: ConversationMessage = { id: "a", role: "assistant", content: "", status: "done", created_at: "1", client_message_id: null, answer_json: response };
+    const message: ConversationMessage = { id: "a", role: "assistant", content: "", status: "done", created_at: "1", client_message_id: null, analysis_run_id: null, answer_json: response };
     render(<ChatTranscript messages={[message]} run={null} onRetrySaved={vi.fn()} onOption={vi.fn()} />);
     expect(screen.getByText("CA$20.00")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save as insight" })).toBeDisabled();

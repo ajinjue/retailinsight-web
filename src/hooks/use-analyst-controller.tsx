@@ -21,8 +21,8 @@ export interface AnalystRun {
 
 interface ControllerValue {
   run: AnalystRun | null;
-  draft: string;
-  setDraft: (text: string) => void;
+  draftFor: (conversationId: string | null) => string;
+  setDraft: (conversationId: string | null, text: string) => void;
   sending: boolean;
   send: (text: string, datasetId: string, conversationId: string | null) => void;
   retry: () => void;
@@ -41,7 +41,12 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [run, setRun] = useState<AnalystRun | null>(null);
-  const [draft, setDraft] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draftKey = (conversationId: string | null) => conversationId ?? "new";
+  const setDraft = useCallback((conversationId: string | null, text: string) => {
+    setDrafts((prev) => ({ ...prev, [conversationId ?? "new"]: text }));
+  }, []);
+  const draftFor = (conversationId: string | null) => drafts[draftKey(conversationId)] ?? "";
   const runRef = useRef<AnalystRun | null>(null);
   const inFlight = useRef(false);
   const polling = useRef(new Set<string>());
@@ -69,7 +74,7 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
     polling.current.clear();
     inFlight.current = false;
     replaceRun(null);
-    setDraft("");
+    setDrafts({});
   }, [userId, replaceRun]);
   useEffect(() => () => {
     for (const timer of retryTimers.current.values()) clearTimeout(timer);
@@ -159,7 +164,7 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
           preserveText: preserve,
           busyRepeated: error instanceof ApiError && error.code === "llm_busy" && next.autoRetryUsed,
         });
-        if (preserve) setDraft(next.text);
+        if (preserve) setDraft(next.conversationId, next.text);
       }
     } finally {
       await refreshAfterOutcome(next);
@@ -175,7 +180,7 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
       clientId: crypto.randomUUID(), text, datasetId, conversationId, status: "sending", answer: null,
       error: null, stage: null, preserveText: false, autoRetryUsed: false, busyRepeated: false,
     };
-    setDraft("");
+    setDraft(conversationId, "");
     void execute(next);
   };
 
@@ -208,7 +213,6 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
     if (inFlight.current) return;
     clearRetryTimer(runRef.current?.clientId ?? "");
     replaceRun(null);
-    setDraft("");
     navigate({ to: "/analyst" });
   };
 
@@ -218,11 +222,12 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
       if (current) clearRetryTimer(current.clientId);
       if (!inFlight.current) replaceRun(null);
     }
-    if (wasOpen) { setDraft(""); navigate({ to: "/analyst" }); }
+    setDraft(conversationId, "");
+    if (wasOpen) { navigate({ to: "/analyst" }); }
   };
 
   const value: ControllerValue = {
-    run, draft, setDraft, sending: run?.status === "sending", send, retry, tryNow, retrySaved, resumePending, newConversation, forgetConversation,
+    run, draftFor, setDraft, sending: run?.status === "sending", send, retry, tryNow, retrySaved, resumePending, newConversation, forgetConversation,
   };
   return <ControllerContext.Provider value={value}>{children}</ControllerContext.Provider>;
 }
