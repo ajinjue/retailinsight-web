@@ -46,9 +46,10 @@ export function useDatasetRow(datasetId: string) {
   });
 }
 
-export function useDatasetVersions(datasetId: string) {
+export function useDatasetVersions(datasetId: string, enabled = true) {
   return useQuery({
     queryKey: ["dataset-versions", datasetId],
+    enabled: enabled && !!datasetId,
     retry: false,
     queryFn: async () => {
       const { data, error } = await supabase

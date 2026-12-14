@@ -27,3 +27,10 @@
 - [x] Plain-text answer/clarification/unsupported cards, required error copy, one automatic busy retry and refreshed daily usage.
 - [x] Requested Vitest coverage plus isolated Chromium checks of first send, answer/anchor display, mobile sheet and 375 px overflow.
 - [ ] Live registered-user streaming, fallback, limits and recovery against the real backend: manual checks required; browser verification used isolated mocked responses.
+
+# AI Analyst workspace, part 2
+- [x] Shared live/reopened result block with KPI, line, horizontal bar, donut, scatter and table rendering.
+- [x] Display-string values, formatted data toggle, calculation details, version lookup, warning copy and disabled future actions.
+- [x] Missing-data table fallback, empty state, negative zero line, outlier markers, screen-reader summaries and 1,000-point limits.
+- [x] Thirteen focused Vitest cases and isolated Chromium checks for live/reopened results and 375 px controls.
+- [ ] Verify every result shape against the live backend with a real account: manual check required; browser responses were isolated fixtures.
