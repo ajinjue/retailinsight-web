@@ -7,6 +7,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 const controls = vi.hoisted(() => ({ signOut: vi.fn(), openMenu: vi.fn() }));
 vi.mock("@/hooks/use-session-user", () => ({ useSessionUser: () => ({ email: "", is_anonymous: false }) }));
 vi.mock("@/hooks/use-sign-out", () => ({ useSignOut: () => controls.signOut }));
+vi.mock("@/components/layout/DatasetSwitcher", () => ({ DatasetSwitcher: () => <div>Dataset switcher</div> }));
 
 async function renderHeader() {
   const root = createRootRoute({

@@ -20,3 +20,10 @@
 - [x] Shared home-linked brand, section links, email and sign-out control, collapsed mobile menu, and dataset Back to Data link.
 - [x] Verify header navigation actions and available regression tests; mobile landing and signed-out access remain unchanged.
 - [ ] Check the signed-in header, mobile menu and dataset back link with a real account: no test session is available.
+
+# AI Analyst workspace, part 1
+- [x] Shared ready-dataset selection, conversation list/sheet, starter questions and keyboard composer.
+- [x] Conversation creation on first send, streamed stages, stable-id JSON fallback, interruption recovery and saved-message reopening.
+- [x] Plain-text answer/clarification/unsupported cards, required error copy, one automatic busy retry and refreshed daily usage.
+- [x] Requested Vitest coverage plus isolated Chromium checks of first send, answer/anchor display, mobile sheet and 375 px overflow.
+- [ ] Live registered-user streaming, fallback, limits and recovery against the real backend: manual checks required; browser verification used isolated mocked responses.

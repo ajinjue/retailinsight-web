@@ -24,6 +24,67 @@ export function friendlyApiError(err: unknown): FriendlyError {
   }
 }
 
+export interface AnalystErrorCopy {
+  title: string;
+  message: string;
+  showRetry: boolean;
+}
+
+/** Analyst-specific copy; limit and countdown values come from the API. */
+export function analystErrorCopy(
+  err: unknown,
+  questionsLimit: number | null,
+  repeatedBusy: boolean,
+  seconds: number | null,
+): AnalystErrorCopy {
+  const e = err instanceof ApiError ? err : new ApiError("internal_error", "Something went wrong. Please try again.", 0);
+  const wait = seconds ?? e.retryAfter ?? 0;
+  switch (e.code) {
+    case "llm_busy":
+      return repeatedBusy ? {
+        title: "We couldn't get an answer this time",
+        message: "The AI analyst is still busy. Please try again in a minute or two. Your question is saved, so you won't need to retype it.",
+        showRetry: true,
+      } : {
+        title: "The AI analyst is busy right now",
+        message: `A lot of questions are coming in, so yours couldn't be answered just yet. Your question is saved and your data is unchanged. We'll try again automatically in ${wait} seconds.`,
+        showRetry: true,
+      };
+    case "llm_unavailable":
+      return {
+        title: "The AI analyst is temporarily unavailable",
+        message: "We can't reach the AI service at the moment. You can still browse your data profile. Please try again shortly.",
+        showRetry: true,
+      };
+    case "daily_limit":
+      return {
+        title: `You've reached today's question limit${questionsLimit == null ? "" : ` (${questionsLimit})`}`,
+        message: "This demo limits daily questions to keep it free for everyone. Your limit resets at midnight UTC. Your datasets, profiles and past answers are still available.",
+        showRetry: false,
+      };
+    case "global_limit":
+      return {
+        title: "The demo is very busy today",
+        message: "The demo has reached its daily question limit across all visitors. Please come back tomorrow.",
+        showRetry: false,
+      };
+    case "service_unavailable":
+      return { title: "Service temporarily unavailable", message: e.message, showRetry: true };
+    case "answer_pending":
+      return {
+        title: "The answer is taking longer than expected",
+        message: "Your question is saved. Please retry to check for its answer without typing it again.",
+        showRetry: true,
+      };
+    case "answer_failed":
+      return { title: "This question couldn't be answered", message: "Your question is saved. You can retry it without typing it again.", showRetry: true };
+    default: {
+      const friendly = friendlyApiError(e);
+      return { title: friendly.title, message: friendly.message, showRetry: e.code !== "unauthorized" };
+    }
+  }
+}
+
 export interface ApiErrorDetail {
   message: string;
   retryAfter: number | null;

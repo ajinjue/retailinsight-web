@@ -20,6 +20,12 @@ export type ResultDisplay = Schemas["ResultDisplay"];
 export type PresentedChartSpec = Schemas["PresentedChartSpec"];
 export type HealthResponse = Schemas["HealthResponse"];
 export type DatabaseHealthResponse = Schemas["DatabaseHealthResponse"];
+export type ConversationResponse = Schemas["ConversationResponse"];
+export type CreateConversationRequest = Schemas["CreateConversationRequest"];
+export type AskRequest = Schemas["AskRequest"];
+export type QuestionResponse = Schemas["QuestionResponse"];
+export type StreamEvent = Schemas["StreamEventDoc"];
+export type AnalysisStage = Schemas["StageEvent"]["stage"];
 export type ColumnRole = NonNullable<DatasetColumn["suggested_role"]>;
 type ErrorResponse = components["schemas"]["ErrorResponse"];
 
@@ -71,27 +77,76 @@ function errorFromBody(status: number, text: string): ApiError {
   );
 }
 
-export async function apiRequest<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
+export async function apiRequest<T>(path: string, init: RequestInit = {}, auth = true, timeoutMs = TIMEOUT_MS): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (init.body !== undefined && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
   if (auth) headers.set("Authorization", `Bearer ${await accessToken()}`);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const start = Date.now();
   inFlight.add(start);
-  let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers, signal: controller.signal });
-  } catch {
-    throw new ApiError("network_error", "Network failure or timeout.", 0);
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers, signal: controller.signal });
+    } catch {
+      throw new ApiError("network_error", "Network failure or timeout.", 0);
+    }
+    if (!res.ok) throw await parseError(res);
+    if (res.status === 204) return undefined as T;
+    return (await res.json()) as T;
   } finally {
     clearTimeout(timer);
     inFlight.delete(start);
   }
-  if (!res.ok) throw await parseError(res);
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+}
+
+/** Incremental SSE parser: network chunks need not align with events or lines. */
+export class QuestionStreamParser {
+  private buffer = "";
+
+  push(chunk: string): StreamEvent[] {
+    this.buffer += chunk.replace(/^\uFEFF/, "");
+    const events: StreamEvent[] = [];
+    let boundary = this.findBoundary();
+    while (boundary) {
+      const block = this.buffer.slice(0, boundary.index);
+      this.buffer = this.buffer.slice(boundary.index + boundary.length);
+      const event = parseEventBlock(block);
+      if (event) events.push(event);
+      boundary = this.findBoundary();
+    }
+    return events;
+  }
+
+  finish(): StreamEvent[] {
+    if (!this.buffer.trim()) return [];
+    const event = parseEventBlock(this.buffer);
+    this.buffer = "";
+    return event ? [event] : [];
+  }
+
+  private findBoundary(): { index: number; length: number } | null {
+    const match = /\r?\n\r?\n/.exec(this.buffer);
+    return match && match.index !== undefined ? { index: match.index, length: match[0].length } : null;
+  }
+}
+
+function parseEventBlock(block: string): StreamEvent | null {
+  const data = block.split(/\r?\n/)
+    .filter((line) => !line.startsWith(":") && line.startsWith("data:"))
+    .map((line) => line.slice(5).trimStart())
+    .join("\n");
+  if (!data) return null;
+  const event = JSON.parse(data) as StreamEvent;
+  if (!event || typeof event !== "object" || !("event" in event)) throw new Error("Invalid stream event.");
+  return event;
+}
+
+function streamEventError(event: Extract<StreamEvent, { event: "error" }>): ApiError {
+  const detail = event.error;
+  return new ApiError(detail.code, detail.message, 200, detail.request_id || null, detail.retry_after ?? null);
 }
 
 async function accessToken(): Promise<string> {
@@ -99,6 +154,68 @@ async function accessToken(): Promise<string> {
   const token = data.session?.access_token;
   if (!token) throw new ApiError("unauthorized", "No active session.", 401);
   return token;
+}
+
+export async function askQuestionStream(
+  conversationId: string,
+  request: AskRequest,
+  onStage: (stage: AnalysisStage) => void,
+): Promise<QuestionResponse> {
+  const headers = new Headers({ Accept: "text/event-stream", "Content-Type": "application/json" });
+  headers.set("Authorization", `Bearer ${await accessToken()}`);
+  const controller = new AbortController();
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/api/conversations/${encodeURIComponent(conversationId)}/messages/stream`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(request),
+      signal: controller.signal,
+    });
+  } catch {
+    throw new ApiError("network_error", "The stream could not start.", 0);
+  }
+  if (!res.ok) throw await parseError(res);
+  if (!res.body) throw new ApiError("stream_interrupted", "The response stream is unavailable.", 0);
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  const parser = new QuestionStreamParser();
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  const resetIdleTimer = () => {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => controller.abort(), 30_000);
+  };
+  const consume = (events: StreamEvent[]): QuestionResponse | null => {
+    for (const event of events) {
+      if (event.event === "stage") onStage(event.stage);
+      else if (event.event === "error") throw streamEventError(event);
+      else return event.data;
+    }
+    return null;
+  };
+
+  resetIdleTimer();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      resetIdleTimer();
+      const result = consume(parser.push(decoder.decode(value, { stream: true })));
+      if (result) {
+        await reader.cancel().catch(() => undefined);
+        return result;
+      }
+    }
+    const result = consume(parser.push(decoder.decode()).concat(parser.finish()));
+    if (result) return result;
+    throw new ApiError("stream_interrupted", "The answer stream ended before its result.", 0);
+  } catch (error) {
+    if (error instanceof ApiError && !["network_error", "stream_interrupted"].includes(error.code)) throw error;
+    throw new ApiError("stream_interrupted", "The answer stream was interrupted.", 0);
+  } finally {
+    clearTimeout(idleTimer);
+  }
 }
 
 /** Multipart upload via XMLHttpRequest so upload progress (0–1) can be reported. */
@@ -134,6 +251,14 @@ export async function uploadDatasetWithProgress(file: File, onProgress: (fractio
 
 export const api = {
   me: () => apiRequest<MeResponse>("/api/me"),
+  createConversation: (request: CreateConversationRequest) =>
+    apiRequest<ConversationResponse>("/api/conversations", { method: "POST", body: JSON.stringify(request) }),
+  askQuestion: (conversationId: string, request: AskRequest) =>
+    apiRequest<QuestionResponse>(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      method: "POST",
+      body: JSON.stringify(request),
+    }, true, 120_000),
+  askQuestionStream,
   uploadDataset: (file: File) => {
     const body = new FormData();
     body.append("file", file);

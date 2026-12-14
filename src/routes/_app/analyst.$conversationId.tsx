@@ -1,8 +1,6 @@
 import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
-import { MessageSquare } from "lucide-react";
-import { EmptyState } from "@/components/states/EmptyState";
-import { PageHeader } from "@/components/states/PageHeader";
+import { AnalystWorkspace } from "@/components/analyst/AnalystWorkspace";
 
 export const Route = createFileRoute("/_app/analyst/$conversationId")({
   head: () => pageMeta("Conversation", "Review your retail sales analysis conversation."),
@@ -10,10 +8,6 @@ export const Route = createFileRoute("/_app/analyst/$conversationId")({
 });
 
 function Page() {
-  return (
-    <>
-      <PageHeader title="Conversation" />
-      <EmptyState icon={MessageSquare} title="Conversations are coming soon" message="Saved conversations will open here." />
-    </>
-  );
+  const { conversationId } = Route.useParams();
+  return <AnalystWorkspace conversationId={conversationId} />;
 }
