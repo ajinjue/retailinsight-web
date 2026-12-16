@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { api, ApiError, type AnalysisStage, type QuestionResponse } from "@/lib/api/client";
 import { answerForClientMessage, isStreamInterruption, requestAnswer, type ConversationMessage } from "@/lib/analyst";
+import { QUESTION_MAX_LENGTH } from "@/lib/question-limit";
 import { messagesQuery } from "@/hooks/use-conversations";
 
 export interface AnalystRun {
@@ -173,7 +174,7 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
   executeRef.current = execute;
 
   const send = (text: string, datasetId: string, conversationId: string | null) => {
-    if (!text.trim() || text.length > 1000 || inFlight.current) return;
+    if (!text.trim() || text.length > QUESTION_MAX_LENGTH || inFlight.current) return;
     const current = runRef.current;
     if (current?.preserveText && current.text === text) { void execute(current); return; }
     const next: AnalystRun = {

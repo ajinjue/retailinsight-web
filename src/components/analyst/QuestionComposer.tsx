@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useApiMe } from "@/hooks/use-api-me";
+import { QUESTION_MAX_LENGTH } from "@/lib/question-limit";
+import { QuestionCharacterCounter } from "./QuestionCharacterCounter";
 
 interface Props {
   userId: string;
@@ -16,7 +18,8 @@ interface Props {
 export function QuestionComposer({ userId, draft, setDraft, sending, disabled, onSend }: Props) {
   const me = useApiMe(userId);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const unavailable = disabled || sending || !draft.trim() || draft.length > 1000;
+  const counterId = useId();
+  const unavailable = disabled || sending || !draft.trim() || draft.length > QUESTION_MAX_LENGTH;
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -35,7 +38,8 @@ export function QuestionComposer({ userId, draft, setDraft, sending, disabled, o
             placeholder="Ask about your sales…"
             value={draft}
             rows={1}
-            maxLength={1000}
+            maxLength={QUESTION_MAX_LENGTH}
+            aria-describedby={counterId}
             disabled={disabled || sending}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -48,9 +52,10 @@ export function QuestionComposer({ userId, draft, setDraft, sending, disabled, o
           />
           <Button type="button" className="h-10 bg-teal text-white hover:bg-teal/90" disabled={unavailable} onClick={onSend}><Send aria-hidden /><span className="hidden sm:inline">Send</span><span className="sr-only sm:hidden">Send question</span></Button>
         </div>
-        <div className="mt-1 flex items-center gap-3 text-[11px] leading-4 text-muted-foreground">
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] leading-4 text-muted-foreground">
           {me.data ? <p className="shrink-0">{me.data.usage.questions_used} of {me.data.usage.questions_limit} questions used today</p> : null}
-          <p className="min-w-0 flex-1 truncate text-right" title="Enter to send · Shift+Enter for a new line · 1,000 characters maximum">Enter to send · Shift+Enter for a new line · 1,000 characters maximum</p>
+          <p data-testid="question-keyboard-hint" className="hidden min-w-0 flex-1 truncate text-right sm:block" title="Enter to send · Shift+Enter for a new line">Enter to send · Shift+Enter for a new line</p>
+          <QuestionCharacterCounter id={counterId} length={draft.length} />
         </div>
       </div>
     </div>

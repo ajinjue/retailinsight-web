@@ -87,12 +87,20 @@ export function hasDrawableChart(result: PresentedResult): boolean {
 }
 
 export function resultTitle(result: PresentedResult): string {
+  if (result.tool_name === "correlation_check") return correlationTitle(result);
   const metric = result.metric;
   const metricText = metric ? `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${columnHeading(metric.column)}` : toolLabel(result.tool_name);
   const grouping = record(result.grouping);
   const candidate = grouping?.["column"] ?? grouping?.["dimension"] ?? grouping?.["by"];
   const dimension = typeof candidate === "string" ? candidate : result.chart_spec.x;
   return dimension && dimension !== metric?.column ? `${metricText} by ${columnHeading(dimension)}` : metricText;
+}
+
+function correlationTitle(result: PresentedResult): string {
+  const grouping = record(result.grouping);
+  const x = grouping?.["x"];
+  const y = grouping?.["y"];
+  return typeof x === "string" && x && typeof y === "string" && y ? `Correlation: ${columnHeading(x)} and ${columnHeading(y)}` : "Correlation";
 }
 
 export function unitLabel(result: PresentedResult): string | null {
