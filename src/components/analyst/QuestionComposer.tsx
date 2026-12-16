@@ -53,8 +53,7 @@ export function QuestionComposer({ userId, draft, setDraft, sending, disabled, o
           <Button type="button" className="h-10 bg-teal text-white hover:bg-teal/90" disabled={unavailable} onClick={onSend}><Send aria-hidden /><span className="hidden sm:inline">Send</span><span className="sr-only sm:hidden">Send question</span></Button>
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] leading-4 text-muted-foreground">
-          {me.data ? <p className="shrink-0">{me.data.usage.questions_used} of {me.data.usage.questions_limit} questions used today</p> : null}
-          <p data-testid="question-keyboard-hint" className="hidden min-w-0 flex-1 truncate text-right sm:block" title="Enter to send · Shift+Enter for a new line">Enter to send · Shift+Enter for a new line</p>
+          {me.data ? <p className="shrink-0 whitespace-nowrap">{me.data.usage.questions_used} of {me.data.usage.questions_limit} questions used today<span aria-hidden="true" className="sm:hidden"> ·</span></p> : null}
           <QuestionCharacterCounter id={counterId} length={draft.length} />
         </div>
       </div>
