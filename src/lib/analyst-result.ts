@@ -1,7 +1,9 @@
 import type { QuestionResponse } from "@/lib/api/client";
 
 export type PresentedResult = NonNullable<QuestionResponse["result"]>;
-export type ChartRow = Record<string, unknown> & { __pointLabel?: string; __name?: string };
+export type ChartRow = Record<string, unknown> & {
+  __pointLabel?: string; __name?: string; __unusual?: "high" | "low" | "yes"; __asked?: boolean; __askedValue?: number | null;
+};
 
 const HEADINGS: Record<string, string> = {
   key: "Category", value: "Value", rows: "Rows", share_pct: "Share", period_start: "Period",
@@ -32,7 +34,7 @@ export function toolLabel(tool: string): string {
   return labels[tool] ?? readableKey(tool);
 }
 
-function record(value: unknown): Record<string, unknown> | null {
+export function record(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? value as Record<string, unknown> : null;
 }
@@ -89,11 +91,25 @@ export function hasDrawableChart(result: PresentedResult): boolean {
 export function resultTitle(result: PresentedResult): string {
   if (result.tool_name === "correlation_check") return correlationTitle(result);
   const metric = result.metric;
+  const grain = result.tool_name === "outlier_check" ? outlierGrain(result) : null;
+  if (grain && metric) return `${columnHeading(metric.column)} by ${grain}`;
   const metricText = metric ? `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${columnHeading(metric.column)}` : toolLabel(result.tool_name);
+  const dimension = groupingDimension(result) ?? result.chart_spec.x;
+  return dimension && dimension !== metric?.column ? `${metricText} by ${columnHeading(dimension)}` : metricText;
+}
+
+/** The column a result is grouped by, when the result names one. */
+export function groupingDimension(result: PresentedResult): string | null {
   const grouping = record(result.grouping);
   const candidate = grouping?.["column"] ?? grouping?.["dimension"] ?? grouping?.["by"];
-  const dimension = typeof candidate === "string" ? candidate : result.chart_spec.x;
-  return dimension && dimension !== metric?.column ? `${metricText} by ${columnHeading(dimension)}` : metricText;
+  return typeof candidate === "string" && candidate ? candidate : null;
+}
+
+export type OutlierGrain = "day" | "week" | "month" | "quarter";
+
+export function outlierGrain(result: PresentedResult): OutlierGrain | null {
+  const grain = record(result.grouping)?.["grain"];
+  return grain === "day" || grain === "week" || grain === "month" || grain === "quarter" ? grain : null;
 }
 
 function correlationTitle(result: PresentedResult): string {

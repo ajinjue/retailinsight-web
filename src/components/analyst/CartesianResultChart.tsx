@@ -16,9 +16,12 @@ interface Props {
   summary: string;
   toolName: string;
   grouping: Record<string, unknown> | null | undefined;
+  /** Axis titles to show instead of the names derived from the chart keys. */
+  xTitle?: string | null;
+  yTitle?: string | null;
 }
 
-export function CartesianResultChart({ rows, spec, summary, toolName, grouping }: Props) {
+export function CartesianResultChart({ rows, spec, summary, toolName, grouping, xTitle, yTitle }: Props) {
   const x = spec.x ?? "key";
   const y = spec.y ?? "value";
   const values = rows.map((row) => row[y]);
@@ -35,11 +38,11 @@ export function CartesianResultChart({ rows, spec, summary, toolName, grouping }
       <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary}>
         <BarChart data={rows} layout="vertical" margin={{ ...margin, right: rows.length <= 20 ? 88 : 24 }} accessibilityLayer>
           <CartesianGrid horizontal={false} stroke="var(--border)" />
-          <XAxis type="number" height={52} tickFormatter={tick} tickLine={false} axisLine={false} label={{ value: columnHeading(y), position: "insideBottom", offset: 10 }} />
-          <YAxis type="category" dataKey={x} width={categoryAxisWidth(rows, x)} tickFormatter={shortName} tickLine={false} axisLine={false} label={{ value: columnHeading(x), angle: -90, position: "insideLeft", offset: 0 }} />
+          <XAxis type="number" height={52} tickFormatter={tick} tickLine={false} axisLine={false} label={{ value: yTitle ?? columnHeading(y), position: "insideBottom", offset: 10 }} />
+          <YAxis type="category" dataKey={x} width={categoryAxisWidth(rows, x)} tickFormatter={shortName} tickLine={false} axisLine={false} label={{ value: xTitle ?? columnHeading(x), angle: -90, position: "insideLeft", offset: 0 }} />
           <ChartPointTooltip />
           <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeDasharray="4 4" ifOverflow="extendDomain" />
-          <Bar dataKey={y} name={columnHeading(y)} fill="var(--color-series)" radius={3} isAnimationActive={false}>
+          <Bar dataKey={y} name={yTitle ?? columnHeading(y)} fill="var(--color-series)" radius={3} isAnimationActive={false}>
             {rows.length <= 20 ? <LabelList dataKey="__pointLabel" position="right" content={<BarPointLabel />} /> : null}
           </Bar>
         </BarChart>
