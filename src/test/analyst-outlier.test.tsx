@@ -1,10 +1,14 @@
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AnswerResult } from "@/components/analyst/AnswerResult";
 import { outlierView } from "@/lib/analyst-outlier";
 import type { PresentedChartSpec, QuestionResponse } from "@/lib/api/client";
-import type { PresentedResult } from "@/lib/analyst-result";
+import { resultTitle, type PresentedResult } from "@/lib/analyst-result";
+
+// The user's real, shortened response: nine supplied points, not the full 35.
+const realSample = JSON.parse(readFileSync("src/test/fixtures/outlier-real-sample.json", "utf8")) as PresentedResult;
 
 vi.mock("recharts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("recharts")>();
@@ -51,6 +55,49 @@ const openData = () => fireEvent.click(screen.getByRole("button", { name: "View 
 const bodyRows = (table: HTMLElement) => within(table).getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell").map((cell) => cell.textContent));
 
 describe("Unusual values results", () => {
+  it("renders the real shortened sample without inventing the missing baseline points", () => {
+    const response = outlierResult(realSample, {}, []);
+    const view = outlierView(response.result!);
+    expect(view?.rows).toHaveLength(9);
+    expect(view?.rows?.filter((row) => row.__asked)).toHaveLength(7);
+    expect(view?.rows?.filter((row) => row.__unusual).map((row) => [row["key"], row.__unusual])).toEqual([["2026-11-27", "high"]]);
+    const { container } = render(<AnswerResult response={response} />);
+    expect(screen.getByRole("heading", { name: "Sales amount by day" })).toBeInTheDocument();
+    expect(screen.getByText("Earlier days used for comparison: Oct 27, 2026 to Nov 23, 2026")).toBeInTheDocument();
+    expect(container.querySelector('g[aria-label="Unusually high value"]')).not.toBeNull();
+    openData();
+    expect(bodyRows(screen.getByRole("table"))).toEqual([
+      ["Nov 24, 2026", "$4,156.55", "No"], ["Nov 25, 2026", "$9,013.08", "No"],
+      ["Nov 26, 2026", "$7,249.23", "No"], ["Nov 27, 2026", "$13,431.17", "High"],
+      ["Nov 28, 2026", "$8,074.93", "No"], ["Nov 29, 2026", "$5,103.47", "No"],
+      ["Nov 30, 2026", "$4,110.06", "No"],
+    ]);
+    expect(screen.queryByRole("heading", { name: "Unusual earlier days" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["sum", "sales_amount", "Sales amount"], ["mean", "sales_amount", "Average of Sales amount"],
+    ["median", "sales_amount", "Median of Sales amount"], ["count", "transaction_id", "Count of Transaction id"],
+    ["count_distinct", "transaction_id", "Distinct count of Transaction id"],
+    ["min", "sales_amount", "Minimum of Sales amount"], ["max", "sales_amount", "Maximum of Sales amount"],
+  ] as const)("keeps %s wording consistent in the title, axis and asked table", (agg, column, label) => {
+    const response = outlierResult({ ...realSample, metric: { agg, column } }, {}, []);
+    expect(resultTitle(response.result!)).toBe(`${label} by day`);
+    const { container } = render(<AnswerResult response={response} />);
+    expect(screen.getByRole("heading", { name: `${label} by day` })).toBeInTheDocument();
+    expect([...container.querySelectorAll(".recharts-label")].map((node) => node.textContent)).toContain(label);
+    openData();
+    expect(screen.getByRole("columnheader", { name: label })).toBeInTheDocument();
+  });
+
+  it("keeps aggregation wording in the table without a focus period", () => {
+    const { focus: _focus, ...data } = realSample.data as Record<string, unknown>;
+    render(<AnswerResult response={outlierResult({ ...realSample, data, metric: { agg: "mean", column: "sales_amount" } }, {}, [])} />);
+    openData();
+    expect(screen.getByRole("columnheader", { name: "Average of Sales amount" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Asked" })).not.toBeInTheDocument();
+  });
+
   it("shows a 7-day asked period against the earlier days", () => {
     const { values, labels } = days(35);
     const { container } = render(<AnswerResult response={outlierResult({}, {

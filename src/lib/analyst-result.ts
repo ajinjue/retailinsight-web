@@ -92,10 +92,18 @@ export function resultTitle(result: PresentedResult): string {
   if (result.tool_name === "correlation_check") return correlationTitle(result);
   const metric = result.metric;
   const grain = result.tool_name === "outlier_check" ? outlierGrain(result) : null;
-  if (grain && metric) return `${columnHeading(metric.column)} by ${grain}`;
+  if (grain && metric) return `${outlierMetricLabel(result)} by ${grain}`;
   const metricText = metric ? `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${columnHeading(metric.column)}` : toolLabel(result.tool_name);
   const dimension = groupingDimension(result) ?? result.chart_spec.x;
   return dimension && dimension !== metric?.column ? `${metricText} by ${columnHeading(dimension)}` : metricText;
+}
+
+/** Outlier sums omit Total; every other aggregation keeps its meaning. */
+export function outlierMetricLabel(result: PresentedResult): string | null {
+  const metric = result.metric;
+  if (!metric) return null;
+  const name = columnHeading(metric.column);
+  return metric.agg === "sum" ? name : `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${name}`;
 }
 
 /** The column a result is grouped by, when the result names one. */

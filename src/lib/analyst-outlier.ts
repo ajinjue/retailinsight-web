@@ -1,5 +1,5 @@
 import {
-  columnHeading, getChartRows, groupingDimension, outlierGrain, record,
+  columnHeading, getChartRows, groupingDimension, outlierGrain, outlierMetricLabel, record,
   type ChartRow, type OutlierGrain, type PresentedResult,
 } from "@/lib/analyst-result";
 import { formatDateAxisTick } from "@/lib/analyst-chart-format";
@@ -105,7 +105,7 @@ export function outlierView(result: PresentedResult): OutlierView | null {
   return {
     grain, rows, focus, monthlyTicks,
     xLabel: grain ? capital(grain) : dimension ? columnHeading(dimension) : null,
-    yLabel: result.metric ? columnHeading(result.metric.column) : null,
+    yLabel: outlierMetricLabel(result),
     checked: !Object.hasOwn(data ?? {}, "bounds") || bounds !== null,
     askedText: !focus ? null : result.display.date_range
       ?? (focus.start === focus.end ? date(focus.start) : `${date(focus.start)} to ${date(focus.end)}`),
@@ -158,6 +158,7 @@ export function outlierTable(result: PresentedResult, view: OutlierView): Headed
   return {
     columns: [...keep.map(({ column }) => column), ...(append ? ["unusual"] : [])],
     headings: [...keep.map(({ column }, position) => position === unusualAt ? "Unusual?"
+      : column === (result.chart_spec.y ?? "value") && result.metric?.agg !== "sum" && view.yLabel ? view.yLabel
       : (column === x || column === "key") && view.xLabel ? view.xLabel : columnHeading(column)), ...(append ? ["Unusual?"] : [])],
     rows: table.rows.map((row, rowIndex) => [
       ...keep.map(({ index }, position) => position === unusualAt ? statusOf(rowIndex, row[index] ?? "") ?? "" : row[index] ?? ""),
