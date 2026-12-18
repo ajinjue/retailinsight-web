@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDatasetVersions } from "@/hooks/use-datasets";
-import { columnHeading, toolLabel, type PresentedResult } from "@/lib/analyst-result";
+import { columnHeading, metricLabel, toolLabel, type PresentedResult } from "@/lib/analyst-result";
 import { formatRowCount } from "@/lib/analyst-chart-format";
 
 const WARNING_TEXT: Record<string, string> = {
@@ -31,7 +31,7 @@ export function ResultDetails({ result }: { result: PresentedResult }) {
   const version = versions.data?.find((item) => item.id === result.dataset_version_id);
   const versionText = !result.dataset_version_id ? "Not supplied" : !result.dataset_id ? "Unavailable" : versions.isPending ? "Loading…"
     : versions.isError ? "Unavailable" : version ? `v${version.version_no}` : "Not found";
-  const metric = result.metric ? `${result.metric.agg.replaceAll("_", " ")} of ${columnHeading(result.metric.column)}` : "Not supplied";
+  const metric = metricLabel(result) ?? "Not supplied";
   return (
     <div>
       <Button type="button" variant="ghost" size="sm" className="-ml-3" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
@@ -39,7 +39,7 @@ export function ResultDetails({ result }: { result: PresentedResult }) {
       </Button>
       {open ? <div className="rounded-md bg-muted/40 p-4 text-sm">
         <dl className="grid gap-4 sm:grid-cols-2">
-          <div><dt className="text-xs font-medium text-muted-foreground">Tool</dt><dd className="mt-1 capitalize">{toolLabel(result.tool_name)}</dd></div>
+          <div><dt className="text-xs font-medium text-muted-foreground">Tool</dt><dd className="mt-1">{toolLabel(result.tool_name)}</dd></div>
           <div><dt className="text-xs font-medium text-muted-foreground">Metric</dt><dd className="mt-1">{metric}</dd></div>
           <div><dt className="text-xs font-medium text-muted-foreground">Date range</dt><dd className="mt-1">{result.display.date_range ?? (result.date_range ? `${result.date_range.start} to ${result.date_range.end}` : "Not supplied")}</dd></div>
           <div><dt className="text-xs font-medium text-muted-foreground">Dataset version</dt><dd className="mt-1">{versionText}</dd></div>

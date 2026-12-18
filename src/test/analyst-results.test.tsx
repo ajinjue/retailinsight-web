@@ -169,6 +169,20 @@ describe("Analyst result charts", () => {
     expect(screen.getByText("Column: value · Count: 4")).toBeInTheDocument();
   });
 
+  it("shows the tool name as written and the metric in result-title wording", () => {
+    renderResult({ tool_name: "aggregate_metric", metric: { agg: "sum", column: "sales_amount" } });
+    fireEvent.click(screen.getByRole("button", { name: "How this was calculated" }));
+    expect(screen.getByText("Total or average")).toBeInTheDocument();
+    expect(screen.getByText("Total of Sales amount")).toBeInTheDocument();
+    expect(screen.queryByText("sum of Sales amount")).not.toBeInTheDocument();
+  });
+
+  it("keeps the aggregation word in the metric for averages", () => {
+    renderResult({ tool_name: "aggregate_metric", metric: { agg: "mean", column: "sales_amount" } });
+    fireEvent.click(screen.getByRole("button", { name: "How this was calculated" }));
+    expect(screen.getByText("Average of Sales amount")).toBeInTheDocument();
+  });
+
   it("renders results under both live and reopened explanations", () => {
     const response = responseWith({ chart_spec: spec("kpi"), display: { ...baseResult.display, kpi: { value: "CA$20.00" } } });
     const first = render(<AnswerCard response={response} onOption={vi.fn()} />);

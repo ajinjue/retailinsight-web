@@ -93,9 +93,16 @@ export function resultTitle(result: PresentedResult): string {
   const metric = result.metric;
   const grain = result.tool_name === "outlier_check" ? outlierGrain(result) : null;
   if (grain && metric) return `${outlierMetricLabel(result)} by ${grain}`;
-  const metricText = metric ? `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${columnHeading(metric.column)}` : toolLabel(result.tool_name);
+  const metricText = (metric ? metricLabel(result) : null) ?? toolLabel(result.tool_name);
   const dimension = groupingDimension(result) ?? result.chart_spec.x;
   return dimension && dimension !== metric?.column ? `${metricText} by ${columnHeading(dimension)}` : metricText;
+}
+
+/** Readable metric wording, the same form the result title uses: "Total of Sales amount". */
+export function metricLabel(result: PresentedResult): string | null {
+  const metric = result.metric;
+  if (!metric) return null;
+  return `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${columnHeading(metric.column)}`;
 }
 
 /** Outlier sums omit Total; every other aggregation keeps its meaning. */
