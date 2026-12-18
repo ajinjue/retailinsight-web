@@ -1,5 +1,5 @@
 import { Cell, Pie, PieChart } from "recharts";
-import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { ChartPointTooltip } from "./ChartPointTooltip";
 import { columnHeading, type ChartRow } from "@/lib/analyst-result";
 import type { PresentedChartSpec } from "@/lib/api/client";
@@ -20,7 +20,7 @@ export function DonutResultChart({ rows, spec, summary }: Props) {
     <div>
       <ChartContainer config={config} className="h-72 w-full" role="img" aria-label={summary}>
         <PieChart accessibilityLayer>
-          <ChartPointTooltip />
+          <ChartTooltip content={<ChartPointTooltip />} />
           <Pie data={rows} dataKey={y} nameKey={x} innerRadius="52%" outerRadius="78%" paddingAngle={2} stroke="var(--background)" strokeWidth={2} isAnimationActive={false}>
             {rows.map((row, index) => <Cell key={`${String(row[x])}-${index}`} fill={COLOURS[index % COLOURS.length] ?? COLOURS[0]} />)}
           </Pie>

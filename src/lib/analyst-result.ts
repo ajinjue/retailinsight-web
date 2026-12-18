@@ -113,6 +113,22 @@ export function groupingDimension(result: PresentedResult): string | null {
   return typeof candidate === "string" && candidate ? candidate : null;
 }
 
+/** Shared axis/table name for a grouped column or a time grain. */
+export function resultXLabel(result: PresentedResult): string | null {
+  const dimension = groupingDimension(result);
+  if (dimension) return columnHeading(dimension);
+  const grain = record(result.grouping)?.["grain"];
+  return grain === "day" || grain === "week" || grain === "month" || grain === "quarter" ? readableKey(grain) : null;
+}
+
+export function resultTableHeadings(result: PresentedResult): string[] | undefined {
+  const table = result.display.table;
+  const label = resultXLabel(result);
+  if (!table || !label) return undefined;
+  const x = result.chart_spec.x ?? "key";
+  return table.columns.map((column) => column === x ? label : columnHeading(column));
+}
+
 export type OutlierGrain = "day" | "week" | "month" | "quarter";
 
 export function outlierGrain(result: PresentedResult): OutlierGrain | null {

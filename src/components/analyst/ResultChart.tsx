@@ -3,7 +3,7 @@ import { DonutResultChart } from "./DonutResultChart";
 import { KpiResult } from "./KpiResult";
 import { OutlierResultChart } from "./OutlierResultChart";
 import { ResultTable } from "./ResultTable";
-import { chartSummary, columnHeading, getChartRows, getScatterRows } from "@/lib/analyst-result";
+import { chartSummary, columnHeading, getChartRows, getScatterRows, resultTableHeadings, resultXLabel } from "@/lib/analyst-result";
 import { outlierTable, outlierView } from "@/lib/analyst-outlier";
 import type { QuestionResponse } from "@/lib/api/client";
 
@@ -33,11 +33,11 @@ export function ResultChart({ response }: { response: QuestionResponse }) {
   if (rows && type === "donut") return <DonutResultChart rows={rows} spec={result.chart_spec} summary={summary} />;
   if (rows && outlier && type === "line") return <OutlierResultChart rows={rows} spec={result.chart_spec} summary={summary} view={outlier} grouping={result.grouping} />;
   if (rows && (type === "line" || type === "bar")) {
-    return <CartesianResultChart rows={rows} spec={result.chart_spec} summary={summary} toolName={result.tool_name} grouping={result.grouping} xTitle={outlier?.xLabel ?? null} yTitle={outlier?.yLabel ?? null} />;
+    return <CartesianResultChart rows={rows} spec={result.chart_spec} summary={summary} toolName={result.tool_name} grouping={result.grouping} xTitle={outlier?.xLabel ?? resultXLabel(result)} yTitle={outlier?.yLabel ?? null} />;
   }
   const shown = outlier ? outlierTable(result, outlier) : null;
   if (shown) return <ResultTable table={shown} headings={shown.headings} total={response.table_rows_total ?? null} />;
-  if (table) return <ResultTable table={table} total={response.table_rows_total ?? null} />;
+  if (table) return <ResultTable table={table} headings={resultTableHeadings(result)} total={response.table_rows_total ?? null} />;
   return <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">No result rows are available.</p>;
 }
 

@@ -37,7 +37,7 @@ export function categoryAxisWidth(rows: ChartRow[], key: string): number {
 }
 
 export function monthlyDateAxis(rows: ChartRow[], key: string, grouping: Record<string, unknown> | null | undefined): boolean {
-  const clue = ["granularity", "period", "interval", "frequency", "bucket", "time_grain"]
+  const clue = ["grain", "granularity", "period", "interval", "frequency", "bucket", "time_grain"]
     .map((field) => grouping?.[field])
     .find((value): value is string => typeof value === "string");
   if (clue) return clue.toLowerCase().includes("month");

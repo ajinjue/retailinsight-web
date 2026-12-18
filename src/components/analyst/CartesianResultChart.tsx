@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ReferenceLine, Scatter, ScatterChart, XAxis, YAxis } from "recharts";
-import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { ChartPointTooltip } from "./ChartPointTooltip";
+import { KeyboardChartTooltip } from "./KeyboardChartTooltip";
 import { BarPointLabel } from "./BarPointLabel";
 import { ResultDot } from "./ResultDot";
 import { columnHeading, shortName, type ChartRow } from "@/lib/analyst-result";
@@ -28,25 +29,28 @@ export function CartesianResultChart({ rows, spec, summary, toolName, grouping, 
   const compact = shouldCompactAxis(values, spec);
   const tick = (value: unknown) => formatAxisTick(value, spec, compact);
   const valueWidth = numericAxisWidth(values, spec, compact);
-  const xLabel = { value: columnHeading(x), position: "insideBottom" as const, offset: 10 };
-  const yLabel = { value: columnHeading(y), angle: -90, position: "insideLeft" as const, offset: 0 };
+  const xLabel = { value: xTitle ?? columnHeading(x), position: "insideBottom" as const, offset: 10 };
+  const yLabel = { value: yTitle ?? columnHeading(y), angle: -90, position: "insideLeft" as const, offset: 0 };
   const monthly = monthlyDateAxis(rows, x, grouping);
   const dateTick = (value: unknown) => formatDateAxisTick(value, spec, monthly);
+  const formatDate = (value: string) => dateTick(value);
 
   if (spec.type === "bar") {
     return (
-      <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary}>
-        <BarChart data={rows} layout="vertical" margin={{ ...margin, right: rows.length <= 20 ? 88 : 24 }} accessibilityLayer>
-          <CartesianGrid horizontal={false} stroke="var(--border)" />
-          <XAxis type="number" height={52} tickFormatter={tick} tickLine={false} axisLine={false} label={{ value: yTitle ?? columnHeading(y), position: "insideBottom", offset: 10 }} />
-          <YAxis type="category" dataKey={x} width={categoryAxisWidth(rows, x)} tickFormatter={shortName} tickLine={false} axisLine={false} label={{ value: xTitle ?? columnHeading(x), angle: -90, position: "insideLeft", offset: 0 }} />
-          <ChartPointTooltip />
-          <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeDasharray="4 4" ifOverflow="extendDomain" />
-          <Bar dataKey={y} name={yTitle ?? columnHeading(y)} fill="var(--color-series)" radius={3} isAnimationActive={false}>
-            {rows.length <= 20 ? <LabelList dataKey="__pointLabel" position="right" content={<BarPointLabel />} /> : null}
-          </Bar>
-        </BarChart>
-      </ChartContainer>
+      <KeyboardChartTooltip rows={rows}>
+        <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary} tabIndex={0}>
+          <BarChart data={rows} layout="vertical" margin={{ ...margin, right: rows.length <= 20 ? 88 : 24 }}>
+            <CartesianGrid horizontal={false} stroke="var(--border)" />
+            <XAxis type="number" height={52} tickFormatter={tick} tickLine={false} axisLine={false} label={{ value: yTitle ?? columnHeading(y), position: "insideBottom", offset: 10 }} />
+            <YAxis type="category" dataKey={x} width={categoryAxisWidth(rows, x)} tickFormatter={shortName} tickLine={false} axisLine={false} label={{ value: xTitle ?? columnHeading(x), angle: -90, position: "insideLeft", offset: 0 }} />
+            <ChartTooltip content={<ChartPointTooltip />} />
+            <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeDasharray="4 4" ifOverflow="extendDomain" />
+            <Bar dataKey={y} name={yTitle ?? columnHeading(y)} fill="var(--color-series)" radius={3} isAnimationActive={false}>
+              {rows.length <= 20 ? <LabelList dataKey="__pointLabel" position="right" content={<BarPointLabel />} /> : null}
+            </Bar>
+          </BarChart>
+        </ChartContainer>
+      </KeyboardChartTooltip>
     );
   }
 
@@ -68,22 +72,24 @@ export function CartesianResultChart({ rows, spec, summary, toolName, grouping, 
   const outliers = toolName === "outlier_check" && rows.some((row) => row["outlier"] === true);
   return (
     <div>
-      <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary}>
-        <LineChart data={rows} margin={margin} accessibilityLayer>
-          <CartesianGrid vertical={false} stroke="var(--border)" />
-          <XAxis dataKey={x} height={52} minTickGap={36} tickFormatter={dateTick} tickLine={false} axisLine={false} label={xLabel} />
-          <YAxis width={valueWidth} tickFormatter={tick} tickLine={false} axisLine={false} label={yLabel} />
-          <ChartPointTooltip />
-          <Line
-            type="linear" dataKey={y} name={columnHeading(y)} stroke="var(--color-series)" strokeWidth={2}
-            connectNulls={false} isAnimationActive={false} activeDot={{ r: 4 }}
-            dot={(props) => {
-              const row = props.payload as ChartRow | undefined;
-              return <ResultDot key={`${props.cx}-${props.cy}`} cx={props.cx} cy={props.cy} outlier={row?.["outlier"] === true} showRegular={rows.length <= 40} />;
-            }}
-          />
-        </LineChart>
-      </ChartContainer>
+      <KeyboardChartTooltip rows={rows} formatLabel={formatDate}>
+        <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary} tabIndex={0}>
+          <LineChart data={rows} margin={margin}>
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis dataKey={x} height={52} minTickGap={36} tickFormatter={dateTick} tickLine={false} axisLine={false} label={xLabel} />
+            <YAxis width={valueWidth} tickFormatter={tick} tickLine={false} axisLine={false} label={yLabel} />
+            <ChartTooltip content={<ChartPointTooltip formatLabel={formatDate} />} />
+            <Line
+              type="linear" dataKey={y} name={columnHeading(y)} stroke="var(--color-series)" strokeWidth={2}
+              connectNulls={false} isAnimationActive={false} activeDot={{ r: 4 }}
+              dot={(props) => {
+                const row = props.payload as ChartRow | undefined;
+                return <ResultDot key={`${props.cx}-${props.cy}`} cx={props.cx} cy={props.cy} outlier={row?.["outlier"] === true} showRegular={rows.length <= 40} />;
+              }}
+            />
+          </LineChart>
+        </ChartContainer>
+      </KeyboardChartTooltip>
       {outliers ? <p className="mt-2 text-xs text-muted-foreground">Outliers are marked with diamonds.</p> : null}
     </div>
   );
