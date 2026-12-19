@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { profileFields } from "@/lib/business-profile";
@@ -41,7 +41,10 @@ describe("business profile writes", () => {
     queryClient.setQueryData(businessProfileQuery(userId).queryKey, old);
     api.single.mockResolvedValue({ data: null, error: { code: "42501" } });
     await act(async () => { await expect(result.current.mutateAsync(fields)).rejects.toEqual({ code: "42501" }); });
-    expect(result.current.isSuccess).toBe(false); expect(result.current.isError).toBe(true);
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(false);
+      expect(result.current.isError).toBe(true);
+    });
     expect(queryClient.getQueryData(businessProfileQuery(userId).queryKey)).toEqual(old);
   });
   it("does not mistake a profile read error for a missing row", async () => {
