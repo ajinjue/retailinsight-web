@@ -19,7 +19,7 @@ export type Database = {
           chart_spec_json: Json | null
           conversation_id: string | null
           created_at: string
-          dataset_version_id: string
+          dataset_version_id: string | null
           effort: string | null
           est_cost_usd: number | null
           explanation_source: string | null
@@ -43,7 +43,7 @@ export type Database = {
           chart_spec_json?: Json | null
           conversation_id?: string | null
           created_at?: string
-          dataset_version_id: string
+          dataset_version_id?: string | null
           effort?: string | null
           est_cost_usd?: number | null
           explanation_source?: string | null
@@ -66,7 +66,7 @@ export type Database = {
           chart_spec_json?: Json | null
           conversation_id?: string | null
           created_at?: string
-          dataset_version_id?: string
+          dataset_version_id?: string | null
           effort?: string | null
           est_cost_usd?: number | null
           explanation_source?: string | null
@@ -480,8 +480,10 @@ export type Database = {
       }
       saved_insights: {
         Row: {
-          analysis_run_id: string
+          analysis_run_id: string | null
+          answer_json: Json | null
           created_at: string
+          dataset_id: string | null
           id: string
           note: string | null
           pinned: boolean
@@ -490,8 +492,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          analysis_run_id: string
+          analysis_run_id?: string | null
+          answer_json?: Json | null
           created_at?: string
+          dataset_id?: string | null
           id?: string
           note?: string | null
           pinned?: boolean
@@ -499,8 +503,10 @@ export type Database = {
           user_id: string
         }
         Update: {
-          analysis_run_id?: string
+          analysis_run_id?: string | null
+          answer_json?: Json | null
           created_at?: string
+          dataset_id?: string | null
           id?: string
           note?: string | null
           pinned?: boolean
@@ -508,6 +514,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "saved_insights_dataset_id_fkey"
+            columns: ["dataset_id"]
+            isOneToOne: false
+            referencedRelation: "datasets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "saved_insights_run_user_fk"
             columns: ["analysis_run_id", "user_id"]
