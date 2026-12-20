@@ -24,6 +24,8 @@ export type ConversationResponse = Schemas["ConversationResponse"];
 export type CreateConversationRequest = Schemas["CreateConversationRequest"];
 export type AskRequest = Schemas["AskRequest"];
 export type QuestionResponse = Schemas["QuestionResponse"];
+export type FeedbackRequest = Schemas["FeedbackRequest"];
+export type FeedbackResponse = Schemas["FeedbackResponse"];
 export type StreamEvent = Schemas["StreamEventDoc"];
 export type AnalysisStage = Schemas["StageEvent"]["stage"];
 export type ColumnRole = NonNullable<DatasetColumn["suggested_role"]>;
@@ -266,6 +268,13 @@ export const api = {
       body: JSON.stringify(request),
     }, true, 120_000),
   askQuestionStream,
+  rateRun: (runId: string, request: FeedbackRequest) =>
+    apiRequest<FeedbackResponse>(`/api/runs/${encodeURIComponent(runId)}/feedback`, {
+      method: "PUT",
+      body: JSON.stringify(request),
+    }),
+  unrateRun: (runId: string) =>
+    apiRequest<void>(`/api/runs/${encodeURIComponent(runId)}/feedback`, { method: "DELETE" }),
   uploadDataset: (file: File) => {
     const body = new FormData();
     body.append("file", file);
