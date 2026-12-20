@@ -183,6 +183,17 @@ describe("Export CSV", () => {
     expect(friendlyApiError(new ApiError("export_changed", message, 409)).message).toBe(message);
   });
 
+  it("shows the API's own message when the export service is unavailable", async () => {
+    const message = "Too many exports are being prepared. Please try again in a moment.";
+    vi.spyOn(api, "exportCsv").mockRejectedValue(new ApiError("service_unavailable", message, 503));
+    vi.mocked(saveBlob).mockClear();
+    render(<ExportCsvButton runId="run" enabled />);
+    fireEvent.click(screen.getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+    expect(saveBlob).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
   it("reads the file name and row counts from the response headers", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("a,b\n1,2\n", {
       status: 200, headers: { "Content-Disposition": 'attachment; filename="sales-by-month.csv"', "X-Rows-Shown": "50", "X-Rows-Total": "1200" },

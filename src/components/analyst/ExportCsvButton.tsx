@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api/client";
+import { api, ApiError } from "@/lib/api/client";
 import { friendlyApiError } from "@/lib/api/errors";
 import { saveBlob } from "@/lib/download";
 
@@ -19,7 +19,10 @@ export function ExportCsvButton({ runId, enabled }: { runId: string; enabled: bo
       saveBlob(blob, filename);
       toast.success(rowsTotal !== null && rowsShown !== null && rowsTotal > rowsShown ? `The CSV has all ${rowsTotal} rows.` : "CSV downloaded.");
     } catch (error) {
-      toast.error(friendlyApiError(error).message);
+      const message = error instanceof ApiError && error.code === "service_unavailable"
+        ? error.message
+        : friendlyApiError(error).message;
+      toast.error(message);
     } finally {
       setLoading(false);
     }
