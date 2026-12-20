@@ -19,6 +19,8 @@ export function friendlyApiError(err: unknown): FriendlyError {
       return { ...base, message: "Something went wrong on our side. Please try again.", reference: e.requestId };
     case "network_error":
       return { ...base, message: "We couldn't reach the server. Check your connection and try again." };
+    case "export_changed":
+      return { ...base, title: "This export is no longer available", message: e.message };
     default:
       return { ...base, message: e.message };
   }

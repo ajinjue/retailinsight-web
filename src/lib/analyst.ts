@@ -87,3 +87,12 @@ export async function requestAnswer(
 export function isStreamInterruption(error: unknown): boolean {
   return error instanceof ApiError && error.code === "stream_interrupted";
 }
+
+/** Run ids of every shown answer of kind "answer", saved or live, without duplicates. */
+export function answerRunIds(messages: ConversationMessage[], liveAnswer: QuestionResponse | null): string[] {
+  const ids = new Set<string>();
+  for (const answer of [...messages.map(savedAnswer), liveAnswer]) {
+    if (answer?.kind === "answer" && answer.analysis_run_id) ids.add(answer.analysis_run_id);
+  }
+  return [...ids];
+}

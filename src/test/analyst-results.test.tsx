@@ -157,7 +157,7 @@ describe("Analyst result charts", () => {
     render(<AnswerResult response={response} />);
     fireEvent.click(screen.getByRole("button", { name: "View data" }));
     expect(screen.getByRole("cell", { name: "CA$20.00" })).toBeInTheDocument();
-    expect(screen.getByText("Showing the first 1 of 25 rows")).toBeInTheDocument();
+    expect(screen.getByText("Showing the first 1 of 25 rows. Export CSV to get all 25.")).toBeInTheDocument();
   });
 
   it("shows calculation details, localized row counts, version lookup and warning details", () => {
@@ -192,6 +192,6 @@ describe("Analyst result charts", () => {
     render(<ChatTranscript messages={[message]} run={null} onRetrySaved={vi.fn()} onOption={vi.fn()} />);
     expect(screen.getByText("CA$20.00")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save as insight" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Export CSV" })).toHaveAttribute("title", "Coming soon");
+    expect(screen.getByRole("button", { name: "Export CSV" })).toHaveAttribute("title", "This answer has no table to export");
   });
 });

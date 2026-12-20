@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Database, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,8 @@ import { useViewer } from "@/hooks/use-is-guest";
 import { useApiMe } from "@/hooks/use-api-me";
 import { useConversationListVisibility } from "@/hooks/use-conversation-list-visibility";
 import { useAnalystAutoScroll } from "@/hooks/use-analyst-auto-scroll";
-import { latestAnchorDate } from "@/lib/analyst";
+import { AnswerRatingsContext, useAnswerRatings } from "@/hooks/use-answer-ratings";
+import { answerRunIds, latestAnchorDate } from "@/lib/analyst";
 import { AnalystHeader } from "./AnalystHeader";
 import { ChatTranscript } from "./ChatTranscript";
 import { ConversationList } from "./ConversationList";
@@ -45,6 +46,9 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
   const messagesFailed = conversationId ? messages.isError : false;
   const anchorDate = latestAnchorDate(savedMessages, run?.answer ?? null);
   const autoScroll = useAnalystAutoScroll(run, savedMessages);
+  const liveAnswer = run?.answer ?? null;
+  const runIds = useMemo(() => answerRunIds(messages.data ?? [], liveAnswer), [messages.data, liveAnswer]);
+  const ratings = useAnswerRatings(runIds);
 
   useEffect(() => {
     if (conversation.data?.dataset_id) selectDataset(conversation.data.dataset_id);
@@ -76,7 +80,7 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
               {messagesPending ? <LoadingState label="Loading messages…" /> : null}
               {messagesFailed ? <ErrorState message={messages.error?.message ?? "We couldn't load the conversation messages. Please try again."} onRetry={() => void messages.refetch()} /> : null}
               {!messagesPending && !messagesFailed && empty ? <StarterQuestions disabled={controller.sending || !currentDataset} onSelect={send} /> : null}
-              {!messagesPending && !messagesFailed && !empty ? <ChatTranscript messages={savedMessages} run={run} questionRef={autoScroll.questionRef} answerRef={autoScroll.answerRef} onRetrySaved={(message) => { if (conversationId && currentDataset) controller.retrySaved(currentDataset.id, conversationId, message); }} onOption={send} /> : null}
+              {!messagesPending && !messagesFailed && !empty ? <AnswerRatingsContext value={ratings}><ChatTranscript messages={savedMessages} run={run} questionRef={autoScroll.questionRef} answerRef={autoScroll.answerRef} onRetrySaved={(message) => { if (conversationId && currentDataset) controller.retrySaved(currentDataset.id, conversationId, message); }} onOption={send} /></AnswerRatingsContext> : null}
               {run?.status === "error" ? <div className="mt-4"><AnalystErrorNotice run={run} questionsLimit={me.data?.usage.questions_limit ?? null} onRetry={controller.retry} onTryNow={controller.tryNow} /></div> : null}
             </div>
           </div>

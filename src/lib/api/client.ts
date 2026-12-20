@@ -251,6 +251,50 @@ export async function uploadDatasetWithProgress(file: File, onProgress: (fractio
   });
 }
 
+export interface CsvExport {
+  blob: Blob;
+  filename: string;
+  rowsShown: number | null;
+  rowsTotal: number | null;
+}
+
+function headerNumber(res: Response, name: string): number | null {
+  const raw = res.headers.get(name);
+  if (raw === null || raw.trim() === "") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+}
+
+/** Downloads the CSV the API built for an answer; the browser never builds or changes it. */
+async function exportCsv(runId: string): Promise<CsvExport> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const token = await accessToken();
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE_URL}/api/runs/${encodeURIComponent(runId)}/export.csv`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
+      });
+    } catch {
+      throw new ApiError("network_error", "Network failure or timeout.", 0);
+    }
+    if (!res.ok) throw await parseError(res);
+    let blob: Blob;
+    try {
+      blob = await res.blob();
+    } catch {
+      throw new ApiError("network_error", "Network failure or timeout.", 0);
+    }
+    const disposition = res.headers.get("Content-Disposition") ?? "";
+    const filename = /filename="([^"]+)"/i.exec(disposition)?.[1] ?? "retailinsight-export.csv";
+    return { blob, filename, rowsShown: headerNumber(res, "X-Rows-Shown"), rowsTotal: headerNumber(res, "X-Rows-Total") };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const api = {
   me: () => apiRequest<MeResponse>("/api/me"),
   createConversation: (request: CreateConversationRequest) =>
@@ -268,13 +312,14 @@ export const api = {
       body: JSON.stringify(request),
     }, true, 120_000),
   askQuestionStream,
-  rateRun: (runId: string, request: FeedbackRequest) =>
+  rateAnswer: (runId: string, request: FeedbackRequest) =>
     apiRequest<FeedbackResponse>(`/api/runs/${encodeURIComponent(runId)}/feedback`, {
       method: "PUT",
       body: JSON.stringify(request),
     }),
-  unrateRun: (runId: string) =>
+  removeRating: (runId: string) =>
     apiRequest<void>(`/api/runs/${encodeURIComponent(runId)}/feedback`, { method: "DELETE" }),
+  exportCsv,
   uploadDataset: (file: File) => {
     const body = new FormData();
     body.append("file", file);

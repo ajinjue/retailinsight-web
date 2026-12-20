@@ -36,8 +36,8 @@ export function ResultChart({ response }: { response: QuestionResponse }) {
     return <CartesianResultChart rows={rows} spec={result.chart_spec} summary={summary} toolName={result.tool_name} grouping={result.grouping} xTitle={outlier?.xLabel ?? resultXLabel(result)} yTitle={outlier?.yLabel ?? null} />;
   }
   const shown = outlier ? outlierTable(result, outlier) : null;
-  if (shown) return <ResultTable table={shown} headings={shown.headings} total={response.table_rows_total ?? null} />;
-  if (table) return <ResultTable table={table} headings={resultTableHeadings(result)} total={response.table_rows_total ?? null} />;
+  if (shown) return <ResultTable table={shown} headings={shown.headings} total={response.table_rows_total ?? null} locale={result.display.locale} />;
+  if (table) return <ResultTable table={table} headings={resultTableHeadings(result)} total={response.table_rows_total ?? null} locale={result.display.locale} />;
   return <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">No result rows are available.</p>;
 }
 
