@@ -21,6 +21,8 @@ export function friendlyApiError(err: unknown): FriendlyError {
       return { ...base, message: "We couldn't reach the server. Check your connection and try again." };
     case "export_changed":
       return { ...base, title: "This export is no longer available", message: e.message };
+    case "dataset_changed":
+      return { ...base, title: "This dataset has changed", message: e.message };
     default:
       return { ...base, message: e.message };
   }

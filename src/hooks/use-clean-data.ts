@@ -1,0 +1,75 @@
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import type { PreparePreviewResponse, PrepareRequest, SuggestionsResponse } from "@/lib/api/client";
+import { usePrepareApply, usePreparePreview, useReloadDataset } from "@/hooks/use-prepare";
+import { buildRequest, initialSelection, prepareFailure, toggleMerge, toggleStep, type PrepareFailure, type Selection } from "@/lib/prepare";
+
+export interface ActiveFailure extends PrepareFailure {
+  operation: "preview" | "apply";
+  retryAt: number | null;
+}
+interface Shown { source: SuggestionsResponse; request: PrepareRequest; data: PreparePreviewResponse }
+
+/** Ticks, preview and apply for one set of suggestions; ticks and preview reset when the suggestions change. */
+export function useCleanData(datasetId: string, suggestions: SuggestionsResponse) {
+  const initial = useMemo(() => initialSelection(suggestions.steps), [suggestions]);
+  const [picked, setPicked] = useState<{ source: SuggestionsResponse; selection: Selection } | null>(null);
+  const [shown, setShown] = useState<Shown | null>(null);
+  const [failure, setFailure] = useState<ActiveFailure | null>(null);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const preview = usePreparePreview(datasetId);
+  const apply = usePrepareApply(datasetId);
+  const reload = useReloadDataset(datasetId);
+  const selection = picked?.source === suggestions ? picked.selection : initial;
+  const current = shown?.source === suggestions ? shown : null;
+
+  const clearPreview = () => { setShown(null); setAcknowledged(false); };
+  const change = (next: Selection | null) => {
+    setPicked(next ? { source: suggestions, selection: next } : null);
+    clearPreview();
+    setFailure(null);
+  };
+  const fail = (error: unknown, operation: ActiveFailure["operation"]) => {
+    const f = prepareFailure(error);
+    toast.error(f.message);
+    setFailure({ ...f, operation, retryAt: f.retryAfter != null && f.retryAfter > 0 ? Date.now() + f.retryAfter * 1000 : null });
+    if (f.clearPreview) clearPreview();
+    if (f.reload === "suggestions") reload.suggestions();
+    if (f.reload === "all") void reload.all();
+  };
+  const runPreview = () => {
+    const request = buildRequest(suggestions, selection);
+    if (request.steps.length === 0) return;
+    setFailure(null);
+    preview.mutate(request, {
+      onSuccess: (data) => { setShown({ source: suggestions, request, data }); setAcknowledged(false); },
+      onError: (error) => fail(error, "preview"),
+    });
+  };
+  const runApply = () => {
+    if (!current) return;
+    const kept = current.data.base_version_no;
+    setFailure(null);
+    apply.mutate(current.request, {
+      onSuccess: (res) => { toast.success(`Version ${res.version_no} is now active. Version ${kept} is kept.`); clearPreview(); },
+      onError: (error) => fail(error, "apply"),
+    });
+  };
+
+  return {
+    selection,
+    preview: current?.data ?? null,
+    request: current?.request ?? null,
+    failure,
+    acknowledged: acknowledged && current !== null,
+    setAcknowledged,
+    previewing: preview.isPending,
+    applying: apply.isPending,
+    setStep: (index: number, checked: boolean) => change(toggleStep(suggestions.steps, selection, index, checked)),
+    setMerge: (index: number, mergeIndex: number, checked: boolean) => change(toggleMerge(selection, index, mergeIndex, checked)),
+    reset: () => change(null),
+    runPreview,
+    runApply,
+    retry: () => (failure?.operation === "apply" && current ? runApply() : runPreview()),
+  };
+}

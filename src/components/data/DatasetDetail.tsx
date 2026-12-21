@@ -9,6 +9,7 @@ import { useDatasetRow } from "@/hooks/use-datasets";
 import { useViewer } from "@/hooks/use-is-guest";
 import { ColumnsTab } from "./ColumnsTab";
 import { DatasetNotFound } from "./DatasetNotFound";
+import { DatasetVersionBadge } from "./DatasetVersionBadge";
 import { OverviewTab } from "./OverviewTab";
 import { PreviewTab } from "./PreviewTab";
 import { VersionsTab } from "./VersionsTab";
@@ -18,20 +19,21 @@ export type DatasetTab = (typeof DATASET_TABS)[number];
 
 export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; tab: DatasetTab; onTab: (t: DatasetTab) => void }) {
   const q = useDatasetRow(datasetId);
-  const { isGuest } = useViewer();
+  const { isGuest, ready } = useViewer();
   if (q.isPending) return <LoadingState label="Loading dataset…" />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;
   if (!q.data) return <DatasetNotFound />;
   const d = q.data;
   const readOnly = isGuest || d.is_demo;
+  const access = !ready ? "pending" : isGuest ? "guest" : d.is_demo ? "demo" : "owner";
   return (
     <>
       <Link to="/data" className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-teal hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden />Back to Data
       </Link>
       <PageHeader title={d.name} description="Profile, preview, columns and versions."
-        actions={<div className="flex gap-2">{d.is_demo ? <Badge className="bg-teal/10 text-teal hover:bg-teal/10">Sample</Badge> : null}
-          <Badge variant="outline">Current version: v{d.version?.version_no ?? "—"}</Badge></div>} />
+        actions={<div className="flex flex-wrap gap-2">{d.is_demo ? <Badge className="bg-teal/10 text-teal hover:bg-teal/10">Sample</Badge> : null}
+          <DatasetVersionBadge datasetId={datasetId} /></div>} />
       <Tabs value={tab} onValueChange={(v) => onTab(v as DatasetTab)}>
         <TabsList className="mb-4 w-full justify-start overflow-x-auto sm:w-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -39,7 +41,7 @@ export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; ta
           <TabsTrigger value="columns">Columns</TabsTrigger>
           <TabsTrigger value="versions">Versions</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview"><OverviewTab datasetId={datasetId} /></TabsContent>
+        <TabsContent value="overview"><OverviewTab datasetId={datasetId} datasetName={d.name} access={access} /></TabsContent>
         <TabsContent value="preview"><PreviewTab datasetId={datasetId} /></TabsContent>
         <TabsContent value="columns"><ColumnsTab datasetId={datasetId} readOnly={readOnly} /></TabsContent>
         <TabsContent value="versions"><VersionsTab datasetId={datasetId} currentVersionNo={d.version?.version_no ?? null} /></TabsContent>

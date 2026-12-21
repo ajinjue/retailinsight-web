@@ -1,6 +1,10 @@
-import { AlertTriangle, Info } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { LoadingState } from "@/components/states/LoadingState";
 import { useDatasetProfile } from "@/hooks/use-dataset-api";
+import { usePrepareSuggestions } from "@/hooks/use-prepare";
+import { warningStepIndex } from "@/lib/prepare";
+import { CleanDataCard, type CleanAccess } from "./CleanDataCard";
+import { QualityWarningList } from "./QualityWarningList";
 import { TabError } from "./TabError";
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -13,12 +17,26 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-export function OverviewTab({ datasetId }: { datasetId: string }) {
+export function OverviewTab({ datasetId, datasetName, access }: { datasetId: string; datasetName: string; access: CleanAccess }) {
   const q = useDatasetProfile(datasetId);
+  const suggestions = usePrepareSuggestions(datasetId, q.data?.version_id, access === "owner");
+  const [highlight, setHighlight] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   if (q.isPending) return <LoadingState label="Loading profile…" />;
   if (q.isError) return <TabError error={q.error} onRetry={() => void q.refetch()} />;
   const p = q.data.profile;
   const dated = p.columns.filter((c) => c.date_range);
+  const steps = suggestions.data?.steps ?? [];
+  /** Scrolls to the Clean data card and highlights the matching step for two seconds. */
+  const fix = (index: number) => {
+    setHighlight(index);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setHighlight(null), 2000);
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("clean-data")?.scrollIntoView?.({ behavior: calm ? "auto" : "smooth", block: "start" });
+    document.getElementById(`clean-step-${index}`)?.focus({ preventScroll: true });
+  };
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -32,28 +50,9 @@ export function OverviewTab({ datasetId }: { datasetId: string }) {
       </div>
       <section>
         <h2 className="mb-2 text-sm font-semibold text-foreground">Quality warnings</h2>
-        {p.warnings.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No quality warnings.</p>
-        ) : (
-          <ul className="divide-y divide-border rounded-lg border border-border bg-card">
-            {p.warnings.map((w, i) => (
-              <li key={i} className="flex gap-3 p-3 text-sm">
-                {w.severity === "warning"
-                  ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-label="Warning" />
-                  : <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal" aria-label="Info" />}
-                <div className="min-w-0">
-                  <p className="text-foreground">{w.message}</p>
-                  {w.column || w.count != null ? (
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {w.column ? `Column: ${w.column}` : ""}{w.column && w.count != null ? " · " : ""}{w.count != null ? `Count: ${w.count}` : ""}
-                    </p>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <QualityWarningList warnings={p.warnings} fixIndex={(w) => warningStepIndex(w, steps)} onFix={fix} />
       </section>
+      <CleanDataCard datasetId={datasetId} datasetName={datasetName} versionId={q.data.version_id} access={access} highlight={highlight} />
     </div>
   );
 }

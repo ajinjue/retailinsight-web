@@ -350,6 +350,18 @@ export const api = {
     apiRequest<PreviewResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/preview`),
   datasetProfile: (datasetId: string) =>
     apiRequest<ProfileResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/profile`),
+  prepareSuggestions: (datasetId: string) =>
+    apiRequest<SuggestionsResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/prepare/suggestions`),
+  preparePreview: (datasetId: string, request: PrepareRequest) =>
+    apiRequest<PreparePreviewResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/prepare/preview`, {
+      method: "POST",
+      body: JSON.stringify(request),
+    }, true, 60_000),
+  prepareApply: (datasetId: string, request: PrepareRequest) =>
+    apiRequest<PrepareApplyResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/prepare/apply`, {
+      method: "POST",
+      body: JSON.stringify(request),
+    }, true, 60_000),
   analyzeDataset: (datasetId: string, request: AnalyzeRequest) =>
     apiRequest<AnalyzeResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/analyze`, {
       method: "POST",

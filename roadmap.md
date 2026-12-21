@@ -40,3 +40,8 @@
 - [x] Reader-aware question/answer scrolling, locale-aware calendar dates, compact fitted axis ticks, straight line segments and localized row counts.
 - [x] Template explanation label plus focused Vitest coverage and isolated Chromium checks at 375, 768, 1280 and 1920 px; Dashboard retains its previous width.
 - [ ] Verify the revised layout and charts with a real account and live API: manual check required; browser responses were isolated fixtures.
+
+# Clean data panel
+- [x] Prepare calls, version badge on the dataset page and analysis header, Clean data card with suggestions, preview, apply and error handling.
+- [x] Vitest coverage of ticks, wording, request body, errors and the card; isolated Chromium checks at 1280 and 360 px with sample responses.
+- [ ] Verify suggestions, preview and apply against the live backend with a real account: manual check required; applying uses one of the day's uploads.
