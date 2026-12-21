@@ -45,7 +45,7 @@ let client: QueryClient;
 function setup(access: CleanAccess = "owner") {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(["dataset-profile", "d"], profile(1));
-  render(<QueryClientProvider client={client}><OverviewTab datasetId="d" datasetName="Spring sales" access={access} /></QueryClientProvider>);
+  render(<QueryClientProvider client={client}><OverviewTab datasetId="d" datasetName="Spring sales" access={access} locale="en-CA" /></QueryClientProvider>);
 }
 const box = (name: string | RegExp) => screen.getByRole("checkbox", { name });
 const button = (name: string) => screen.getByRole("button", { name });

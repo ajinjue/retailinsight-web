@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -7,6 +8,7 @@ import { LoadingState } from "@/components/states/LoadingState";
 import { PageHeader } from "@/components/states/PageHeader";
 import { useDatasetRow } from "@/hooks/use-datasets";
 import { useViewer } from "@/hooks/use-is-guest";
+import { businessProfileQuery } from "@/hooks/use-business-profile";
 import { ColumnsTab } from "./ColumnsTab";
 import { DatasetNotFound } from "./DatasetNotFound";
 import { DatasetVersionBadge } from "./DatasetVersionBadge";
@@ -19,7 +21,8 @@ export type DatasetTab = (typeof DATASET_TABS)[number];
 
 export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; tab: DatasetTab; onTab: (t: DatasetTab) => void }) {
   const q = useDatasetRow(datasetId);
-  const { isGuest, ready } = useViewer();
+  const { isGuest, ready, userId } = useViewer();
+  const profile = useQuery({ ...businessProfileQuery(userId ?? ""), enabled: !!userId });
   if (q.isPending) return <LoadingState label="Loading dataset…" />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;
   if (!q.data) return <DatasetNotFound />;
@@ -41,10 +44,10 @@ export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; ta
           <TabsTrigger value="columns">Columns</TabsTrigger>
           <TabsTrigger value="versions">Versions</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview"><OverviewTab datasetId={datasetId} datasetName={d.name} access={access} /></TabsContent>
+        <TabsContent value="overview"><OverviewTab datasetId={datasetId} datasetName={d.name} access={access} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
         <TabsContent value="preview"><PreviewTab datasetId={datasetId} /></TabsContent>
         <TabsContent value="columns"><ColumnsTab datasetId={datasetId} readOnly={readOnly} /></TabsContent>
-        <TabsContent value="versions"><VersionsTab datasetId={datasetId} currentVersionNo={d.version?.version_no ?? null} /></TabsContent>
+        <TabsContent value="versions"><VersionsTab datasetId={datasetId} currentVersionNo={d.version?.version_no ?? null} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
       </Tabs>
     </>
   );

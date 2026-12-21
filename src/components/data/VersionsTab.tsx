@@ -2,8 +2,9 @@ import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/states/ErrorState";
 import { LoadingState } from "@/components/states/LoadingState";
 import { useDatasetVersions } from "@/hooks/use-datasets";
+import { formatRowCount } from "@/lib/analyst-chart-format";
 
-export function VersionsTab({ datasetId, currentVersionNo }: { datasetId: string; currentVersionNo: number | null }) {
+export function VersionsTab({ datasetId, currentVersionNo, locale }: { datasetId: string; currentVersionNo: number | null; locale: string }) {
   const q = useDatasetVersions(datasetId);
   if (q.isPending) return <LoadingState label="Loading versions…" />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;
@@ -14,13 +15,13 @@ export function VersionsTab({ datasetId, currentVersionNo }: { datasetId: string
           <li key={v.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
             <span className="font-medium">v{v.version_no}</span>
             {v.version_no === currentVersionNo ? <Badge className="bg-teal/10 text-teal hover:bg-teal/10">Current</Badge> : null}
-            <Badge variant="outline">{v.kind}</Badge>
+            <Badge variant="outline">{v.kind === "prepared" ? "cleaned" : v.kind}</Badge>
             <Badge variant="outline">{v.status}</Badge>
-            <span className="text-muted-foreground">{v.row_count ?? "—"} rows · {v.created_at.slice(0, 10)}</span>
+            <span className="text-muted-foreground">{v.row_count === null ? "—" : formatRowCount(v.row_count, locale)} rows · {v.created_at.slice(0, 10)}</span>
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted-foreground">Cleaning and enrichment create new versions (coming later).</p>
+      <p className="text-xs text-muted-foreground">Cleaning creates a new version. Earlier versions are kept.</p>
     </div>
   );
 }

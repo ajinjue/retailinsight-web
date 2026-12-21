@@ -3,6 +3,7 @@ import { LoadingState } from "@/components/states/LoadingState";
 import { useDatasetProfile } from "@/hooks/use-dataset-api";
 import { usePrepareSuggestions } from "@/hooks/use-prepare";
 import { warningStepIndex } from "@/lib/prepare";
+import { formatRowCount } from "@/lib/analyst-chart-format";
 import { CleanDataCard, type CleanAccess } from "./CleanDataCard";
 import { QualityWarningList } from "./QualityWarningList";
 import { TabError } from "./TabError";
@@ -17,7 +18,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-export function OverviewTab({ datasetId, datasetName, access }: { datasetId: string; datasetName: string; access: CleanAccess }) {
+export function OverviewTab({ datasetId, datasetName, access, locale }: { datasetId: string; datasetName: string; access: CleanAccess; locale: string }) {
   const q = useDatasetProfile(datasetId);
   const suggestions = usePrepareSuggestions(datasetId, q.data?.version_id, access === "owner");
   const [highlight, setHighlight] = useState<number | null>(null);
@@ -40,9 +41,9 @@ export function OverviewTab({ datasetId, datasetName, access }: { datasetId: str
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Rows" value={String(p.row_count)} />
+        <Stat label="Rows" value={formatRowCount(p.row_count, locale)} />
         <Stat label="Columns" value={String(p.column_count)} />
-        <Stat label="Duplicate rows" value={String(p.duplicate_rows)} sub={`${p.duplicate_pct}%`} />
+        <Stat label="Duplicate rows" value={formatRowCount(p.duplicate_rows, locale)} sub={`${p.duplicate_pct}%`} />
         <Stat label="File type" value={p.source.file_type.toUpperCase()} />
         {dated.map((c) => (
           <Stat key={c.name} label={`Date range: ${c.name}`} value={`${c.date_range!.min} – ${c.date_range!.max}`} />
