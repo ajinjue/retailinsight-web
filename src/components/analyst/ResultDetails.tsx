@@ -32,6 +32,9 @@ export function ResultDetails({ result }: { result: PresentedResult }) {
   const versionText = !result.dataset_version_id ? "Not supplied" : !result.dataset_id ? "Unavailable" : versions.isPending ? "Loading…"
     : versions.isError ? "Unavailable" : version ? `v${version.version_no}` : "Not found";
   const metric = metricLabel(result) ?? "Not supplied";
+  const undatedNote = result.display.undated_note?.trim() ? result.display.undated_note : null;
+  // The undated note under "Rows used" is this warning's text, so it is not listed again.
+  const warnings = result.warnings.filter((warning) => warning.code !== "undated_rows");
   return (
     <div>
       <Button type="button" variant="ghost" size="sm" className="-ml-3" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
@@ -43,13 +46,14 @@ export function ResultDetails({ result }: { result: PresentedResult }) {
           <div><dt className="text-xs font-medium text-muted-foreground">Metric</dt><dd className="mt-1">{metric}</dd></div>
           <div><dt className="text-xs font-medium text-muted-foreground">Date range</dt><dd className="mt-1">{result.display.date_range ?? (result.date_range ? `${result.date_range.start} to ${result.date_range.end}` : "Not supplied")}</dd></div>
           <div><dt className="text-xs font-medium text-muted-foreground">Dataset version</dt><dd className="mt-1">{versionText}</dd></div>
-          <div><dt className="text-xs font-medium text-muted-foreground">Rows used</dt><dd className="mt-1">{formatRowCount(result.row_count_used, result.display.locale)}</dd></div>
+          <div><dt className="text-xs font-medium text-muted-foreground">Rows used</dt><dd className="mt-1">{formatRowCount(result.row_count_used, result.display.locale)}</dd>
+            {undatedNote ? <dd className="mt-0.5 text-xs text-muted-foreground">{undatedNote}</dd> : null}</div>
         </dl>
         <div className="mt-4"><h4 className="text-xs font-medium text-muted-foreground">Filters</h4>
           {result.filters.length ? <ul className="mt-1 list-disc space-y-1 pl-5">{result.filters.map((filter, index) => <li key={index}>{columnHeading(filter.column)} {OPERATIONS[filter.op] ?? filter.op} {filterValue(filter.value)}</li>)}</ul> : <p className="mt-1">None</p>}
         </div>
         <div className="mt-4"><h4 className="text-xs font-medium text-muted-foreground">Warnings</h4>
-          {result.warnings.length ? <ul className="mt-1 space-y-2">{result.warnings.map((warning, index) => <li key={index}>
+          {warnings.length ? <ul className="mt-1 space-y-2">{warnings.map((warning, index) => <li key={index}>
             <p>{WARNING_TEXT[warning.code] ?? warning.code}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{[
               warning.column ? `Column: ${warning.column}` : null,

@@ -43,6 +43,12 @@ function numeric(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+/** The API's own text for a group with no value, or null when it sent none. */
+export function blankLabel(result: PresentedResult): string | null {
+  const label = result.display.blank_label;
+  return typeof label === "string" && label.trim() ? label : null;
+}
+
 /** Returns null unless every supplied row can be drawn without inventing values. */
 export function getChartRows(result: PresentedResult): ChartRow[] | null {
   const { x, y, type } = result.chart_spec;
@@ -50,17 +56,21 @@ export function getChartRows(result: PresentedResult): ChartRow[] | null {
   const data = record(result.data);
   const source = data?.[result.tool_name === "outlier_check" ? "values" : "rows"];
   if (!Array.isArray(source) || source.length === 0) return null;
+  const blank = blankLabel(result);
   const rows: ChartRow[] = [];
   for (const [index, value] of source.entries()) {
     const row = record(value);
     if (!row || !Object.hasOwn(row, x) || !Object.hasOwn(row, y)) return null;
-    if (row[x] === null || (type === "line" && !(typeof row[x] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row[x])))) return null;
+    // A group with no value keeps its place as a category, named by the API; a line still needs dates.
+    const isBlank = row[x] === null && blank !== null && type !== "line";
+    if (!isBlank && (row[x] === null || (type === "line" && !(typeof row[x] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row[x]))))) return null;
     if (row[y] !== null && !numeric(row[y])) return null;
     if (type !== "line" && !numeric(row[y])) return null;
     const pointLabel = result.display.point_labels[index];
-    const name = row[x];
+    const name = isBlank ? blank : row[x];
     rows.push({
       ...row,
+      ...(isBlank ? { [x]: blank } : {}),
       ...(pointLabel ? { __pointLabel: pointLabel } : {}),
       ...(typeof name === "string" ? { __name: name } : {}),
     });

@@ -1,5 +1,5 @@
 import {
-  columnHeading, getChartRows, groupingDimension, outlierGrain, outlierMetricLabel, record,
+  blankLabel, columnHeading, getChartRows, groupingDimension, outlierGrain, outlierMetricLabel, record,
   type ChartRow, type OutlierGrain, type PresentedResult,
 } from "@/lib/analyst-result";
 import { formatDateAxisTick } from "@/lib/analyst-chart-format";
@@ -55,13 +55,20 @@ function periodEnd(start: string, grain: OutlierGrain | null): string {
   return end.toISOString().slice(0, 10);
 }
 
-function flaggedKeys(data: Record<string, unknown> | null, x: string): Map<string, Unusual | null> {
+/** The group an item belongs to; a missing value takes the API's blank label. */
+function entryKey(entry: Record<string, unknown>, x: string, blank: string | null): unknown {
+  const key = entry[x] ?? entry["key"] ?? entry["period_start"];
+  if (key !== undefined && key !== null) return key;
+  return blank !== null && (entry[x] === null || entry["key"] === null) ? blank : undefined;
+}
+
+function flaggedKeys(data: Record<string, unknown> | null, x: string, blank: string | null): Map<string, Unusual | null> {
   const flagged = new Map<string, Unusual | null>();
   const list = data?.["flagged"];
   if (!Array.isArray(list)) return flagged;
   for (const item of list) {
     const entry = record(item);
-    const key = entry ? entry[x] ?? entry["key"] ?? entry["period_start"] : item;
+    const key = entry ? entryKey(entry, x, blank) : item;
     if (typeof key === "string" || typeof key === "number") flagged.set(String(key), direction(entry?.["direction"] ?? entry?.["side"]));
   }
   return flagged;
@@ -78,7 +85,7 @@ export function outlierView(result: PresentedResult): OutlierView | null {
   const bounds = record(data?.["bounds"]);
   const upper = bound(bounds, ["upper", "high", "upper_bound", "max"]);
   const lower = bound(bounds, ["lower", "low", "lower_bound", "min"]);
-  const flagged = flaggedKeys(data, x);
+  const flagged = flaggedKeys(data, x, blankLabel(result));
   const rawFocus = record(data?.["focus"]);
   const focus = rawFocus && iso(rawFocus["start"]) && iso(rawFocus["end"]) ? { start: rawFocus["start"], end: rawFocus["end"] } : null;
 
@@ -144,7 +151,7 @@ export function outlierTable(result: PresentedResult, view: OutlierView): Headed
   const byKey = new Map((view.rows ?? []).map((row) => [String(row[x]), row.__unusual]));
   const statusOf = (index: number, cell: string | undefined): string | null => {
     const entry = record(source?.[index]);
-    const key = entry ? entry[x] ?? entry["key"] ?? entry["period_start"] : undefined;
+    const key = entry ? entryKey(entry, x, blankLabel(result)) : undefined;
     const known = key !== undefined && byKey.has(String(key)) ? byKey.get(String(key)) : undefined;
     const fromCell = direction(cell);
     if (fromCell) return unusualText(fromCell);
