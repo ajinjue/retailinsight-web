@@ -141,6 +141,57 @@ export interface paths {
         patch: operations["patch_columns_api_datasets__dataset_id__columns_patch"];
         trace?: never;
     };
+    "/api/datasets/{dataset_id}/prepare/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Steps */
+        post: operations["apply_steps_api_datasets__dataset_id__prepare_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/datasets/{dataset_id}/prepare/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Steps */
+        post: operations["preview_steps_api_datasets__dataset_id__prepare_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/datasets/{dataset_id}/prepare/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Suggestions */
+        get: operations["get_suggestions_api_datasets__dataset_id__prepare_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/datasets/{dataset_id}/preview": {
         parameters: {
             query?: never;
@@ -351,6 +402,13 @@ export interface components {
             /** Unique Count */
             unique_count: number;
         };
+        /** CategoryMerge */
+        CategoryMerge: {
+            /** From Value */
+            from_value: string;
+            /** To Value */
+            to_value: string;
+        };
         /** Clarification */
         Clarification: {
             /**
@@ -453,6 +511,21 @@ export interface components {
             id: string;
             /** Title */
             title: string;
+        };
+        /**
+         * ConvertToNumeric
+         * @description Read text columns as numbers: the business currency's marks, thousands separators,
+         *     decimal commas and accounting negatives "(12.00)" are understood; a value in another
+         *     currency or one that is not a number becomes empty and is counted.
+         */
+        ConvertToNumeric: {
+            /** Columns */
+            columns: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "convert_to_numeric";
         };
         /** CreateConversationRequest */
         CreateConversationRequest: {
@@ -582,7 +655,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "invalid_file" | "file_too_large" | "unauthorized" | "guest_not_allowed" | "not_found" | "invalid_parameters" | "daily_limit" | "global_limit" | "question_in_progress" | "export_changed" | "llm_busy" | "llm_unavailable" | "service_unavailable" | "internal_error";
+            code: "invalid_file" | "file_too_large" | "unauthorized" | "guest_not_allowed" | "not_found" | "invalid_parameters" | "daily_limit" | "global_limit" | "question_in_progress" | "export_changed" | "dataset_changed" | "llm_busy" | "llm_unavailable" | "service_unavailable" | "internal_error";
             /** Message */
             message: string;
             /** Request Id */
@@ -605,6 +678,17 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** ExampleRow */
+        ExampleRow: {
+            /** After */
+            after: (string | number | boolean | null)[] | null;
+            /** Before */
+            before: (string | number | boolean | null)[];
+            /** Duplicate Of */
+            duplicate_of?: number | null;
+            /** Row Number */
+            row_number: number;
         };
         /**
          * FeedbackRequest
@@ -685,6 +769,30 @@ export interface components {
              */
             user_id: string;
         };
+        /**
+         * MergeCategoryVariants
+         * @description Replace exact spellings of a text column by the chosen name.
+         */
+        MergeCategoryVariants: {
+            /** Column */
+            column: string;
+            /** Mapping */
+            mapping: components["schemas"]["CategoryMerge"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "merge_category_variants";
+        };
+        /** MergeSuggestion */
+        MergeSuggestion: {
+            /** From Value */
+            from_value: string;
+            /** Rows */
+            rows: number;
+            /** To Value */
+            to_value: string;
+        };
         /** Metric */
         Metric: {
             /**
@@ -727,6 +835,75 @@ export interface components {
             start?: string | null;
             /** Time Zone */
             time_zone?: string | null;
+        };
+        /** PrepareApplyResponse */
+        PrepareApplyResponse: {
+            /** Columns */
+            columns: components["schemas"]["DatasetColumn"][];
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /**
+             * Parent Version Id
+             * Format: uuid
+             */
+            parent_version_id: string;
+            profile: components["schemas"]["DatasetProfile"];
+            /** Steps */
+            steps: components["schemas"]["StepEffect"][];
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Version No */
+            version_no: number;
+        };
+        /** PreparePreviewResponse */
+        PreparePreviewResponse: {
+            /**
+             * Base Version Id
+             * Format: uuid
+             */
+            base_version_id: string;
+            /** Base Version No */
+            base_version_no: number;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Failed Values */
+            failed_values: number;
+            /** Rows After */
+            rows_after: number;
+            /** Rows Before */
+            rows_before: number;
+            /** Steps */
+            steps: components["schemas"]["StepEffect"][];
+            /** Type Changes */
+            type_changes: components["schemas"]["TypeChange"][];
+            /** Warnings */
+            warnings: components["schemas"]["QualityWarning"][];
+            /** Warnings After */
+            warnings_after: number;
+            /** Warnings Before */
+            warnings_before: number;
+        };
+        /**
+         * PrepareRequest
+         * @description The steps to preview or apply on the version they were chosen for.
+         */
+        PrepareRequest: {
+            /**
+             * Base Version Id
+             * Format: uuid
+             */
+            base_version_id: string;
+            /** Steps */
+            steps: (components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"])[];
         };
         /** PresentedChartSpec */
         PresentedChartSpec: {
@@ -828,6 +1005,8 @@ export interface components {
              * Format: uuid
              */
             version_id: string;
+            /** Version No */
+            version_no: number;
         };
         /** ProfileResponse */
         ProfileResponse: {
@@ -844,6 +1023,8 @@ export interface components {
              * Format: uuid
              */
             version_id: string;
+            /** Version No */
+            version_no: number;
         };
         /** QualityWarning */
         QualityWarning: {
@@ -920,6 +1101,20 @@ export interface components {
              * Format: uuid
              */
             user_message_id: string;
+        };
+        /**
+         * RemoveExactDuplicates
+         * @description Drop rows identical to an earlier row in every column (columns null) or in the selected
+         *     columns; the first row is kept.
+         */
+        RemoveExactDuplicates: {
+            /** Columns */
+            columns?: string[] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "remove_exact_duplicates";
         };
         /**
          * ResolvedDateRange
@@ -1042,6 +1237,39 @@ export interface components {
              */
             stage: "understanding" | "choosing" | "validating" | "calculating" | "explaining" | "checking";
         };
+        /** StepEffect */
+        StepEffect: {
+            /** Cells Changed */
+            cells_changed: number;
+            /** Columns */
+            columns: string[];
+            /** Example Columns */
+            example_columns?: string[];
+            /** Examples */
+            examples?: components["schemas"]["ExampleRow"][];
+            /**
+             * Failed Values
+             * @default 0
+             */
+            failed_values: number;
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "merge_category_variants" | "trim_and_normalise_text" | "convert_to_numeric" | "remove_exact_duplicates";
+            /**
+             * Other Currency
+             * @default 0
+             */
+            other_currency: number;
+            /** Rows Changed */
+            rows_changed: number;
+            /**
+             * Rows Removed
+             * @default 0
+             */
+            rows_removed: number;
+        };
         /**
          * StreamEventDoc
          * @description One Server-Sent Event of the stream route: its data line is this JSON (OpenAPI only).
@@ -1067,6 +1295,47 @@ export interface components {
             /** Headline */
             headline: string;
         };
+        /**
+         * SuggestedStep
+         * @description A step the data suggests, ready to send back in PrepareRequest.steps.
+         */
+        SuggestedStep: {
+            /**
+             * Failed Values
+             * @default 0
+             */
+            failed_values: number;
+            /** Merges */
+            merges?: components["schemas"]["MergeSuggestion"][];
+            /**
+             * Other Currency
+             * @default 0
+             */
+            other_currency: number;
+            /** Rows */
+            rows: number;
+            /** Selected */
+            selected: boolean;
+            /** Step */
+            step: components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"];
+        };
+        /** SuggestionsResponse */
+        SuggestionsResponse: {
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Steps */
+            steps: components["schemas"]["SuggestedStep"][];
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Version No */
+            version_no: number;
+        };
         /** ToolWarning */
         ToolWarning: {
             /**
@@ -1091,6 +1360,34 @@ export interface components {
             count: number;
             /** Value */
             value: string | number | boolean | null;
+        };
+        /**
+         * TrimAndNormaliseText
+         * @description Trim spaces, collapse repeated spaces and optionally change case in text columns.
+         */
+        TrimAndNormaliseText: {
+            /**
+             * Case
+             * @default keep
+             * @enum {string}
+             */
+            case: "keep" | "lower" | "upper" | "title";
+            /** Columns */
+            columns: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "trim_and_normalise_text";
+        };
+        /** TypeChange */
+        TypeChange: {
+            /** After */
+            after: string;
+            /** Before */
+            before: string;
+            /** Column */
+            column: string;
         };
         /** Unsupported */
         Unsupported: {
@@ -1825,6 +2122,278 @@ export interface operations {
                 };
             };
             /** @description Invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    apply_steps_api_datasets__dataset_id__prepare_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepareApplyResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Guests may not prepare data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, demo, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The dataset's current version is not base_version_id */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid steps */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Daily upload limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_steps_api_datasets__dataset_id__prepare_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreparePreviewResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Guests may not prepare data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, demo, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The dataset's current version is not base_version_id */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid steps */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_suggestions_api_datasets__dataset_id__prepare_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Guests may not prepare data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, demo, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The dataset's current version is not base_version_id */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid steps */
             422: {
                 headers: {
                     [name: string]: unknown;
