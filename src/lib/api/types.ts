@@ -1182,6 +1182,8 @@ export interface components {
          * @description Display strings for the business locale; None values are shown as a dash.
          */
         ResultDisplay: {
+            /** Blank Label */
+            blank_label?: string | null;
             /** Currency */
             currency: string;
             /** Date Range */
@@ -1198,6 +1200,8 @@ export interface components {
              */
             point_labels: string[];
             table?: components["schemas"]["DisplayTable"] | null;
+            /** Undated Note */
+            undated_note?: string | null;
             /** Values */
             values: {
                 [key: string]: string;
@@ -1342,13 +1346,15 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "partial_period" | "empty_period" | "unknown_time_zone" | "zero_base" | "not_causation" | "constant_values" | "too_few_values" | "truncated" | "missing_values";
+            code: "partial_period" | "empty_period" | "unknown_time_zone" | "zero_base" | "not_causation" | "constant_values" | "too_few_values" | "truncated" | "missing_values" | "undated_rows";
             /** Column */
             column?: string | null;
             /** Count */
             count?: number | null;
             /** End */
             end?: string | null;
+            /** Included */
+            included?: boolean | null;
             /** Start */
             start?: string | null;
             /** Time Zone */
