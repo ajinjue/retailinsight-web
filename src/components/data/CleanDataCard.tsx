@@ -14,6 +14,8 @@ interface Props {
   versionId: string;
   access: CleanAccess;
   highlight: number | null;
+  emptyColumns: string[];
+  dateColumns: string[];
 }
 
 function Loading({ slow }: { slow: boolean }) {
@@ -26,7 +28,7 @@ function Loading({ slow }: { slow: boolean }) {
   );
 }
 
-export function CleanDataCard({ datasetId, datasetName, versionId, access, highlight }: Props) {
+export function CleanDataCard({ datasetId, datasetName, versionId, access, highlight, emptyColumns, dateColumns }: Props) {
   // Guests and the sample dataset never call the prepare endpoints.
   const q = usePrepareSuggestions(datasetId, versionId, access === "owner");
   const loading = access === "pending" || (access === "owner" && !q.data && !q.isError);
@@ -38,7 +40,8 @@ export function CleanDataCard({ datasetId, datasetName, versionId, access, highl
         : loading ? <Loading slow={slow} />
         : !q.data ? <ApiErrorNotice error={q.error} action={<Button variant="outline" size="sm" onClick={() => void q.refetch()}>Try again</Button>} />
         : q.data.steps.length === 0 ? <p className="text-sm text-muted-foreground">Your data looks clean: no cleaning steps are suggested.</p>
-        : <CleanDataSteps datasetId={datasetId} datasetName={datasetName} suggestions={q.data} refreshing={q.isFetching} highlight={highlight} />}
+        : <CleanDataSteps datasetId={datasetId} datasetName={datasetName} suggestions={q.data} refreshing={q.isFetching} highlight={highlight}
+            emptyColumns={emptyColumns} dateColumns={dateColumns} />}
     </section>
   );
 }

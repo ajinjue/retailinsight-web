@@ -3,12 +3,18 @@ import { AlertTriangle, ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { PrepareRequest, StepEffect } from "@/lib/api/client";
 import { effectLabel, effectNote } from "@/lib/prepare";
+import { dropPreviewNote, orList } from "@/lib/prepare-steps";
 import { CleanExampleTable } from "./CleanExampleTable";
 
 export function CleanPreviewStep({ effect, request }: { effect: StepEffect; request: PrepareRequest | null }) {
   const [open, setOpen] = useState(true);
   const note = effectNote(effect);
   const title = effectLabel(effect, request);
+  const fill = effect.operation === "fill_missing" ? effect.fill : null;
+  const drops = effect.operation === "drop_rows_with_missing";
+  const summary = fill ? `${fill.filled_values} values filled` : drops ? `${effect.rows_removed} rows removed`
+    : `${effect.rows_changed} rows changed${effect.rows_removed > 0 ? ` · ${effect.rows_removed} rows removed` : ""}`;
+  const caution = fill ? (fill.invented_values > 0 ? `${fill.invented_values} values invented` : null) : drops ? dropPreviewNote(effect.drop) : null;
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="rounded-md border border-border">
       <div className="flex flex-wrap items-start gap-x-3 gap-y-1 p-3">
@@ -23,10 +29,14 @@ export function CleanPreviewStep({ effect, request }: { effect: StepEffect; requ
         ) : null}
       </div>
       <CollapsibleContent className="space-y-3 border-t border-border p-3">
-        <p className="text-sm text-muted-foreground">
-          {effect.rows_changed} rows changed{effect.rows_removed > 0 ? ` · ${effect.rows_removed} rows removed` : ""}
-        </p>
-        <CleanExampleTable caption={`Examples: ${title}`} columns={effect.example_columns ?? []} examples={effect.examples ?? []} />
+        <p className="text-sm text-muted-foreground">{summary}</p>
+        {caution ? (
+          <p className="flex items-start gap-1.5 text-sm text-amber-700">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{caution}
+          </p>
+        ) : null}
+        <CleanExampleTable caption={`Examples: ${title}`} columns={effect.example_columns ?? []} examples={effect.examples ?? []}
+          removedNote={drops ? `Removed: empty ${orList(effect.columns)}` : undefined} />
       </CollapsibleContent>
     </Collapsible>
   );

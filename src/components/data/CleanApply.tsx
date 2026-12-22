@@ -5,12 +5,13 @@ import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { PreparePreviewResponse } from "@/lib/api/client";
+import { previewConsents, type ConsentKey } from "@/lib/prepare-steps";
 
 interface Props {
   preview: PreparePreviewResponse;
   datasetName: string;
-  acknowledged: boolean;
-  onAcknowledge: (value: boolean) => void;
+  acknowledged: ConsentKey[];
+  onAcknowledge: (key: ConsentKey, value: boolean) => void;
   disabled: boolean;
   applying: boolean;
   onApply: () => void;
@@ -19,19 +20,18 @@ interface Props {
 export function CleanApply({ preview, datasetName, acknowledged, onAcknowledge, disabled, applying, onApply }: Props) {
   const [open, setOpen] = useState(false);
   const next = preview.base_version_no + 1;
-  const needsConsent = preview.failed_values > 0;
+  const consents = previewConsents(preview);
+  const agreed = consents.every((c) => acknowledged.includes(c.key));
   return (
     <div className="space-y-3 border-t border-border pt-4">
-      {needsConsent ? (
-        <div className="flex items-start gap-3">
-          <Checkbox id="clean-acknowledge" className="mt-0.5" checked={acknowledged} disabled={disabled} aria-required="true"
-            onCheckedChange={(v) => onAcknowledge(v === true)} />
-          <label htmlFor="clean-acknowledge" className="cursor-pointer text-sm text-foreground">
-            I understand that {preview.failed_values} values will become empty.
-          </label>
+      {consents.map((c) => (
+        <div key={c.key} className="flex items-start gap-3">
+          <Checkbox id={`clean-acknowledge-${c.key}`} className="mt-0.5" checked={acknowledged.includes(c.key)} disabled={disabled} aria-required="true"
+            onCheckedChange={(v) => onAcknowledge(c.key, v === true)} />
+          <label htmlFor={`clean-acknowledge-${c.key}`} className="min-w-0 cursor-pointer break-words text-sm text-foreground">{c.text}</label>
         </div>
-      ) : null}
-      <Button className="bg-teal text-white hover:bg-teal/90" disabled={disabled || (needsConsent && !acknowledged)} onClick={() => setOpen(true)}>
+      ))}
+      <Button className="bg-teal text-white hover:bg-teal/90" disabled={disabled || !agreed} onClick={() => setOpen(true)}>
         Apply and create version {next}
       </Button>
       {applying ? <p role="status" className="text-sm text-muted-foreground">Creating version {next}…</p> : null}

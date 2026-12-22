@@ -24,7 +24,7 @@ const suggestions: SuggestionsResponse = { dataset_id: "d", version_id: "v1", ve
 
 describe("cleaning step wording", () => {
   it("labels every kind of step", () => {
-    expect(steps.map(stepLabel)).toEqual([
+    expect(steps.map((s) => stepLabel(s))).toEqual([
       "Merge spelling variants in category (14 rows)",
       "Trim extra spaces in city, store (20 rows)",
       "Convert price, cost to numbers (40 rows)",
@@ -54,7 +54,7 @@ describe("cleaning step wording", () => {
 
 describe("cleaning ticks and request", () => {
   it("starts from the API's ticks, with every merge ticked", () => {
-    expect(initialSelection(steps)).toEqual({ steps: [true, true, true, true, false], merges: [[true, true], [], [], [], []] });
+    expect(initialSelection(steps)).toMatchObject({ steps: [true, true, true, true, false], merges: [[true, true], [], [], [], []] });
   });
   it("treats the two duplicate steps as alternatives", () => {
     const picked = toggleStep(steps, initialSelection(steps), 4, true);

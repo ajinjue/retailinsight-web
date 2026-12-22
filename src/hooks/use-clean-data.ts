@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import type { PreparePreviewResponse, PrepareRequest, SuggestionsResponse } from "@/lib/api/client";
 import { usePrepareApply, usePreparePreview, useReloadDataset } from "@/hooks/use-prepare";
-import { buildRequest, initialSelection, prepareFailure, toggleMerge, toggleStep, type PrepareFailure, type Selection } from "@/lib/prepare";
+import { buildRequest, canPreview, initialSelection, prepareFailure, setChoice, toggleMerge, toggleStep, type PrepareFailure, type Selection } from "@/lib/prepare";
+import type { Choice, ConsentKey } from "@/lib/prepare-steps";
 
 export interface ActiveFailure extends PrepareFailure {
   operation: "preview" | "apply";
@@ -16,14 +17,14 @@ export function useCleanData(datasetId: string, suggestions: SuggestionsResponse
   const [picked, setPicked] = useState<{ source: SuggestionsResponse; selection: Selection } | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
   const [failure, setFailure] = useState<ActiveFailure | null>(null);
-  const [acknowledged, setAcknowledged] = useState(false);
+  const [acknowledged, setAcknowledged] = useState<ConsentKey[]>([]);
   const preview = usePreparePreview(datasetId);
   const apply = usePrepareApply(datasetId);
   const reload = useReloadDataset(datasetId);
   const selection = picked?.source === suggestions ? picked.selection : initial;
   const current = shown?.source === suggestions ? shown : null;
 
-  const clearPreview = () => { setShown(null); setAcknowledged(false); };
+  const clearPreview = () => { setShown(null); setAcknowledged([]); };
   const change = (next: Selection | null) => {
     setPicked(next ? { source: suggestions, selection: next } : null);
     clearPreview();
@@ -39,10 +40,10 @@ export function useCleanData(datasetId: string, suggestions: SuggestionsResponse
   };
   const runPreview = () => {
     const request = buildRequest(suggestions, selection);
-    if (request.steps.length === 0) return;
+    if (request.steps.length === 0 || !canPreview(suggestions.steps, selection)) return;
     setFailure(null);
     preview.mutate(request, {
-      onSuccess: (data) => { setShown({ source: suggestions, request, data }); setAcknowledged(false); },
+      onSuccess: (data) => { setShown({ source: suggestions, request, data }); setAcknowledged([]); },
       onError: (error) => fail(error, "preview"),
     });
   };
@@ -61,12 +62,14 @@ export function useCleanData(datasetId: string, suggestions: SuggestionsResponse
     preview: current?.data ?? null,
     request: current?.request ?? null,
     failure,
-    acknowledged: acknowledged && current !== null,
-    setAcknowledged,
+    canPreview: canPreview(suggestions.steps, selection),
+    acknowledged: current !== null ? acknowledged : [],
+    setAcknowledged: (key: ConsentKey, value: boolean) => setAcknowledged((a) => (value ? [...a.filter((k) => k !== key), key] : a.filter((k) => k !== key))),
     previewing: preview.isPending,
     applying: apply.isPending,
     setStep: (index: number, checked: boolean) => change(toggleStep(suggestions.steps, selection, index, checked)),
     setMerge: (index: number, mergeIndex: number, checked: boolean) => change(toggleMerge(selection, index, mergeIndex, checked)),
+    setChoice: (index: number, patch: Partial<Choice>) => change(setChoice(suggestions.steps, selection, index, patch)),
     reset: () => change(null),
     runPreview,
     runApply,

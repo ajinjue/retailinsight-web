@@ -53,7 +53,9 @@ export function OverviewTab({ datasetId, datasetName, access, locale }: { datase
         <h2 className="mb-2 text-sm font-semibold text-foreground">Quality warnings</h2>
         <QualityWarningList warnings={p.warnings} fixIndex={(w) => warningStepIndex(w, steps)} onFix={fix} />
       </section>
-      <CleanDataCard datasetId={datasetId} datasetName={datasetName} versionId={q.data.version_id} access={access} highlight={highlight} />
+      <CleanDataCard datasetId={datasetId} datasetName={datasetName} versionId={q.data.version_id} access={access} highlight={highlight}
+        emptyColumns={p.columns.filter((c) => c.null_count > 0).map((c) => c.name)}
+        dateColumns={p.columns.filter((c) => c.inferred_type === "date" || c.inferred_type === "datetime").map((c) => c.name)} />
     </div>
   );
 }

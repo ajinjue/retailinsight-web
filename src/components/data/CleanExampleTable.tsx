@@ -10,7 +10,7 @@ function Value({ value }: { value: string }) {
   return <span title={value} className="block max-w-[16rem] truncate">{value}</span>;
 }
 
-export function CleanExampleTable({ caption, columns, examples }: { caption: string; columns: string[]; examples: ExampleRow[] }) {
+export function CleanExampleTable({ caption, columns, examples, removedNote }: { caption: string; columns: string[]; examples: ExampleRow[]; removedNote?: string | undefined }) {
   if (examples.length === 0) return null;
   return (
     <div className="overflow-x-auto rounded-md border border-border">
@@ -29,7 +29,7 @@ export function CleanExampleTable({ caption, columns, examples }: { caption: str
                 {row.row_number}
                 {row.after === null ? (
                   <span className="block text-xs text-muted-foreground">
-                    {row.duplicate_of != null ? `Removed: same as row ${row.duplicate_of}` : "Removed"}
+                    {row.duplicate_of != null ? `Removed: same as row ${row.duplicate_of}` : removedNote ?? "Removed"}
                   </span>
                 ) : null}
               </TableCell>

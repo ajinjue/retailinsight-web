@@ -3,22 +3,41 @@ import {
   ApiError, type PrepareRequest, type QualityWarning, type StepEffect, type SuggestedStep, type SuggestionsResponse,
 } from "@/lib/api/client";
 import { friendlyApiError } from "@/lib/api/errors";
+import {
+  chosenFill, chosenStep, dropAsSuggested, dropColumns, dropLabel, fillLabel, isComplete, NO_CHOICE, startsTicked,
+  type Choice, type PrepareStep,
+} from "@/lib/prepare-steps";
 
-export type PrepareStep = SuggestedStep["step"];
+export type { PrepareStep };
 type Operation = PrepareStep["operation"];
 
 export interface Selection {
   steps: boolean[];
   merges: boolean[][];
+  /** The method, columns or date order picked for a fill, drop or date row. */
+  choices: Choice[];
 }
 
 const isDuplicateStep = (s: SuggestedStep) => s.step.operation === "remove_exact_duplicates";
 
 export function initialSelection(steps: SuggestedStep[]): Selection {
-  return { steps: steps.map((s) => s.selected), merges: steps.map((s) => (s.merges ?? []).map(() => true)) };
+  return { steps: steps.map(startsTicked), merges: steps.map((s) => (s.merges ?? []).map(() => true)), choices: steps.map(() => NO_CHOICE) };
 }
 
-const copy = (sel: Selection): Selection => ({ steps: [...sel.steps], merges: sel.merges.map((m) => [...m]) });
+const copy = (sel: Selection): Selection => ({ steps: [...sel.steps], merges: sel.merges.map((m) => [...m]), choices: [...sel.choices] });
+
+export const choiceAt = (sel: Selection, index: number): Choice => sel.choices[index] ?? NO_CHOICE;
+
+/** Changes a row's method, columns or date order. A row that can no longer be sent is unticked; nothing is ticked here. */
+export function setChoice(steps: SuggestedStep[], sel: Selection, index: number, patch: Partial<Choice>): Selection {
+  const next = copy(sel);
+  const target = steps[index];
+  if (!target) return next;
+  const choice = { ...choiceAt(sel, index), ...patch };
+  next.choices[index] = choice;
+  if (target.step.operation !== "fill_missing" && !isComplete(target, choice)) next.steps[index] = false;
+  return next;
+}
 
 /** Ticking one duplicate step unticks the other: the API takes one per request. */
 export function toggleStep(steps: SuggestedStep[], sel: Selection, index: number, checked: boolean): Selection {
@@ -46,6 +65,10 @@ export function toggleMerge(sel: Selection, index: number, mergeIndex: number, c
 
 export const hasSelection = (sel: Selection) => sel.steps.some(Boolean);
 
+/** At least one row is ticked and every ticked row has what it needs (a typed value, a column, a date order). */
+export const canPreview = (steps: SuggestedStep[], sel: Selection) =>
+  hasSelection(sel) && steps.every((s, i) => !sel.steps[i] || isComplete(s, choiceAt(sel, i)));
+
 /** Ticked steps exactly as suggested, with merge mappings limited to the ticked merges, in the order shown. */
 export function buildRequest(suggestions: SuggestionsResponse, sel: Selection): PrepareRequest {
   const steps = suggestions.steps.flatMap((s, i): PrepareStep[] => {
@@ -55,7 +78,8 @@ export function buildRequest(suggestions: SuggestionsResponse, sel: Selection): 
       const mapping = s.merges.filter((_, j) => ticks[j]).map((m) => ({ from_value: m.from_value, to_value: m.to_value }));
       return [{ ...s.step, mapping }];
     }
-    return [s.step];
+    const step = chosenStep(s, choiceAt(sel, i));
+    return step ? [step] : [];
   });
   return { base_version_id: suggestions.version_id, steps };
 }
@@ -78,21 +102,30 @@ function label(operation: Operation, columns: string[], rows: number): string {
         ? `Remove ${rows} duplicate rows (identical in every column)`
         : `Remove rows that repeat a ${first} (keeps the first; rows without a ${first} are kept; ${rows} rows)`;
     case "fill_missing":
-      return `Fill empty values in ${first} (${rows} rows)`;
+      return `Fill ${rows} empty ${first} values`;
     case "drop_rows_with_missing":
-      return `Remove rows with empty ${columns.join(", ")} (${rows} rows)`;
+      return dropLabel(columns, rows);
     case "parse_dates":
-      return `Read ${first} as dates (${rows} rows)`;
+      return `Read ${first} as dates (${rows} values)`;
   }
 }
 
-export const stepLabel = (s: SuggestedStep) => label(s.step.operation, stepColumns(s.step), s.rows);
+/** A row's label; fill and drop rows follow the method or columns the user picked. */
+export function stepLabel(s: SuggestedStep, choice: Choice = NO_CHOICE): string {
+  if (s.step.operation === "fill_missing") {
+    const entry = chosenFill(s, choice);
+    return entry ? fillLabel(entry.step, entry.fill) : `Fill empty ${s.step.column} values with a value I type`;
+  }
+  if (s.step.operation === "drop_rows_with_missing") return dropLabel(dropColumns(s, choice), dropAsSuggested(s, choice) ? s.rows : null);
+  return label(s.step.operation, stepColumns(s.step), s.rows);
+}
 
 /** Same wording as the suggestion; columns come from the step that was sent when it can be matched. */
 export function effectLabel(effect: StepEffect, request: PrepareRequest | null): string {
-  const rows = effect.operation === "remove_exact_duplicates" ? effect.rows_removed : effect.rows_changed;
-  const sent = request?.steps.find((s) =>
-    s.operation === effect.operation && (s.operation !== "merge_category_variants" || s.column === effect.columns[0]));
+  const removes = effect.operation === "remove_exact_duplicates" || effect.operation === "drop_rows_with_missing";
+  const rows = removes ? effect.rows_removed : effect.operation === "fill_missing" ? effect.fill?.filled_values ?? effect.rows_changed : effect.rows_changed;
+  const sent = request?.steps.find((s) => s.operation === effect.operation && (!("column" in s) || s.column === effect.columns[0]));
+  if (sent?.operation === "fill_missing") return fillLabel(sent, effect.fill);
   return label(effect.operation, sent ? stepColumns(sent) : effect.columns, rows);
 }
 
@@ -104,15 +137,19 @@ export const mergeLabel = (m: { from_value: string; to_value: string; rows: numb
 
 const currencyNote = (other: number) => (other > 0 ? ` (${other} in another currency)` : "");
 
-export const suggestionNote = (s: { failed_values: number; other_currency: number }) =>
-  s.failed_values > 0 ? `${s.failed_values} values can't be read as numbers and will become empty${currencyNote(s.other_currency)}` : null;
+export function suggestionNote(s: { failed_values: number; other_currency: number; step?: PrepareStep }): string | null {
+  if (s.failed_values <= 0) return null;
+  if (s.step?.operation === "parse_dates") return `${s.failed_values} values can't be read as dates and will become empty`;
+  return `${s.failed_values} values can't be read as numbers and will become empty${currencyNote(s.other_currency)}`;
+}
 
 export const effectNote = (e: { failed_values: number; other_currency: number }) =>
   e.failed_values > 0 ? `${e.failed_values} values become empty${currencyNote(e.other_currency)}` : null;
 
 /** The suggested step a quality warning can be fixed with, preferring the step on the warning's column. */
 export function warningStepIndex(warning: QualityWarning, steps: SuggestedStep[]): number | null {
-  if (!warning.suggestion) return null;
+  // An unclear day/month order cannot be fixed in the app yet.
+  if (!warning.suggestion || warning.code === "ambiguous_date_order") return null;
   const matches = steps.map((s, i) => ({ s, i })).filter((x) => x.s.step.operation === warning.suggestion);
   const column = warning.column;
   const onColumn = column ? matches.find((x) => stepColumns(x.s.step).includes(column)) : undefined;
