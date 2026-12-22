@@ -632,12 +632,53 @@ export interface components {
              */
             version_id: string;
         };
+        /**
+         * DateCounts
+         * @description parse_dates: the order the values prove (null: the user must choose) and examples.
+         */
+        DateCounts: {
+            /**
+             * Ambiguous Values
+             * @default 0
+             */
+            ambiguous_values: number;
+            /**
+             * Failed Day First
+             * @default 0
+             */
+            failed_day_first: number;
+            /**
+             * Failed Month First
+             * @default 0
+             */
+            failed_month_first: number;
+            /** Order Proven */
+            order_proven?: ("day_first" | "month_first") | null;
+            /** Readings */
+            readings?: components["schemas"]["DateReading"][];
+        };
         /** DateRange */
         DateRange: {
             /** Max */
             max: string;
             /** Min */
             min: string;
+        };
+        /**
+         * DateReading
+         * @description A d/m value read both ways, for the user to choose the order.
+         */
+        DateReading: {
+            /** Day First */
+            day_first: string;
+            /** Day First Display */
+            day_first_display?: string | null;
+            /** Month First */
+            month_first: string;
+            /** Month First Display */
+            month_first_display?: string | null;
+            /** Value */
+            value: string;
         };
         /**
          * DisplayTable
@@ -648,6 +689,37 @@ export interface components {
             columns: string[];
             /** Rows */
             rows: string[][];
+        };
+        /**
+         * DropCounts
+         * @description What a drop_rows_with_missing step removes of the main sales metric (the revenue
+         *     column), measured after the fills of the same request; null fields when there is none or
+         *     it is not numeric yet.
+         */
+        DropCounts: {
+            /** Sales Column */
+            sales_column?: string | null;
+            /** Sales Removed */
+            sales_removed?: number | null;
+            /** Sales Removed Display */
+            sales_removed_display?: string | null;
+            /** Sales Share Display */
+            sales_share_display?: string | null;
+            /** Sales Total */
+            sales_total?: number | null;
+        };
+        /**
+         * DropRowsWithMissing
+         * @description Drop the rows where any of the selected columns is empty.
+         */
+        DropRowsWithMissing: {
+            /** Columns */
+            columns: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "drop_rows_with_missing";
         };
         /** ErrorDetail */
         ErrorDetail: {
@@ -713,6 +785,73 @@ export interface components {
              * @enum {integer}
              */
             rating: -1 | 1;
+        };
+        /**
+         * FillCounts
+         * @description What a fill_missing step does to its column's empty cells.
+         */
+        FillCounts: {
+            /** Fill Display */
+            fill_display?: string | null;
+            /** Fill Value */
+            fill_value?: string | number | boolean | null;
+            /**
+             * Filled Values
+             * @default 0
+             */
+            filled_values: number;
+            /**
+             * Invented Values
+             * @default 0
+             */
+            invented_values: number;
+            /**
+             * No Value
+             * @default 0
+             */
+            no_value: number;
+            /**
+             * Several Values
+             * @default 0
+             */
+            several_values: number;
+            /**
+             * Single Row
+             * @default 0
+             */
+            single_row: number;
+        };
+        /**
+         * FillMissing
+         * @description Fill a column's empty cells. lookup copies the value other rows with the same
+         *     key_column value agree on (at least two rows, one value); the other methods invent a
+         *     value: median or zero (numbers), mode (the most frequent value), constant (value).
+         */
+        FillMissing: {
+            /** Column */
+            column: string;
+            /** Key Column */
+            key_column?: string | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "lookup" | "median" | "mode" | "zero" | "constant";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "fill_missing";
+            /** Value */
+            value?: string | null;
+        };
+        /**
+         * FillOption
+         * @description Another way to fill the same column, ready to send instead of the suggested step.
+         */
+        FillOption: {
+            fill: components["schemas"]["FillCounts"];
+            step: components["schemas"]["FillMissing"];
         };
         /** Filter */
         Filter: {
@@ -836,6 +975,23 @@ export interface components {
             /** Time Zone */
             time_zone?: string | null;
         };
+        /**
+         * ParseDates
+         * @description Read a text column as dates. order says how to read d/m values such as 03/04/2026; it
+         *     is required when the values do not prove it. Values that cannot be read become empty and
+         *     are counted.
+         */
+        ParseDates: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "parse_dates";
+            /** Order */
+            order?: ("day_first" | "month_first") | null;
+        };
         /** PrepareApplyResponse */
         PrepareApplyResponse: {
             /** Columns */
@@ -903,7 +1059,7 @@ export interface components {
              */
             base_version_id: string;
             /** Steps */
-            steps: (components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"])[];
+            steps: (components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"])[];
         };
         /** PresentedChartSpec */
         PresentedChartSpec: {
@@ -1032,7 +1188,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "high_missing" | "duplicate_rows" | "mixed_types" | "unparseable_dates" | "mixed_date_formats" | "negative_values" | "category_variants" | "renamed_columns" | "decimal_comma" | "non_finite_values";
+            code: "high_missing" | "duplicate_rows" | "mixed_types" | "unparseable_dates" | "mixed_date_formats" | "negative_values" | "category_variants" | "renamed_columns" | "decimal_comma" | "non_finite_values" | "ambiguous_date_order";
             /** Column */
             column?: string | null;
             /** Count */
@@ -1247,6 +1403,7 @@ export interface components {
             cells_changed: number;
             /** Columns */
             columns: string[];
+            drop?: components["schemas"]["DropCounts"] | null;
             /** Example Columns */
             example_columns?: string[];
             /** Examples */
@@ -1256,11 +1413,12 @@ export interface components {
              * @default 0
              */
             failed_values: number;
+            fill?: components["schemas"]["FillCounts"] | null;
             /**
              * Operation
              * @enum {string}
              */
-            operation: "merge_category_variants" | "trim_and_normalise_text" | "convert_to_numeric" | "remove_exact_duplicates";
+            operation: "merge_category_variants" | "trim_and_normalise_text" | "convert_to_numeric" | "remove_exact_duplicates" | "fill_missing" | "drop_rows_with_missing" | "parse_dates";
             /**
              * Other Currency
              * @default 0
@@ -1304,11 +1462,16 @@ export interface components {
          * @description A step the data suggests, ready to send back in PrepareRequest.steps.
          */
         SuggestedStep: {
+            dates?: components["schemas"]["DateCounts"] | null;
+            drop?: components["schemas"]["DropCounts"] | null;
             /**
              * Failed Values
              * @default 0
              */
             failed_values: number;
+            fill?: components["schemas"]["FillCounts"] | null;
+            /** Fill Options */
+            fill_options?: components["schemas"]["FillOption"][];
             /** Merges */
             merges?: components["schemas"]["MergeSuggestion"][];
             /**
@@ -1321,7 +1484,7 @@ export interface components {
             /** Selected */
             selected: boolean;
             /** Step */
-            step: components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"];
+            step: components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"];
         };
         /** SuggestionsResponse */
         SuggestionsResponse: {

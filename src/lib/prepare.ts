@@ -61,7 +61,7 @@ export function buildRequest(suggestions: SuggestionsResponse, sel: Selection): 
 }
 
 export function stepColumns(step: PrepareStep): string[] {
-  return step.operation === "merge_category_variants" ? [step.column] : step.columns ?? [];
+  return "column" in step ? [step.column] : step.columns ?? [];
 }
 
 function label(operation: Operation, columns: string[], rows: number): string {
@@ -77,6 +77,12 @@ function label(operation: Operation, columns: string[], rows: number): string {
       return columns.length === 0
         ? `Remove ${rows} duplicate rows (identical in every column)`
         : `Remove rows that repeat a ${first} (keeps the first; rows without a ${first} are kept; ${rows} rows)`;
+    case "fill_missing":
+      return `Fill empty values in ${first} (${rows} rows)`;
+    case "drop_rows_with_missing":
+      return `Remove rows with empty ${columns.join(", ")} (${rows} rows)`;
+    case "parse_dates":
+      return `Read ${first} as dates (${rows} rows)`;
   }
 }
 
