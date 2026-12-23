@@ -111,15 +111,21 @@ export function resultTitle(result: PresentedResult): string {
   const grain = result.tool_name === "outlier_check" ? outlierGrain(result) : null;
   if (grain && metric) return `${outlierMetricLabel(result)} by ${grain}`;
   const metricText = (metric ? metricLabel(result) : null) ?? toolLabel(result.tool_name);
-  const dimension = groupingDimension(result) ?? result.chart_spec.x;
+  const trendGrain = record(result.grouping)?.["grain"];
+  const dimension = groupingDimension(result) ?? (typeof trendGrain === "string" ? trendGrain : null) ?? result.chart_spec.x;
   return dimension && dimension !== metric?.column ? `${metricText} by ${columnHeading(dimension)}` : metricText;
 }
 
-/** Readable metric wording, the same form the result title uses: "Total of Sales amount". */
+/** Readable metric wording, including the API's per-day normalisation when supplied. */
 export function metricLabel(result: PresentedResult): string | null {
   const metric = result.metric;
   if (!metric) return null;
-  return `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${columnHeading(metric.column)}`;
+  const aggregation = AGGREGATIONS[metric.agg] ?? metric.agg;
+  const name = columnHeading(metric.column);
+  if (record(result.grouping)?.["normalise"] === "per_day") {
+    return metric.agg === "sum" ? `${name} per day` : `${aggregation} of ${name} per day`;
+  }
+  return `${aggregation} of ${name}`;
 }
 
 /** Outlier sums omit Total; every other aggregation keeps its meaning. */

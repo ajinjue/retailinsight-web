@@ -192,6 +192,22 @@ describe("Analyst result charts", () => {
     expect(screen.getByText("Average of Sales amount")).toBeInTheDocument();
   });
 
+  it.each([
+    [{ agg: "sum", column: "sales_amount" }, "Sales amount per day"],
+    [{ agg: "count", column: "transaction_id" }, "Count of Transaction id per day"],
+  ] as const)("uses per-day wording in the title and Metric line", (metric, label) => {
+    renderResult({ chart_spec: { ...spec("kpi"), x: null, y: null }, grouping: { normalise: "per_day" }, metric });
+    expect(screen.getByRole("heading", { name: label })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "How this was calculated" }));
+    expect(screen.getByText("Metric").parentElement).toHaveTextContent(label);
+  });
+
+  it("ends a trend title with its time grain", () => {
+    renderResult({ tool_name: "time_series_summary", grouping: { grain: "month" }, metric: { agg: "sum", column: "sales_amount" } });
+    expect(screen.getByRole("heading", { name: "Total of Sales amount by Month" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /by Period/ })).not.toBeInTheDocument();
+  });
+
   it("renders results under both live and reopened explanations", () => {
     const response = responseWith({ chart_spec: spec("kpi"), display: { ...baseResult.display, kpi: { value: "CA$20.00" } } });
     const first = render(<AnswerCard response={response} onOption={vi.fn()} />);

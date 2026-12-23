@@ -173,18 +173,49 @@ describe("Unusual values results", () => {
   });
 
   it("names the dimension instead of Category and shows High or Low", () => {
-    const { container } = render(<AnswerResult response={outlierResult({ chart_spec: spec("bar", "key"), grouping: { column: "product_name" },
+    const response = outlierResult({ chart_spec: spec("bar", "key"), grouping: { column: "product_name" },
       display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["CA$900.00", "CA$100.00", "CA$5.00"], values: {},
-        table: { columns: ["key", "value", "asked"], rows: [["Tent", "CA$900.00", "True"], ["Stove", "CA$100.00", "True"], ["Mug", "CA$5.00", "True"]] } } }, {
+        table: { columns: ["key", "value", "asked"], rows: [["Tent", "CA$900.00", "True"], ["Mug", "CA$5.00", "True"]] } } }, {
       values: [{ key: "Tent", value: 900 }, { key: "Stove", value: 100 }, { key: "Mug", value: 5 }],
       flagged: [{ key: "Tent", value: 900 }, { key: "Mug", value: 5 }], bounds: { lower: 20, upper: 400 },
-    }, [])} />);
+    }, []);
+    expect(outlierView(response.result!)?.rows?.map((row) => [row["key"], row["value"], row.__pointLabel])).toEqual([
+      ["Tent", 900, "CA$900.00"], ["Stove", 100, "CA$100.00"], ["Mug", 5, "CA$5.00"],
+    ]);
+    const { container } = render(<AnswerResult response={response} />);
     expect(screen.getByRole("heading", { name: "Total of Sales amount by Product name" })).toBeInTheDocument();
     const axisTitles = [...container.querySelectorAll(".recharts-label")].map((label) => label.textContent);
     expect(axisTitles).toEqual(expect.arrayContaining(["Product name", "Sales amount"]));
     openData();
     expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Product name", "Value", "Unusual?"]);
-    expect(bodyRows(screen.getByRole("table"))).toEqual([["Tent", "CA$900.00", "High"], ["Stove", "CA$100.00", "No"], ["Mug", "CA$5.00", "Low"]]);
+    expect(bodyRows(screen.getByRole("table"))).toEqual([["Tent", "CA$900.00", "High"], ["Mug", "CA$5.00", "Low"]]);
+  });
+
+  it("labels flagged categories from their display rows without moving other categories", () => {
+    const response = outlierResult({ chart_spec: spec("bar", "key"), grouping: { column: "product_name" },
+      display: { locale: "fr-CA", currency: "CAD", derived_notes: [], point_labels: ["900 $ CA", "100 $ CA", "5 $ CA"], values: {},
+        table: { columns: ["key", "value"], rows: [["Tente", "900 $ CA"], ["Tasse", "5 $ CA"]] } } }, {
+      values: [{ key: "Tent", value: 900 }, { key: "Stove", value: 100 }, { key: "Mug", value: 5 }],
+      flagged: [{ key: "Tent", value: 900 }, { key: "Mug", value: 5 }], bounds: { lower: 20, upper: 400 },
+    }, []);
+    expect(outlierView(response.result!)?.rows?.map((row) => [row["key"], row.__rawKey, row.__pointLabel])).toEqual([
+      ["Tente", "Tent", "900 $ CA"], ["Stove", undefined, "100 $ CA"], ["Tasse", "Mug", "5 $ CA"],
+    ]);
+  });
+
+  it("draws an outlier bar chart when no groups are flagged", () => {
+    const response = outlierResult({ chart_spec: spec("bar", "key"), grouping: { column: "product_name" },
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["CA$90.00", "CA$100.00", "CA$110.00"], values: {} } }, {
+      values: [{ key: "Tent", value: 90 }, { key: "Stove", value: 100 }, { key: "Mug", value: 110 }],
+      flagged: [], bounds: { lower: 20, upper: 400 },
+    }, []);
+    const view = outlierView(response.result!);
+    expect(view?.rows?.map((row) => [row["key"], row.__pointLabel])).toEqual([
+      ["Tent", "CA$90.00"], ["Stove", "CA$100.00"], ["Mug", "CA$110.00"],
+    ]);
+    expect(view?.rows?.some((row) => row.__unusual)).toBe(false);
+    const { container } = render(<AnswerResult response={response} />);
+    expect(container.querySelector(".recharts-bar")).not.toBeNull();
   });
 
   it("matches week points to the asked dates by overlap", () => {

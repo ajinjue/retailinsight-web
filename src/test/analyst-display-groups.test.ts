@@ -16,11 +16,23 @@ function result(table: NonNullable<PresentedResult["display"]["table"]> | null):
 }
 
 describe("display-table chart categories", () => {
-  it("uses translated display cells in table order, never raw boolean keys", () => {
+  it("uses translated display cells by row index, never rank or raw boolean keys", () => {
     const chart = getChartRows(result({ columns: ["rank", "key", "value"], rows: [["2", "Weekdays", "80 $ CA"], ["1", "Weekend", "20 $ CA"]] }));
     expect(chart?.map((row) => row["key"])).toEqual(["Weekdays", "Weekend"]);
-    expect(chart?.map((row) => row.__pointLabel)).toEqual(["80 $ CA", "20 $ CA"]);
-    expect(chart?.map((row) => row.__rawKey)).toEqual([false, true]);
+    expect(chart?.map((row) => row.__pointLabel)).toEqual(["20 $ CA", "80 $ CA"]);
+    expect(chart?.map((row) => row.__rawKey)).toEqual([true, false]);
+  });
+
+  it("keeps every weekday's own value and point label regardless of rank", () => {
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const ranks = ["6", "7", "5", "4", "2", "1", "3"];
+    const values = [4327.53, 4311.61, 4934.02, 5317.54, 6292.11, 6897.71, 6137.46];
+    const labels = ["Monday: CA$4,327.53", "Tuesday: CA$4,311.61", "Wednesday: CA$4,934.02", "Thursday: CA$5,317.54",
+      "Friday: CA$6,292.11", "Saturday: CA$6,897.71", "Sunday: CA$6,137.46"];
+    const base = result({ columns: ["rank", "key", "value"], rows: days.map((day, index) => [ranks[index] ?? "", day, labels[index] ?? ""]) });
+    const chart = getChartRows({ ...base, data: { rows: days.map((day, index) => ({ key: day, value: values[index] })) },
+      display: { ...base.display, point_labels: labels } });
+    expect(chart?.map((row) => [row["key"], row["value"], row.__pointLabel])).toEqual(days.map((day, index) => [day, values[index], labels[index]]));
   });
 
   it("uses French month names exactly as supplied", () => {
