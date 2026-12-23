@@ -20,7 +20,7 @@ const profile = {
   profile: { row_count: 100, column_count: 5, duplicate_rows: 0, duplicate_pct: 0, source: { file_type: "csv" }, warnings: [dateWarning],
     columns: [col("order_date", 0), col("category", 17), col("price", 8, "decimal"), col("quantity", 3, "integer"), col("city", 2)] },
 } as unknown as ProfileResponse;
-const zero = { failed_values: 0, other_currency: 0 };
+const zero = { group: "clean" as const, failed_values: 0, other_currency: 0 };
 const counts = (over: Partial<FillCounts>): FillCounts => ({ filled_values: 0, invented_values: 0, no_value: 0, several_values: 0, single_row: 0, ...over });
 const suggestions: SuggestionsResponse = { dataset_id: "d", version_id: "v1", version_no: 1, steps: [
   { ...zero, failed_values: 4, rows: 90, selected: false, step: { operation: "parse_dates", column: "order_date" },

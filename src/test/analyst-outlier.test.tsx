@@ -38,7 +38,7 @@ function days(count: number) {
 function outlierResult(over: Partial<PresentedResult>, data: Record<string, unknown>, labels: string[], baseline = true): QuestionResponse {
   const result: PresentedResult = {
     chart_spec: spec("line", "period_start"), data, dataset_id: "dataset-id", dataset_version_id: "version-id",
-    display: { locale: "en-CA", currency: "CAD", point_labels: labels, date_range: "Nov 24–30, 2026",
+    display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: labels, date_range: "Nov 24–30, 2026",
       values: baseline ? { "baseline.start": "Oct 27, 2026", "baseline.end": "Nov 23, 2026" } : {} },
     duration_ms: 10, executed_at: "2026-12-01T00:00:00Z", filters: [], grouping: { grain: "day" }, row_count_used: 35,
     status: "ok", tool_name: "outlier_check", unit: "currency", warnings: [], metric: { agg: "sum", column: "sales_amount" }, ...over,
@@ -128,7 +128,7 @@ describe("Unusual values results", () => {
   it("handles a single asked day and data.flagged without an outlier field", () => {
     const { values, labels } = days(29);
     render(<AnswerResult response={outlierResult({ display: {
-      locale: "en-CA", currency: "CAD", point_labels: labels, date_range: "Nov 24, 2026",
+      locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: labels, date_range: "Nov 24, 2026",
       values: { "baseline.start": "Oct 27, 2026", "baseline.end": "Nov 23, 2026" },
     } }, {
       values, flagged: [{ period_start: "2026-11-24", direction: "low" }], bounds: { lower: 90, upper: 200 },
@@ -160,7 +160,7 @@ describe("Unusual values results", () => {
 
   it("still draws an older saved result that has none of the new fields", () => {
     const { container } = render(<AnswerResult response={outlierResult({ grouping: null, metric: { agg: "sum", column: "value" },
-      display: { locale: "en-CA", currency: "CAD", point_labels: ["CA$500.00", "CA$100.00"], values: {},
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["CA$500.00", "CA$100.00"], values: {},
         table: { columns: ["period_start", "value"], rows: [["Jan 1, 2026", "CA$500.00"]] } } }, {
       values: [{ period_start: "2026-01-01", value: 500, outlier: true }, { period_start: "2026-01-02", value: 100, outlier: false }],
     }, [])} />);
@@ -174,7 +174,7 @@ describe("Unusual values results", () => {
 
   it("names the dimension instead of Category and shows High or Low", () => {
     const { container } = render(<AnswerResult response={outlierResult({ chart_spec: spec("bar", "key"), grouping: { column: "product_name" },
-      display: { locale: "en-CA", currency: "CAD", point_labels: ["CA$900.00", "CA$100.00", "CA$5.00"], values: {},
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["CA$900.00", "CA$100.00", "CA$5.00"], values: {},
         table: { columns: ["key", "value", "asked"], rows: [["Tent", "CA$900.00", "True"], ["Mug", "CA$5.00", "True"]] } } }, {
       values: [{ key: "Tent", value: 900 }, { key: "Stove", value: 100 }, { key: "Mug", value: 5 }],
       flagged: [{ key: "Tent", value: 900 }, { key: "Mug", value: 5 }], bounds: { lower: 20, upper: 400 },

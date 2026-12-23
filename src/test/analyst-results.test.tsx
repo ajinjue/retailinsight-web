@@ -29,7 +29,7 @@ const spec = (type: PresentedChartSpec["type"], x = "key", y = "value"): Present
 
 const baseResult: PresentedResult = {
   chart_spec: spec("line", "period_start"), data: { rows: [] }, dataset_id: "dataset-id", dataset_version_id: "version-id",
-  display: { locale: "en-CA", currency: "CAD", point_labels: [], values: {}, date_range: "1–7 Jan 2026" },
+  display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: [], values: {}, date_range: "1–7 Jan 2026" },
   duration_ms: 10, executed_at: "2026-01-08T00:00:00Z", filters: [], grouping: { column: "key" }, row_count_used: 2,
   status: "ok", tool_name: "time_series", unit: "currency", warnings: [],
   metric: { agg: "sum", column: "value" },

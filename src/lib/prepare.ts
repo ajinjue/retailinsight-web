@@ -107,6 +107,10 @@ function label(operation: Operation, columns: string[], rows: number): string {
       return dropLabel(columns, rows);
     case "parse_dates":
       return `Read ${first} as dates (${rows} values)`;
+    case "add_date_parts":
+      return `Add date parts from ${first}`;
+    case "add_calendar_features":
+      return `Add calendar features from ${first}`;
   }
 }
 

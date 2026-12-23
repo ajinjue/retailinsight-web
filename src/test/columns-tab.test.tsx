@@ -9,7 +9,7 @@ vi.mock("@/lib/api/client", () => ({ api }));
 vi.mock("@/components/data/ApiErrorNotice", () => ({ ApiErrorNotice: () => <div role="alert">Save failed</div> }));
 
 const column: DatasetColumn = {
-  column_name: "sales", confirmed_role: null, description: null, inferred_type: "decimal", needs_confirmation: true,
+  column_name: "sales", confirmed_role: null, description: null, inferred_type: "decimal", is_derived: false, needs_confirmation: true,
   position: 0, role_confidence: 0.8, source_name: null, suggested_role: "revenue", unit: null,
 };
 function setup(readOnly = false, columns = [column]) {

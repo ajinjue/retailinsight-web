@@ -6,7 +6,7 @@ import type { FillCounts, PrepareRequest, QualityWarning, StepEffect, SuggestedS
 import { buildRequest, canPreview, effectLabel, initialSelection, setChoice, stepLabel, suggestionNote, toggleStep, warningStepIndex } from "@/lib/prepare";
 import { fillOptionLabel, inventedNote, leftEmptyNote, lookupNote, NO_CHOICE, previewConsents } from "@/lib/prepare-steps";
 
-const base = { failed_values: 0, other_currency: 0 };
+const base = { group: "clean" as const, failed_values: 0, other_currency: 0 };
 const counts = (over: Partial<FillCounts>): FillCounts => ({ filled_values: 0, invented_values: 0, no_value: 0, several_values: 0, single_row: 0, ...over });
 const fillStep = (method: "lookup" | "median" | "mode" | "zero" | "constant", extra: object = {}) =>
   ({ operation: "fill_missing" as const, column: "category", method, ...extra });

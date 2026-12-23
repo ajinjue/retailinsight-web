@@ -317,6 +317,59 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AddCalendarFeatures
+         * @description Add is_public_holiday, holiday_name, is_holiday_week and (for countries with temperate
+         *     seasons) season, read from the dataset's date column (column), for the country and region
+         *     of the business profile. Rows without a date get empty values.
+         */
+        AddCalendarFeatures: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "add_calendar_features";
+        };
+        /**
+         * AddDateParts
+         * @description Add year, quarter, month, week (ISO), day_of_week and is_weekend, read from the
+         *     dataset's date column (column). Rows without a date get empty values.
+         */
+        AddDateParts: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "add_date_parts";
+        };
+        /**
+         * AddedColumn
+         * @description A column an enrichment step adds (or refreshes).
+         */
+        AddedColumn: {
+            /** Formula */
+            formula: string;
+            /** Name */
+            name: string;
+            /** Output */
+            output: string;
+            /**
+             * Renamed
+             * @default false
+             */
+            renamed: boolean;
+            /**
+             * Replaces
+             * @default false
+             */
+            replaces: boolean;
+            /** Role */
+            role: string;
+        };
+        /**
          * AnalyzeRequest
          * @description One allowlisted tool and its explicit parameters (validated by the tool registry).
          */
@@ -390,10 +443,59 @@ export interface components {
             /** Content */
             content: string;
         };
+        /**
+         * Blocked
+         * @description Why an enrichment step cannot be applied yet, and what the user must fix (in the
+         *     business locale's language). Sending the step anyway is refused with the same message.
+         */
+        Blocked: {
+            /** Message */
+            message: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "no_date_column" | "no_dated_rows" | "country_missing" | "country_unknown" | "region_unknown" | "too_many_columns" | "too_many_cells" | "dates_out_of_range";
+        };
         /** Body_upload_dataset_api_datasets_post */
         Body_upload_dataset_api_datasets_post: {
             /** File */
             file: string;
+        };
+        /**
+         * CalendarCounts
+         * @description add_calendar_features: the place and holidays used, read from the business profile.
+         */
+        CalendarCounts: {
+            /** Country */
+            country: string;
+            /** Country Name */
+            country_name: string;
+            /**
+             * Holiday Count
+             * @default 0
+             */
+            holiday_count: number;
+            /** Holidays */
+            holidays?: components["schemas"]["HolidayDay"][];
+            /** Holidays Version */
+            holidays_version: string;
+            /**
+             * National Only
+             * @default false
+             */
+            national_only: boolean;
+            /** Notes */
+            notes?: string[];
+            /** Region */
+            region?: string | null;
+            /** Region Name */
+            region_name?: string | null;
+            /**
+             * Season Added
+             * @default false
+             */
+            season_added: boolean;
         };
         /** CategoricalSummary */
         CategoricalSummary: {
@@ -564,10 +666,19 @@ export interface components {
             column_name: string;
             /** Confirmed Role */
             confirmed_role: ("date" | "revenue" | "net_revenue" | "quantity" | "unit_price" | "discount" | "cost" | "profit" | "margin" | "product" | "category" | "channel" | "location" | "attribute" | "identifier" | "other") | null;
+            /** Derivation */
+            derivation?: {
+                [key: string]: unknown;
+            } | null;
             /** Description */
             description: string | null;
             /** Inferred Type */
             inferred_type: string;
+            /**
+             * Is Derived
+             * @default false
+             */
+            is_derived: boolean;
             /** Needs Confirmation */
             needs_confirmation: boolean;
             /** Position */
@@ -679,6 +790,28 @@ export interface components {
             month_first_display?: string | null;
             /** Value */
             value: string;
+        };
+        /**
+         * DerivedRefresh
+         * @description Derived columns re-computed after the other steps (so they never go stale), and those
+         *     removed because their date column is gone or no longer holds dates.
+         */
+        DerivedRefresh: {
+            /** Columns */
+            columns?: string[];
+            /** Holiday Changes */
+            holiday_changes?: components["schemas"]["HolidayChange"][];
+            /** Holidays Version */
+            holidays_version?: string | null;
+            /** Notes */
+            notes?: string[];
+            /** Removed */
+            removed?: string[];
+            /**
+             * Rows Changed
+             * @default 0
+             */
+            rows_changed: number;
         };
         /**
          * DisplayTable
@@ -880,6 +1013,32 @@ export interface components {
             status: "ok";
         };
         /**
+         * HolidayChange
+         * @description A day flagged differently after re-deriving with another holidays package version.
+         */
+        HolidayChange: {
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "added" | "removed" | "renamed";
+            /** Date */
+            date: string;
+            /** Name */
+            name?: string | null;
+        };
+        /** HolidayDay */
+        HolidayDay: {
+            /** Date */
+            date: string;
+            /** Date Display */
+            date_display?: string | null;
+            /** Name */
+            name: string;
+            /** Name Display */
+            name_display?: string | null;
+        };
+        /**
          * KpiDisplay
          * @description KPI card text: the value, and for a comparison the change and both periods.
          */
@@ -1001,6 +1160,7 @@ export interface components {
              * Format: uuid
              */
             dataset_id: string;
+            derived?: components["schemas"]["DerivedRefresh"] | null;
             /**
              * Parent Version Id
              * Format: uuid
@@ -1031,6 +1191,7 @@ export interface components {
              * Format: uuid
              */
             dataset_id: string;
+            derived?: components["schemas"]["DerivedRefresh"] | null;
             /** Failed Values */
             failed_values: number;
             /** Rows After */
@@ -1059,7 +1220,7 @@ export interface components {
              */
             base_version_id: string;
             /** Steps */
-            steps: (components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"])[];
+            steps: (components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"] | components["schemas"]["AddDateParts"] | components["schemas"]["AddCalendarFeatures"])[];
         };
         /** PresentedChartSpec */
         PresentedChartSpec: {
@@ -1344,6 +1505,11 @@ export interface components {
             currency: string;
             /** Date Range */
             date_range?: string | null;
+            /**
+             * Derived Notes
+             * @default []
+             */
+            derived_notes: string[];
             kpi?: components["schemas"]["KpiDisplay"] | null;
             /**
              * Locale
@@ -1399,6 +1565,9 @@ export interface components {
         };
         /** StepEffect */
         StepEffect: {
+            /** Added Columns */
+            added_columns?: components["schemas"]["AddedColumn"][];
+            calendar?: components["schemas"]["CalendarCounts"] | null;
             /** Cells Changed */
             cells_changed: number;
             /** Columns */
@@ -1418,7 +1587,7 @@ export interface components {
              * Operation
              * @enum {string}
              */
-            operation: "merge_category_variants" | "trim_and_normalise_text" | "convert_to_numeric" | "remove_exact_duplicates" | "fill_missing" | "drop_rows_with_missing" | "parse_dates";
+            operation: "merge_category_variants" | "trim_and_normalise_text" | "convert_to_numeric" | "remove_exact_duplicates" | "fill_missing" | "drop_rows_with_missing" | "parse_dates" | "add_date_parts" | "add_calendar_features";
             /**
              * Other Currency
              * @default 0
@@ -1462,6 +1631,10 @@ export interface components {
          * @description A step the data suggests, ready to send back in PrepareRequest.steps.
          */
         SuggestedStep: {
+            /** Added Columns */
+            added_columns?: components["schemas"]["AddedColumn"][];
+            blocked?: components["schemas"]["Blocked"] | null;
+            calendar?: components["schemas"]["CalendarCounts"] | null;
             dates?: components["schemas"]["DateCounts"] | null;
             drop?: components["schemas"]["DropCounts"] | null;
             /**
@@ -1472,6 +1645,12 @@ export interface components {
             fill?: components["schemas"]["FillCounts"] | null;
             /** Fill Options */
             fill_options?: components["schemas"]["FillOption"][];
+            /**
+             * Group
+             * @default clean
+             * @enum {string}
+             */
+            group: "clean" | "enrich";
             /** Merges */
             merges?: components["schemas"]["MergeSuggestion"][];
             /**
@@ -1484,7 +1663,7 @@ export interface components {
             /** Selected */
             selected: boolean;
             /** Step */
-            step: components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"];
+            step: components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"] | components["schemas"]["AddDateParts"] | components["schemas"]["AddCalendarFeatures"];
         };
         /** SuggestionsResponse */
         SuggestionsResponse: {

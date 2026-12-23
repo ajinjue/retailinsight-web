@@ -3,7 +3,7 @@ import { changedColumns, confirmSuggestions, draftsValid, emptyDraft } from "@/l
 import type { DatasetColumn } from "@/lib/api/client";
 
 const col = (o: Partial<DatasetColumn>): DatasetColumn => ({
-  column_name: "sales", confirmed_role: null, description: null, inferred_type: "decimal", needs_confirmation: true,
+  column_name: "sales", confirmed_role: null, description: null, inferred_type: "decimal", is_derived: false, needs_confirmation: true,
   position: 0, role_confidence: 0.8, source_name: null, suggested_role: "revenue", unit: null, ...o,
 });
 

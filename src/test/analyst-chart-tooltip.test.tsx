@@ -32,7 +32,7 @@ function responseWith(result: Partial<PresentedResult>): QuestionResponse {
     answer: { headline: "Headline", details: [], caveats: [], explanation_source: "ai" },
     result: {
       chart_spec: spec("line"), data: { rows: [] }, dataset_id: "dataset-id", dataset_version_id: "version-id",
-      display: { locale: "en-CA", currency: "CAD", point_labels: [], values: {}, date_range: "2026" },
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: [], values: {}, date_range: "2026" },
       duration_ms: 10, executed_at: "2026-01-08T00:00:00Z", filters: [], grouping: { grain: "week" }, row_count_used: 2,
       status: "ok", tool_name: "time_series_summary", unit: "currency", warnings: [],
       metric: { agg: "sum", column: "sales_amount" }, ...result,
@@ -48,7 +48,7 @@ const weeklyLabels = weeklyRows.map((row) => `API ${row.period_start}: CA$${row.
 function weeklyResult() {
   return responseWith({
     data: { rows: weeklyRows },
-    display: { locale: "en-CA", currency: "CAD", point_labels: weeklyLabels, values: {}, date_range: "2026–2027",
+    display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: weeklyLabels, values: {}, date_range: "2026–2027",
       table: { columns: ["period_start", "value"], rows: [["Jan 5, 2026", "CA$100.00"]] } },
   });
 }
@@ -79,7 +79,7 @@ describe("Shared analyst chart tooltips and headings", () => {
     const response = responseWith({
       chart_spec: spec("bar"), tool_name: "top_bottom_n", grouping: { column: "product_name" },
       data: { rows: [{ key: "Camping tent", value: 900 }, { key: "Mug", value: 100 }] },
-      display: { locale: "en-CA", currency: "CAD", point_labels: ["Tent API $900", "Mug API $100"], values: {}, date_range: "2026",
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["Tent API $900", "Mug API $100"], values: {}, date_range: "2026",
         table: { columns: ["key", "value"], rows: [["Camping tent", "CA$900.00"]] } },
     });
     const row = getChartRows(response.result!)?.[0];
@@ -93,7 +93,7 @@ describe("Shared analyst chart tooltips and headings", () => {
     const response = responseWith({
       chart_spec: spec("bar"), tool_name: "top_bottom_n", grouping: { column: "product_name" },
       data: { rows: [{ key: "Camping tent", value: 900 }, { key: "Mug", value: 100 }] },
-      display: { locale: "en-CA", currency: "CAD", point_labels: ["Tent API $900", "Mug API $100"], values: {}, date_range: "2026" },
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["Tent API $900", "Mug API $100"], values: {}, date_range: "2026" },
     });
     const { container } = render(<AnswerResult response={response} />);
     const chart = container.querySelector("[data-chart]");
@@ -119,7 +119,7 @@ describe("Shared analyst chart tooltips and headings", () => {
     const response = responseWith({
       chart_spec: spec("bar"), tool_name: "top_bottom_n", grouping: { column: "product_name" },
       data: { rows: [{ key: "Camping tent", value: 900 }] },
-      display: { locale: "en-CA", currency: "CAD", point_labels: ["CA$900.00"], values: {}, date_range: "2026",
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["CA$900.00"], values: {}, date_range: "2026",
         table: { columns: ["key", "value"], rows: [["Camping tent", "CA$900.00"]] } },
     });
     const { container } = render(<AnswerResult response={response} />);

@@ -9,14 +9,14 @@ import {
   visibleSpaces, warningStepIndex,
 } from "@/lib/prepare";
 
-const base = { failed_values: 0, other_currency: 0 };
+const base = { group: "clean" as const, failed_values: 0, other_currency: 0 };
 const merge: SuggestedStep = {
   ...base, rows: 14, selected: true,
   step: { operation: "merge_category_variants", column: "category", mapping: [{ from_value: "electronics ", to_value: "Electronics" }, { from_value: "ELECTRONICS", to_value: "Electronics" }] },
   merges: [{ from_value: "electronics ", to_value: "Electronics", rows: 9 }, { from_value: "ELECTRONICS", to_value: "Electronics", rows: 5 }],
 };
 const trim: SuggestedStep = { ...base, rows: 20, selected: true, step: { operation: "trim_and_normalise_text", columns: ["city", "store"], case: "keep" } };
-const numeric: SuggestedStep = { failed_values: 3, other_currency: 2, rows: 40, selected: true, step: { operation: "convert_to_numeric", columns: ["price", "cost"] } };
+const numeric: SuggestedStep = { ...base, failed_values: 3, other_currency: 2, rows: 40, selected: true, step: { operation: "convert_to_numeric", columns: ["price", "cost"] } };
 const fullDup: SuggestedStep = { ...base, rows: 6, selected: true, step: { operation: "remove_exact_duplicates" } };
 const keyDup: SuggestedStep = { ...base, rows: 11, selected: false, step: { operation: "remove_exact_duplicates", columns: ["order_id"] } };
 const steps = [merge, trim, numeric, fullDup, keyDup];

@@ -32,7 +32,7 @@ function grouped(overrides: Partial<PresentedResult> = {}, blank: string | null 
   return {
     chart_spec: spec("bar"), data: { rows }, dataset_id: "dataset-id", dataset_version_id: "version-id",
     display: {
-      locale: "en-CA", currency: "CAD", point_labels: labels, values: {}, date_range: null, blank_label: blank,
+      locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: labels, values: {}, date_range: null, blank_label: blank,
       table: { columns: ["key", "value"], rows: [["Shoes", "CA$300.00"], [blank ?? "", "CA$200.00"], ["Hats", "CA$100.00"]] },
     },
     duration_ms: 10, executed_at: "2026-01-08T00:00:00Z", filters: [], grouping: { column: "category" }, row_count_used: 1234,

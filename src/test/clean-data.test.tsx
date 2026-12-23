@@ -20,11 +20,11 @@ const profile = (versionNo: number) => ({
   dataset_id: "d", version_id: `v${versionNo}`, version_no: versionNo, columns: [],
   profile: { row_count: 100, column_count: 4, duplicate_rows: 6, duplicate_pct: 6, source: { file_type: "csv" }, columns: [], warnings: [warning] },
 }) as unknown as ProfileResponse;
-const zero = { failed_values: 0, other_currency: 0 };
+const zero = { group: "clean" as const, failed_values: 0, other_currency: 0 };
 const suggestions: SuggestionsResponse = { dataset_id: "d", version_id: "v1", version_no: 1, steps: [
   { ...zero, rows: 14, selected: true, step: { operation: "merge_category_variants", column: "category", mapping: [] },
     merges: [{ from_value: "electronics ", to_value: "Electronics", rows: 9 }, { from_value: "ELECTRONICS", to_value: "Electronics", rows: 5 }] },
-  { failed_values: 3, other_currency: 1, rows: 40, selected: true, step: { operation: "convert_to_numeric", columns: ["price"] } },
+  { ...zero, failed_values: 3, other_currency: 1, rows: 40, selected: true, step: { operation: "convert_to_numeric", columns: ["price"] } },
   { ...zero, rows: 6, selected: true, step: { operation: "remove_exact_duplicates" } },
   { ...zero, rows: 11, selected: false, step: { operation: "remove_exact_duplicates", columns: ["order_id"] } },
 ] };
