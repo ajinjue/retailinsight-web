@@ -10,8 +10,9 @@ function Value({ value }: { value: string }) {
   return <span title={value} className="block max-w-[16rem] truncate">{value}</span>;
 }
 
-export function CleanExampleTable({ caption, columns, examples, removedNote }: { caption: string; columns: string[]; examples: ExampleRow[]; removedNote?: string | undefined }) {
+export function CleanExampleTable({ caption, columns, examples, removedNote, emptyLabel = "(empty)" }: { caption: string; columns: string[]; examples: ExampleRow[]; removedNote?: string | undefined; emptyLabel?: string }) {
   if (examples.length === 0) return null;
+  const cellText = (value: Cell) => value === null || value === undefined ? emptyLabel : text(value);
   return (
     <div className="overflow-x-auto rounded-md border border-border">
       <Table>
@@ -36,7 +37,7 @@ export function CleanExampleTable({ caption, columns, examples, removedNote }: {
               {columns.map((_, c) => {
                 const before = row.before[c];
                 const after = row.after?.[c];
-                const value = row.after === null || before === after ? text(before) : `${text(before)} → ${text(after)}`;
+                const value = row.after === null || before === after ? cellText(before) : `${cellText(before)} → ${cellText(after)}`;
                 return <TableCell key={c} className="align-top"><Value value={value} /></TableCell>;
               })}
             </TableRow>

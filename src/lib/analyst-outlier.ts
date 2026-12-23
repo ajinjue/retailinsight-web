@@ -91,8 +91,9 @@ export function outlierView(result: PresentedResult): OutlierView | null {
 
   const rows = getChartRows(result)?.map((row): ChartRow => {
     const key = row[x];
+    const rawKey = row.__rawKey ?? key;
     const value = row[y];
-    const known = typeof key === "string" || typeof key === "number" ? String(key) : null;
+    const known = typeof rawKey === "string" || typeof rawKey === "number" ? String(rawKey) : null;
     const isFlagged = row["outlier"] === true || (known !== null && flagged.has(known));
     const side = direction(row["direction"]) ?? (known !== null ? flagged.get(known) ?? null : null)
       ?? (typeof value === "number" && upper !== null && value > upper ? "high" : typeof value === "number" && lower !== null && value < lower ? "low" : null);
@@ -148,7 +149,7 @@ export function outlierTable(result: PresentedResult, view: OutlierView): Headed
   const flagged = Array.isArray(data?.["flagged"]) ? data["flagged"] : [];
   const source = flagged.length >= table.rows.length && flagged.every((item) => record(item)) ? flagged
     : view.rows && view.rows.length === table.rows.length ? view.rows : null;
-  const byKey = new Map((view.rows ?? []).map((row) => [String(row[x]), row.__unusual]));
+  const byKey = new Map((view.rows ?? []).map((row) => [String(row.__rawKey ?? row[x]), row.__unusual]));
   const statusOf = (index: number, cell: string | undefined): string | null => {
     const entry = record(source?.[index]);
     const key = entry ? entryKey(entry, x, blankLabel(result)) : undefined;

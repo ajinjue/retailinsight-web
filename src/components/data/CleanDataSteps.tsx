@@ -1,12 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { useCleanData } from "@/hooks/use-clean-data";
 import { useSlowFlag } from "@/hooks/use-slow-flag";
+import { usePrepareBusy } from "@/hooks/use-prepare";
 import type { SuggestionsResponse } from "@/lib/api/client";
 import { choiceAt } from "@/lib/prepare";
 import { CleanApply } from "./CleanApply";
 import { CleanFailureNotice } from "./CleanFailureNotice";
 import { CleanPreview } from "./CleanPreview";
 import { CleanStepRow } from "./CleanStepRow";
+import { DerivedNotes } from "./DerivedNotes";
 
 interface Props {
   datasetId: string;
@@ -18,11 +20,12 @@ interface Props {
   /** Columns with empty values, from the quality report. */
   emptyColumns: string[];
   dateColumns: string[];
+  locale: string;
 }
 
-export function CleanDataSteps({ datasetId, datasetName, suggestions, refreshing, highlight, emptyColumns, dateColumns }: Props) {
+export function CleanDataSteps({ datasetId, datasetName, suggestions, refreshing, highlight, emptyColumns, dateColumns, locale }: Props) {
   const c = useCleanData(datasetId, suggestions);
-  const busy = c.previewing || c.applying || refreshing;
+  const busy = usePrepareBusy(datasetId) || refreshing;
   const slow = useSlowFlag(c.previewing);
   return (
     <div className="space-y-4" aria-busy={busy}>
@@ -45,11 +48,12 @@ export function CleanDataSteps({ datasetId, datasetName, suggestions, refreshing
       {c.failure ? <CleanFailureNotice failure={c.failure} disabled={busy || !c.canPreview} onRetry={c.retry} onPreviewAgain={c.runPreview} /> : null}
       {c.preview ? (
         <>
-          <CleanPreview preview={c.preview} request={c.request} />
+          <CleanPreview preview={c.preview} request={c.request} locale={locale} />
           <CleanApply preview={c.preview} datasetName={datasetName} acknowledged={c.acknowledged} onAcknowledge={c.setAcknowledged}
-            disabled={busy} applying={c.applying} onApply={c.runApply} />
+            disabled={busy} applying={c.applying} onApply={c.runApply} locale={locale} />
         </>
       ) : null}
+      <DerivedNotes notes={c.appliedDerivedNotes} />
     </div>
   );
 }

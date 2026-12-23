@@ -2,13 +2,16 @@ import { AlertTriangle } from "lucide-react";
 import type { PreparePreviewResponse, PrepareRequest } from "@/lib/api/client";
 import { CleanPreviewStep } from "./CleanPreviewStep";
 import { QualityWarningList } from "./QualityWarningList";
+import { DerivedNotes } from "./DerivedNotes";
+import { formatRowCount } from "@/lib/analyst-chart-format";
 
-export function CleanPreview({ preview, request }: { preview: PreparePreviewResponse; request: PrepareRequest | null }) {
+export function CleanPreview({ preview, request, locale }: { preview: PreparePreviewResponse; request: PrepareRequest | null; locale: string }) {
+  const count = (value: number) => formatRowCount(value, locale);
   return (
     <section aria-labelledby="clean-preview-title" className="space-y-4 border-t border-border pt-4">
       <h3 id="clean-preview-title" className="text-sm font-semibold text-foreground">Preview of changes</h3>
       <ul className="space-y-1 text-sm text-foreground">
-        <li>{preview.rows_before} rows → {preview.rows_after} rows</li>
+        <li>{count(preview.rows_before)} rows → {count(preview.rows_after)} rows</li>
         <li>Quality warnings: {preview.warnings_before} → {preview.warnings_after}</li>
         {preview.type_changes.map((t, i) => <li key={i} className="break-words">{t.column}: {t.before} → {t.after}</li>)}
         {preview.failed_values > 0 ? (
@@ -18,8 +21,9 @@ export function CleanPreview({ preview, request }: { preview: PreparePreviewResp
         ) : null}
       </ul>
       <div className="space-y-3">
-        {preview.steps.map((effect, i) => <CleanPreviewStep key={i} effect={effect} request={request} />)}
+        {preview.steps.map((effect, i) => <CleanPreviewStep key={i} effect={effect} request={request} locale={locale} />)}
       </div>
+      <DerivedNotes notes={preview.derived?.notes} />
       <div>
         <h4 className="mb-2 text-sm font-semibold text-foreground">Remaining quality warnings</h4>
         <QualityWarningList warnings={preview.warnings} />

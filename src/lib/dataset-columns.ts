@@ -21,7 +21,7 @@ export const emptyDraft = (c: DatasetColumn): ColumnDraft => ({ role: null, desc
 export function confirmSuggestions(columns: DatasetColumn[], drafts: Record<string, ColumnDraft>) {
   const next = { ...drafts };
   for (const c of columns) {
-    if (!c.confirmed_role && c.suggested_role) {
+    if (!c.is_derived && !c.confirmed_role && c.suggested_role) {
       next[c.column_name] = { ...(next[c.column_name] ?? emptyDraft(c)), role: c.suggested_role };
     }
   }

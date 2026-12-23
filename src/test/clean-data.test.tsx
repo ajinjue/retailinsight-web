@@ -87,10 +87,12 @@ describe("Clean data card", () => {
     expect(screen.getByText(/Guests can explore the sample dataset\./).textContent).toBe("Guests can explore the sample dataset. Create a free account to upload, clean and enrich your own data.");
     expect(screen.getByRole("link", { name: "Create a free account" })).toHaveAttribute("href", "/sign-up");
     expect(button("Preview changes")).toBeDisabled();
+    expect(screen.queryByRole("tab", { name: "Enrich data" })).toBeNull();
     cleanup();
     setup("demo");
     expect(screen.getByText("The sample dataset can't be changed. Upload your own file to clean it.")).toBeInTheDocument();
     expect(button("Reset")).toBeDisabled();
+    expect(screen.queryByRole("tab", { name: "Enrich data" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Fix in Clean data" })).toBeNull();
     expect(api.prepareSuggestions).not.toHaveBeenCalled();
   });
@@ -132,6 +134,17 @@ describe("Clean data card", () => {
       await vi.waitFor(() => expect(row).not.toHaveAttribute("data-highlighted"));
     } finally { vi.useRealTimers(); }
   });
+  it("returns to the Clean tab when a quality warning asks for a fix", async () => {
+    setup();
+    const enrich = await screen.findByRole("tab", { name: "Enrich data" });
+    fireEvent.mouseDown(enrich, { button: 0 });
+    fireEvent.click(enrich);
+    await waitFor(() => expect(enrich).toHaveAttribute("aria-selected", "true"));
+    fireEvent.click(await screen.findByRole("button", { name: "Fix in Clean data" }));
+    const clean = screen.getByRole("tab", { name: "Clean data" });
+    await waitFor(() => expect(clean).toHaveAttribute("aria-selected", "true"));
+    expect(box("Remove 6 duplicate rows (identical in every column)").closest("li")).toHaveAttribute("data-highlighted", "true");
+  });
   it("previews the ticked steps and clears the preview when a tick changes", async () => {
     await previewed();
     expect(api.preparePreview).toHaveBeenCalledWith("d", { base_version_id: "v1", steps: [
@@ -149,6 +162,18 @@ describe("Clean data card", () => {
     fireEvent.click(box(/^Convert/));
     expect(screen.queryByText("100 rows → 94 rows")).toBeNull();
     expect(screen.queryByRole("button", { name: "Apply and create version 2" })).toBeNull();
+  });
+  it("formats preview row counts in the business locale", async () => {
+    const data = previewOf(0);
+    data.rows_before = 19883;
+    data.rows_after = 19883;
+    data.steps[0]!.rows_changed = 12345;
+    vi.spyOn(api, "preparePreview").mockResolvedValue(data);
+    setup();
+    fireEvent.click(await screen.findByRole("button", { name: "Preview changes" }));
+    expect(await screen.findByText("19,883 rows → 19,883 rows")).toBeInTheDocument();
+    expect(screen.getByText("12,345 rows changed")).toBeInTheDocument();
+    expect(screen.getByText("Convert price to numbers (12,345 rows)")).toBeInTheDocument();
   });
   it("needs the empty-values box ticked before applying", async () => {
     await previewed(3);

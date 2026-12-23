@@ -18,6 +18,7 @@ export function useCleanData(datasetId: string, suggestions: SuggestionsResponse
   const [shown, setShown] = useState<Shown | null>(null);
   const [failure, setFailure] = useState<ActiveFailure | null>(null);
   const [acknowledged, setAcknowledged] = useState<ConsentKey[]>([]);
+  const [appliedDerivedNotes, setAppliedDerivedNotes] = useState<string[]>([]);
   const preview = usePreparePreview(datasetId);
   const apply = usePrepareApply(datasetId);
   const reload = useReloadDataset(datasetId);
@@ -27,6 +28,7 @@ export function useCleanData(datasetId: string, suggestions: SuggestionsResponse
   const clearPreview = () => { setShown(null); setAcknowledged([]); };
   const change = (next: Selection | null) => {
     setPicked(next ? { source: suggestions, selection: next } : null);
+    setAppliedDerivedNotes([]);
     clearPreview();
     setFailure(null);
   };
@@ -52,7 +54,11 @@ export function useCleanData(datasetId: string, suggestions: SuggestionsResponse
     const kept = current.data.base_version_no;
     setFailure(null);
     apply.mutate(current.request, {
-      onSuccess: (res) => { toast.success(`Version ${res.version_no} is now active. Version ${kept} is kept.`); clearPreview(); },
+      onSuccess: (res) => {
+        toast.success(`Version ${res.version_no} is now active. Version ${kept} is kept.`);
+        setAppliedDerivedNotes(res.derived?.notes ?? []);
+        clearPreview();
+      },
       onError: (error) => fail(error, "apply"),
     });
   };
@@ -61,6 +67,7 @@ export function useCleanData(datasetId: string, suggestions: SuggestionsResponse
     selection,
     preview: current?.data ?? null,
     request: current?.request ?? null,
+    appliedDerivedNotes,
     failure,
     canPreview: canPreview(suggestions.steps, selection),
     acknowledged: current !== null ? acknowledged : [],

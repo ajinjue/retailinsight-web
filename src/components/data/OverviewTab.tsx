@@ -28,7 +28,8 @@ export function OverviewTab({ datasetId, datasetName, access, locale }: { datase
   if (q.isError) return <TabError error={q.error} onRetry={() => void q.refetch()} />;
   const p = q.data.profile;
   const dated = p.columns.filter((c) => c.date_range);
-  const steps = suggestions.data?.steps ?? [];
+  const steps = suggestions.data?.steps.filter((step) => step.group === "clean") ?? [];
+  const derived = new Set((q.data.columns ?? []).filter((column) => column.is_derived).map((column) => column.column_name));
   /** Scrolls to the Clean data card and highlights the matching step for two seconds. */
   const fix = (index: number) => {
     setHighlight(index);
@@ -36,7 +37,6 @@ export function OverviewTab({ datasetId, datasetName, access, locale }: { datase
     timer.current = setTimeout(() => setHighlight(null), 2000);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("clean-data")?.scrollIntoView?.({ behavior: calm ? "auto" : "smooth", block: "start" });
-    document.getElementById(`clean-step-${index}`)?.focus({ preventScroll: true });
   };
   return (
     <div className="space-y-6">
@@ -53,9 +53,9 @@ export function OverviewTab({ datasetId, datasetName, access, locale }: { datase
         <h2 className="mb-2 text-sm font-semibold text-foreground">Quality warnings</h2>
         <QualityWarningList warnings={p.warnings} fixIndex={(w) => warningStepIndex(w, steps)} onFix={fix} />
       </section>
-      <CleanDataCard datasetId={datasetId} datasetName={datasetName} versionId={q.data.version_id} access={access} highlight={highlight}
-        emptyColumns={p.columns.filter((c) => c.null_count > 0).map((c) => c.name)}
-        dateColumns={p.columns.filter((c) => c.inferred_type === "date" || c.inferred_type === "datetime").map((c) => c.name)} />
+      <CleanDataCard datasetId={datasetId} datasetName={datasetName} versionId={q.data.version_id} access={access} highlight={highlight} locale={locale}
+        emptyColumns={p.columns.filter((c) => c.null_count > 0 && !derived.has(c.name)).map((c) => c.name)}
+        dateColumns={p.columns.filter((c) => (c.inferred_type === "date" || c.inferred_type === "datetime") && !derived.has(c.name)).map((c) => c.name)} />
     </div>
   );
 }

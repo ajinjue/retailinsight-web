@@ -41,7 +41,9 @@
 - [x] Template explanation label plus focused Vitest coverage and isolated Chromium checks at 375, 768, 1280 and 1920 px; Dashboard retains its previous width.
 - [ ] Verify the revised layout and charts with a real account and live API: manual check required; browser responses were isolated fixtures.
 
-# Clean data panel
+# Clean and Enrich data panels
 - [x] Prepare calls, version badge on the dataset page and analysis header, Clean data card with suggestions, preview, apply and error handling.
 - [x] Vitest coverage of ticks, wording, request body, errors and the card; isolated Chromium checks at 1280 and 360 px with sample responses.
+- [x] Add the owner-only Enrich tab, holiday details, blocked-step links and group-specific preview/apply requests.
+- [x] Show derived-column notes and read-only roles, localized preview row counts, and display-table group labels in answers; 256 tests and isolated 1280/360 px browser checks pass.
 - [ ] Verify suggestions, preview and apply against the live backend with a real account: manual check required; applying uses one of the day's uploads.

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type PrepareRequest, type ProfileResponse } from "@/lib/api/client";
 
 const suggestionsPrefix = (datasetId: string) => ["prepare-suggestions", datasetId];
@@ -39,13 +39,19 @@ export function useReloadDataset(datasetId: string) {
   }, [qc, datasetId]);
 }
 
+const prepareMutationKey = (datasetId: string) => ["prepare-request", datasetId];
+
+/** Both preparation tabs share the API's one-request-at-a-time limit. */
+export const usePrepareBusy = (datasetId: string) => useIsMutating({ mutationKey: prepareMutationKey(datasetId) }) > 0;
+
 export const usePreparePreview = (datasetId: string) =>
-  useMutation({ retry: false, mutationFn: (request: PrepareRequest) => api.preparePreview(datasetId, request) });
+  useMutation({ mutationKey: prepareMutationKey(datasetId), retry: false, mutationFn: (request: PrepareRequest) => api.preparePreview(datasetId, request) });
 
 export function usePrepareApply(datasetId: string) {
   const qc = useQueryClient();
   const reload = useReloadDataset(datasetId);
   return useMutation({
+    mutationKey: prepareMutationKey(datasetId),
     retry: false,
     mutationFn: (request: PrepareRequest) => api.prepareApply(datasetId, request),
     onSuccess: (res) => {

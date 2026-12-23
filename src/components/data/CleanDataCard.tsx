@@ -1,10 +1,13 @@
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePrepareSuggestions } from "@/hooks/use-prepare";
 import { useSlowFlag } from "@/hooks/use-slow-flag";
 import { ApiErrorNotice } from "./ApiErrorNotice";
 import { CleanDataLocked } from "./CleanDataLocked";
 import { CleanDataSteps } from "./CleanDataSteps";
+import { EnrichDataSteps } from "./EnrichDataSteps";
 
 export type CleanAccess = "pending" | "guest" | "demo" | "owner";
 
@@ -16,6 +19,7 @@ interface Props {
   highlight: number | null;
   emptyColumns: string[];
   dateColumns: string[];
+  locale: string;
 }
 
 function Loading({ slow }: { slow: boolean }) {
@@ -28,20 +32,40 @@ function Loading({ slow }: { slow: boolean }) {
   );
 }
 
-export function CleanDataCard({ datasetId, datasetName, versionId, access, highlight, emptyColumns, dateColumns }: Props) {
+export function CleanDataCard({ datasetId, datasetName, versionId, access, highlight, emptyColumns, dateColumns, locale }: Props) {
   // Guests and the sample dataset never call the prepare endpoints.
   const q = usePrepareSuggestions(datasetId, versionId, access === "owner");
+  const clean = useMemo(() => q.data ? { ...q.data, steps: q.data.steps.filter((step) => step.group === "clean") } : null, [q.data]);
+  const enrich = useMemo(() => q.data ? { ...q.data, steps: q.data.steps.filter((step) => step.group === "enrich") } : null, [q.data]);
   const loading = access === "pending" || (access === "owner" && !q.data && !q.isError);
   const slow = useSlowFlag(loading);
+  const locked = access === "guest" || access === "demo";
+  const [tab, setTab] = useState("clean");
+  useEffect(() => { if (highlight !== null) setTab("clean"); }, [highlight]);
+  useEffect(() => {
+    if (highlight !== null && tab === "clean") document.getElementById(`clean-step-${highlight}`)?.focus({ preventScroll: true });
+  }, [highlight, tab]);
   return (
     <section id="clean-data" aria-labelledby="clean-data-title" className="scroll-mt-20 rounded-lg border border-border bg-card p-4">
-      <h2 id="clean-data-title" className="mb-3 text-sm font-semibold text-foreground">Clean data</h2>
-      {access === "guest" || access === "demo" ? <CleanDataLocked guest={access === "guest"} />
+      {locked || loading || !clean || !enrich ? <h2 id="clean-data-title" className="mb-3 text-sm font-semibold text-foreground">Clean data</h2> : null}
+      {locked ? <CleanDataLocked guest={access === "guest"} />
         : loading ? <Loading slow={slow} />
-        : !q.data ? <ApiErrorNotice error={q.error} action={<Button variant="outline" size="sm" onClick={() => void q.refetch()}>Try again</Button>} />
-        : q.data.steps.length === 0 ? <p className="text-sm text-muted-foreground">Your data looks clean: no cleaning steps are suggested.</p>
-        : <CleanDataSteps datasetId={datasetId} datasetName={datasetName} suggestions={q.data} refreshing={q.isFetching} highlight={highlight}
-            emptyColumns={emptyColumns} dateColumns={dateColumns} />}
+        : !clean || !enrich ? <ApiErrorNotice error={q.error} action={<Button variant="outline" size="sm" onClick={() => void q.refetch()}>Try again</Button>} />
+        : <Tabs value={tab} onValueChange={setTab}>
+          <TabsList aria-label="Data preparation">
+            <TabsTrigger id="clean-data-title" value="clean">Clean data</TabsTrigger>
+            <TabsTrigger value="enrich">Enrich data</TabsTrigger>
+          </TabsList>
+          <TabsContent value="clean" className="mt-4">
+            {clean.steps.length === 0 ? <p className="text-sm text-muted-foreground">Your data looks clean: no cleaning steps are suggested.</p>
+              : <CleanDataSteps datasetId={datasetId} datasetName={datasetName} suggestions={clean} refreshing={q.isFetching} highlight={highlight}
+                emptyColumns={emptyColumns} dateColumns={dateColumns} locale={locale} />}
+          </TabsContent>
+          <TabsContent value="enrich" className="mt-4">
+            {enrich.steps.length === 0 ? <p className="text-sm text-muted-foreground">Nothing to add: date parts and holiday features are already up to date.</p>
+              : <EnrichDataSteps datasetId={datasetId} datasetName={datasetName} suggestions={enrich} refreshing={q.isFetching} locale={locale} />}
+          </TabsContent>
+        </Tabs>}
     </section>
   );
 }

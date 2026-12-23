@@ -78,4 +78,15 @@ describe("column confirmation", () => {
     expect(screen.queryByRole("button", { name: /Confirm/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Save column definitions" })).toBeNull();
   });
+  it("marks derived columns, fixes their role and explains the formula", () => {
+    const derived: DatasetColumn = { ...column, column_name: "is_weekend", confirmed_role: "attribute", suggested_role: "attribute",
+      needs_confirmation: false, is_derived: true, derivation: { formula: "day of week is Saturday or Sunday" } };
+    setup(false, [derived]);
+    expect(screen.getByText("Added by Enrich")).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toBeDisabled();
+    expect(screen.getByRole("combobox")).toHaveTextContent("attribute");
+    fireEvent.click(screen.getByText("How this column is added"));
+    expect(screen.getByText("day of week is Saturday or Sunday")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm all suggestions" })).toBeNull();
+  });
 });

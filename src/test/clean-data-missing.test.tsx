@@ -44,9 +44,9 @@ const preview: PreparePreviewResponse = {
   ],
 };
 
-function setup() {
+function setup(profileData: ProfileResponse = profile) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(["dataset-profile", "d"], profile);
+  client.setQueryData(["dataset-profile", "d"], profileData);
   render(<QueryClientProvider client={client}><OverviewTab datasetId="d" datasetName="Spring sales" access="owner" locale="en-CA" /></QueryClientProvider>);
 }
 const box = (name: string | RegExp) => screen.getByRole("checkbox", { name });
@@ -154,6 +154,14 @@ describe("Clean data: fill, drop and dates", () => {
     expect(screen.queryByRole("checkbox", { name: /^Remove/ })).toBeNull();
     fireEvent.click(group.getByRole("checkbox", { name: "city" }));
     expect(box("Remove rows with no city")).not.toBeChecked();
+  });
+  it("never offers derived columns as Clean choices", async () => {
+    const withDerived = { ...profile, columns: [{ column_name: "city", is_derived: true }] } as unknown as ProfileResponse;
+    setup(withDerived);
+    await ready();
+    const group = within(screen.getByRole("group", { name: "Remove rows where any of these columns is empty" }));
+    expect(group.queryByRole("checkbox", { name: "city" })).toBeNull();
+    expect(group.getByRole("checkbox", { name: "price" })).toBeInTheDocument();
   });
   it("previews fills and removed rows, and needs both new boxes ticked before applying", async () => {
     vi.spyOn(api, "preparePreview").mockResolvedValue(preview);

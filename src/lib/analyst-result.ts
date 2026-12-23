@@ -1,8 +1,11 @@
 import type { QuestionResponse } from "@/lib/api/client";
+import { displayGroups } from "@/lib/analyst-display-groups";
 
 export type PresentedResult = NonNullable<QuestionResponse["result"]>;
 export type ChartRow = Record<string, unknown> & {
   __pointLabel?: string; __name?: string; __unusual?: "high" | "low" | "yes"; __asked?: boolean; __askedValue?: number | null;
+  /** Raw key retained only for matching unusual-value flags, never for a visible group label. */
+  __rawKey?: unknown;
 };
 
 const HEADINGS: Record<string, string> = {
@@ -57,20 +60,24 @@ export function getChartRows(result: PresentedResult): ChartRow[] | null {
   const source = data?.[result.tool_name === "outlier_check" ? "values" : "rows"];
   if (!Array.isArray(source) || source.length === 0) return null;
   const blank = blankLabel(result);
+  const categorical = type === "bar" || type === "donut";
+  const groups = categorical ? displayGroups(result, source, x) : null;
+  if (categorical && !groups) return null;
+  const entries = groups ?? source.map((value, sourceIndex) => ({ source: value, sourceIndex, label: null }));
   const rows: ChartRow[] = [];
-  for (const [index, value] of source.entries()) {
-    const row = record(value);
+  for (const entry of entries) {
+    const row = record(entry.source);
     if (!row || !Object.hasOwn(row, x) || !Object.hasOwn(row, y)) return null;
     // A group with no value keeps its place as a category, named by the API; a line still needs dates.
     const isBlank = row[x] === null && blank !== null && type !== "line";
     if (!isBlank && (row[x] === null || (type === "line" && !(typeof row[x] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row[x]))))) return null;
     if (row[y] !== null && !numeric(row[y])) return null;
     if (type !== "line" && !numeric(row[y])) return null;
-    const pointLabel = result.display.point_labels[index];
-    const name = isBlank ? blank : row[x];
+    const pointLabel = result.display.point_labels[entry.sourceIndex];
+    const name = entry.label ?? (isBlank ? blank : row[x]);
     rows.push({
       ...row,
-      ...(isBlank ? { [x]: blank } : {}),
+      ...(entry.label !== null ? { [x]: entry.label, __rawKey: row[x] } : isBlank ? { [x]: blank } : {}),
       ...(pointLabel ? { __pointLabel: pointLabel } : {}),
       ...(typeof name === "string" ? { __name: name } : {}),
     });

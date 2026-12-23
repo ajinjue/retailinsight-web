@@ -5,15 +5,21 @@ import type { PrepareRequest, StepEffect } from "@/lib/api/client";
 import { effectLabel, effectNote } from "@/lib/prepare";
 import { dropPreviewNote, orList } from "@/lib/prepare-steps";
 import { CleanExampleTable } from "./CleanExampleTable";
+import { EnrichCalendar } from "./EnrichCalendar";
+import { isEnrichment } from "@/lib/enrich";
+import { formatRowCount } from "@/lib/analyst-chart-format";
 
-export function CleanPreviewStep({ effect, request }: { effect: StepEffect; request: PrepareRequest | null }) {
+export function CleanPreviewStep({ effect, request, locale }: { effect: StepEffect; request: PrepareRequest | null; locale: string }) {
   const [open, setOpen] = useState(true);
   const note = effectNote(effect);
-  const title = effectLabel(effect, request);
+  const title = effectLabel(effect, request, locale);
+  const enrich = isEnrichment(effect.operation);
+  const count = (value: number) => formatRowCount(value, locale);
   const fill = effect.operation === "fill_missing" ? effect.fill : null;
   const drops = effect.operation === "drop_rows_with_missing";
-  const summary = fill ? `${fill.filled_values} values filled` : drops ? `${effect.rows_removed} rows removed`
-    : `${effect.rows_changed} rows changed${effect.rows_removed > 0 ? ` · ${effect.rows_removed} rows removed` : ""}`;
+  const summary = enrich ? `${count(effect.rows_changed)} rows get values`
+    : fill ? `${fill.filled_values} values filled` : drops ? `${count(effect.rows_removed)} rows removed`
+    : `${count(effect.rows_changed)} rows changed${effect.rows_removed > 0 ? ` · ${count(effect.rows_removed)} rows removed` : ""}`;
   const caution = fill ? (fill.invented_values > 0 ? `${fill.invented_values} values invented` : null) : drops ? dropPreviewNote(effect.drop) : null;
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="rounded-md border border-border">
@@ -36,7 +42,8 @@ export function CleanPreviewStep({ effect, request }: { effect: StepEffect; requ
           </p>
         ) : null}
         <CleanExampleTable caption={`Examples: ${title}`} columns={effect.example_columns ?? []} examples={effect.examples ?? []}
-          removedNote={drops ? `Removed: empty ${orList(effect.columns)}` : undefined} />
+          removedNote={drops ? `Removed: empty ${orList(effect.columns)}` : undefined} emptyLabel={enrich ? "—" : "(empty)"} />
+        {effect.operation === "add_calendar_features" && effect.calendar ? <EnrichCalendar calendar={effect.calendar} addedColumns={effect.added_columns} /> : null}
       </CollapsibleContent>
     </Collapsible>
   );

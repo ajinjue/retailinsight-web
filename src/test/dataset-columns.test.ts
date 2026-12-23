@@ -33,6 +33,10 @@ describe("changedColumns", () => {
     expect(a.confirmed_role).toBeNull();
     expect(drafts.sales.role).toBeNull();
   });
+  it("does not bulk-confirm a derived column", () => {
+    const derived = col({ is_derived: true, suggested_role: "attribute" });
+    expect(confirmSuggestions([derived], { sales: emptyDraft(derived) })["sales"]).toEqual(emptyDraft(derived));
+  });
   it("does not invent a role when a suggestion is missing", () => {
     const c = col({ suggested_role: null });
     expect(changedColumns([c], confirmSuggestions([c], { sales: emptyDraft(c) }))).toEqual([]);

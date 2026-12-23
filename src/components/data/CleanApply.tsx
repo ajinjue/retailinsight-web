@@ -15,12 +15,13 @@ interface Props {
   disabled: boolean;
   applying: boolean;
   onApply: () => void;
+  locale: string;
 }
 
-export function CleanApply({ preview, datasetName, acknowledged, onAcknowledge, disabled, applying, onApply }: Props) {
+export function CleanApply({ preview, datasetName, acknowledged, onAcknowledge, disabled, applying, onApply, locale }: Props) {
   const [open, setOpen] = useState(false);
   const next = preview.base_version_no + 1;
-  const consents = previewConsents(preview);
+  const consents = previewConsents(preview, locale);
   const agreed = consents.every((c) => acknowledged.includes(c.key));
   return (
     <div className="space-y-3 border-t border-border pt-4">

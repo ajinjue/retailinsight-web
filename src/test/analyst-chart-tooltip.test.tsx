@@ -80,7 +80,7 @@ describe("Shared analyst chart tooltips and headings", () => {
       chart_spec: spec("bar"), tool_name: "top_bottom_n", grouping: { column: "product_name" },
       data: { rows: [{ key: "Camping tent", value: 900 }, { key: "Mug", value: 100 }] },
       display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["Tent API $900", "Mug API $100"], values: {}, date_range: "2026",
-        table: { columns: ["key", "value"], rows: [["Camping tent", "CA$900.00"]] } },
+        table: { columns: ["key", "value"], rows: [["Camping tent", "CA$900.00"], ["Mug", "CA$100.00"]] } },
     });
     const row = getChartRows(response.result!)?.[0];
     if (!row) throw new Error("Expected the product fixture to have a chart row.");
@@ -93,7 +93,8 @@ describe("Shared analyst chart tooltips and headings", () => {
     const response = responseWith({
       chart_spec: spec("bar"), tool_name: "top_bottom_n", grouping: { column: "product_name" },
       data: { rows: [{ key: "Camping tent", value: 900 }, { key: "Mug", value: 100 }] },
-      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["Tent API $900", "Mug API $100"], values: {}, date_range: "2026" },
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["Tent API $900", "Mug API $100"], values: {}, date_range: "2026",
+        table: { columns: ["key", "value"], rows: [["Camping tent", "CA$900.00"], ["Mug", "CA$100.00"]] } },
     });
     const { container } = render(<AnswerResult response={response} />);
     const chart = container.querySelector("[data-chart]");

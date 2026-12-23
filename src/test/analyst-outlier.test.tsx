@@ -175,7 +175,7 @@ describe("Unusual values results", () => {
   it("names the dimension instead of Category and shows High or Low", () => {
     const { container } = render(<AnswerResult response={outlierResult({ chart_spec: spec("bar", "key"), grouping: { column: "product_name" },
       display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["CA$900.00", "CA$100.00", "CA$5.00"], values: {},
-        table: { columns: ["key", "value", "asked"], rows: [["Tent", "CA$900.00", "True"], ["Mug", "CA$5.00", "True"]] } } }, {
+        table: { columns: ["key", "value", "asked"], rows: [["Tent", "CA$900.00", "True"], ["Stove", "CA$100.00", "True"], ["Mug", "CA$5.00", "True"]] } } }, {
       values: [{ key: "Tent", value: 900 }, { key: "Stove", value: 100 }, { key: "Mug", value: 5 }],
       flagged: [{ key: "Tent", value: 900 }, { key: "Mug", value: 5 }], bounds: { lower: 20, upper: 400 },
     }, [])} />);
@@ -184,7 +184,7 @@ describe("Unusual values results", () => {
     expect(axisTitles).toEqual(expect.arrayContaining(["Product name", "Sales amount"]));
     openData();
     expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Product name", "Value", "Unusual?"]);
-    expect(bodyRows(screen.getByRole("table"))).toEqual([["Tent", "CA$900.00", "High"], ["Mug", "CA$5.00", "Low"]]);
+    expect(bodyRows(screen.getByRole("table"))).toEqual([["Tent", "CA$900.00", "High"], ["Stove", "CA$100.00", "No"], ["Mug", "CA$5.00", "Low"]]);
   });
 
   it("matches week points to the asked dates by overlap", () => {

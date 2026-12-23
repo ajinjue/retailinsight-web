@@ -44,6 +44,12 @@ describe("cleaning step wording", () => {
     expect(effectNote({ failed_values: 4, other_currency: 1 })).toBe("4 values become empty (1 in another currency)");
     expect(effectNote(base)).toBeNull();
   });
+  it("labels enrichment additions and refreshes", () => {
+    const calendar: SuggestedStep = { ...base, group: "enrich", rows: 19883, selected: true, step: { operation: "add_calendar_features", column: "order_date" },
+      added_columns: [{ formula: "holiday", name: "is_holiday", output: "is_holiday", renamed: false, replaces: true, role: "attribute" }] };
+    expect(stepLabel(calendar)).toBe("Refresh public holidays and seasons from order_date");
+    expect(stepLabel({ ...calendar, added_columns: [{ ...calendar.added_columns![0]!, replaces: false }] })).toBe("Add public holidays and seasons from order_date");
+  });
   it("titles a preview block like its suggestion", () => {
     const effect: StepEffect = { operation: "remove_exact_duplicates", columns: ["a", "b"], cells_changed: 0, rows_changed: 0, rows_removed: 6, failed_values: 0, other_currency: 0 };
     expect(effectLabel(effect, { base_version_id: "v1", steps: [fullDup.step] })).toBe("Remove 6 duplicate rows (identical in every column)");

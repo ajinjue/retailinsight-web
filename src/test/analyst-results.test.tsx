@@ -91,14 +91,15 @@ describe("Analyst result charts", () => {
 
   it("draws negative bars with a zero reference and formatted bar labels", () => {
     const { container } = renderResult({ chart_spec: spec("bar"), data: { rows: [{ key: "Returns", value: -20 }] },
-      display: { ...baseResult.display, point_labels: ["Returns: -CA$20.00"] } });
+      display: { ...baseResult.display, point_labels: ["Returns: -CA$20.00"], table: { columns: ["key", "value"], rows: [["Returns", "-CA$20.00"]] } } });
     expect(container.querySelector('line[stroke="var(--muted-foreground)"]')).not.toBeNull();
     expect(screen.getByText("Returns: -CA$20.00")).toBeInTheDocument();
   });
 
   it("names every donut slice in its legend", () => {
     renderResult({ chart_spec: spec("donut"), data: { rows: [{ key: "Online", value: 10 }, { key: "Store", value: 5 }] },
-      display: { ...baseResult.display, point_labels: ["Online: 66.7%", "Store: 33.3%"] } });
+      display: { ...baseResult.display, point_labels: ["Online: 66.7%", "Store: 33.3%"],
+        table: { columns: ["key", "value"], rows: [["Online", "66.7%"], ["Store", "33.3%"]] } } });
     expect(screen.getByRole("list", { name: "Category legend" })).toHaveTextContent("Online");
     expect(screen.getByRole("list", { name: "Category legend" })).toHaveTextContent("Store");
   });
@@ -167,6 +168,14 @@ describe("Analyst result charts", () => {
     expect(screen.getByText("v3")).toBeInTheDocument();
     expect(screen.getByText("Some rows had missing values.")).toBeInTheDocument();
     expect(screen.getByText("Column: value · Count: 4")).toBeInTheDocument();
+  });
+
+  it("shows derived-column notes under Rows used", () => {
+    renderResult({ display: { ...baseResult.display, derived_notes: ["Weekend values were refreshed.", "Two holiday names changed."] } });
+    fireEvent.click(screen.getByRole("button", { name: "How this was calculated" }));
+    expect(screen.getByText("Weekend values were refreshed.")).toBeInTheDocument();
+    expect(screen.getByText("Two holiday names changed.")).toBeInTheDocument();
+    expect(screen.getByText("Rows used").parentElement).toHaveTextContent("Weekend values were refreshed.");
   });
 
   it("shows the tool name as written and the metric in result-title wording", () => {

@@ -1,6 +1,7 @@
 // Wording and request shape for the fill, drop and date steps of the "Clean data" panel.
 // Every count and display value comes from the API; nothing is calculated here except sums of its counts.
 import type { DropCounts, FillCounts, FillMissing, SuggestedStep } from "@/lib/api/client";
+import { formatRowCount } from "@/lib/analyst-chart-format";
 
 export type PrepareStep = SuggestedStep["step"];
 export type DateOrder = "day_first" | "month_first";
@@ -84,7 +85,7 @@ export function dropColumns(s: SuggestedStep, choice: Choice): string[] {
 export const dropAsSuggested = (s: SuggestedStep, choice: Choice) =>
   s.step.operation === "drop_rows_with_missing" && sameColumns(dropColumns(s, choice), s.step.columns);
 
-export const dropLabel = (columns: string[], rows: number | null) =>
+export const dropLabel = (columns: string[], rows: number | string | null) =>
   rows === null ? `Remove rows with no ${orList(columns)}` : `Remove ${rows} rows with no ${orList(columns)}`;
 
 export const dropSalesNote = (drop: DropCounts | null | undefined) =>
@@ -111,6 +112,7 @@ export function isComplete(s: SuggestedStep, choice: Choice): boolean {
 
 /** Rows that invent values, remove rows or still need a date order never start ticked. */
 export function startsTicked(s: SuggestedStep): boolean {
+  if (s.blocked) return false;
   if (s.step.operation === "fill_missing") return s.selected && !invents(s.step);
   if (s.step.operation === "drop_rows_with_missing") return false;
   return s.selected && !needsOrder(s);
@@ -131,7 +133,7 @@ export type ConsentKey = "empty" | "invented" | "removed";
 export interface Consent { key: ConsentKey; text: string }
 
 /** The boxes to tick before applying, from the preview's own counts. */
-export function previewConsents(preview: { failed_values: number; steps: { operation: string; rows_removed: number; fill?: FillCounts | null; drop?: DropCounts | null }[] }): Consent[] {
+export function previewConsents(preview: { failed_values: number; steps: { operation: string; rows_removed: number; fill?: FillCounts | null; drop?: DropCounts | null }[] }, locale?: string): Consent[] {
   const fills = preview.steps.filter((e) => e.operation === "fill_missing");
   const drops = preview.steps.filter((e) => e.operation === "drop_rows_with_missing");
   const invented = fills.reduce((sum, e) => sum + (e.fill?.invented_values ?? 0), 0);
@@ -141,7 +143,7 @@ export function previewConsents(preview: { failed_values: number; steps: { opera
   if (preview.failed_values > 0) out.push({ key: "empty", text: `I understand that ${preview.failed_values} values will become empty.` });
   if (invented > 0) out.push({ key: "invented", text: `I understand that ${invented} values will be invented.` });
   if (drops.length > 0) {
-    out.push({ key: "removed", text: `I understand that ${removed} rows will be removed${sales ? ` (${sales.sales_removed_display} of ${sales.sales_column ?? "sales"})` : ""}.` });
+    out.push({ key: "removed", text: `I understand that ${locale ? formatRowCount(removed, locale) : removed} rows will be removed${sales ? ` (${sales.sales_removed_display} of ${sales.sales_column ?? "sales"})` : ""}.` });
   }
   return out;
 }

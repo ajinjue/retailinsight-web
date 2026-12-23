@@ -3,6 +3,8 @@ import {
   ApiError, type PrepareRequest, type QualityWarning, type StepEffect, type SuggestedStep, type SuggestionsResponse,
 } from "@/lib/api/client";
 import { friendlyApiError } from "@/lib/api/errors";
+import { formatRowCount } from "@/lib/analyst-chart-format";
+import { isRefresh } from "@/lib/enrich";
 import {
   chosenFill, chosenStep, dropAsSuggested, dropColumns, dropLabel, fillLabel, isComplete, NO_CHOICE, startsTicked,
   type Choice, type PrepareStep,
@@ -44,6 +46,10 @@ export function toggleStep(steps: SuggestedStep[], sel: Selection, index: number
   const next = copy(sel);
   const target = steps[index];
   if (!target) return next;
+  if (target.blocked) {
+    next.steps[index] = false;
+    return next;
+  }
   next.steps[index] = checked;
   if (!checked) return next;
   if (isDuplicateStep(target)) steps.forEach((s, i) => { if (i !== index && isDuplicateStep(s)) next.steps[i] = false; });
@@ -88,34 +94,36 @@ export function stepColumns(step: PrepareStep): string[] {
   return "column" in step ? [step.column] : step.columns ?? [];
 }
 
-function label(operation: Operation, columns: string[], rows: number): string {
+function label(operation: Operation, columns: string[], rows: number, locale?: string): string {
   const first = columns[0] ?? "";
+  const count = locale ? formatRowCount(rows, locale) : String(rows);
   switch (operation) {
     case "merge_category_variants":
-      return `Merge spelling variants in ${first} (${rows} rows)`;
+      return `Merge spelling variants in ${first} (${count} rows)`;
     case "trim_and_normalise_text":
-      return `Trim extra spaces in ${columns.join(", ")} (${rows} rows)`;
+      return `Trim extra spaces in ${columns.join(", ")} (${count} rows)`;
     case "convert_to_numeric":
-      return `Convert ${columns.join(", ")} to numbers (${rows} rows)`;
+      return `Convert ${columns.join(", ")} to numbers (${count} rows)`;
     case "remove_exact_duplicates":
       return columns.length === 0
-        ? `Remove ${rows} duplicate rows (identical in every column)`
-        : `Remove rows that repeat a ${first} (keeps the first; rows without a ${first} are kept; ${rows} rows)`;
+        ? `Remove ${count} duplicate rows (identical in every column)`
+        : `Remove rows that repeat a ${first} (keeps the first; rows without a ${first} are kept; ${count} rows)`;
     case "fill_missing":
-      return `Fill ${rows} empty ${first} values`;
+      return `Fill ${count} empty ${first} values`;
     case "drop_rows_with_missing":
-      return dropLabel(columns, rows);
+      return dropLabel(columns, locale ? formatRowCount(rows, locale) : rows);
     case "parse_dates":
-      return `Read ${first} as dates (${rows} values)`;
+      return `Read ${first} as dates (${count} values)`;
     case "add_date_parts":
       return `Add date parts from ${first}`;
     case "add_calendar_features":
-      return `Add calendar features from ${first}`;
+      return `Add public holidays and seasons from ${first}`;
   }
 }
 
 /** A row's label; fill and drop rows follow the method or columns the user picked. */
 export function stepLabel(s: SuggestedStep, choice: Choice = NO_CHOICE): string {
+  if (s.step.operation === "add_calendar_features" && isRefresh(s.added_columns)) return `Refresh public holidays and seasons from ${s.step.column}`;
   if (s.step.operation === "fill_missing") {
     const entry = chosenFill(s, choice);
     return entry ? fillLabel(entry.step, entry.fill) : `Fill empty ${s.step.column} values with a value I type`;
@@ -125,12 +133,13 @@ export function stepLabel(s: SuggestedStep, choice: Choice = NO_CHOICE): string 
 }
 
 /** Same wording as the suggestion; columns come from the step that was sent when it can be matched. */
-export function effectLabel(effect: StepEffect, request: PrepareRequest | null): string {
+export function effectLabel(effect: StepEffect, request: PrepareRequest | null, locale?: string): string {
+  if (effect.operation === "add_calendar_features" && isRefresh(effect.added_columns)) return `Refresh public holidays and seasons from ${effect.columns[0] ?? ""}`;
   const removes = effect.operation === "remove_exact_duplicates" || effect.operation === "drop_rows_with_missing";
   const rows = removes ? effect.rows_removed : effect.operation === "fill_missing" ? effect.fill?.filled_values ?? effect.rows_changed : effect.rows_changed;
   const sent = request?.steps.find((s) => s.operation === effect.operation && (!("column" in s) || s.column === effect.columns[0]));
   if (sent?.operation === "fill_missing") return fillLabel(sent, effect.fill);
-  return label(effect.operation, sent ? stepColumns(sent) : effect.columns, rows);
+  return label(effect.operation, sent ? stepColumns(sent) : effect.columns, rows, locale);
 }
 
 /** Makes spaces at the start or end of a value visible. */

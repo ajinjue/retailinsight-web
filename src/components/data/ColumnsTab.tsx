@@ -23,7 +23,7 @@ export function ColumnsTab({ datasetId, readOnly }: { datasetId: string; readOnl
   if (q.isError) return <TabError error={q.error} onRetry={() => void q.refetch()} />;
 
   const cols = q.data.columns;
-  const pending = cols.filter((c) => c.needs_confirmation && !c.confirmed_role).length;
+  const pending = cols.filter((c) => !c.is_derived && c.needs_confirmation && !c.confirmed_role).length;
   const changes = changedColumns(cols, drafts);
   const valid = draftsValid(drafts);
 
@@ -35,7 +35,7 @@ export function ColumnsTab({ datasetId, readOnly }: { datasetId: string; readOnl
         </p>
         {!readOnly ? (
           <div className="flex flex-wrap gap-2">
-          {cols.some((c) => !c.confirmed_role) ? <Button variant="outline"
+          {cols.some((c) => !c.is_derived && !c.confirmed_role) ? <Button variant="outline"
             disabled={save.isPending} onClick={() => setDrafts((prev) => confirmSuggestions(cols, prev))}>
             Confirm all suggestions
           </Button> : null}

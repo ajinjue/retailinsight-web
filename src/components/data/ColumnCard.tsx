@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -15,7 +16,8 @@ interface Props {
 
 export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Props) {
   const attention = c.needs_confirmation && !c.confirmed_role;
-  const role = draft.role ?? c.confirmed_role ?? c.suggested_role ?? "";
+  const role = c.is_derived ? "attribute" : draft.role ?? c.confirmed_role ?? c.suggested_role ?? "";
+  const formula = typeof c.derivation?.["formula"] === "string" ? c.derivation["formula"] : null;
   const unsaved = draft.role !== null && draft.role !== c.confirmed_role;
   const id = `col-${c.position}`;
   const descTooLong = draft.description.trim().length > DESCRIPTION_MAX;
@@ -26,6 +28,7 @@ export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Prop
         <span className="font-semibold text-foreground">{c.column_name}</span>
         {c.source_name && c.source_name !== c.column_name ? <span className="text-xs text-muted-foreground">{c.source_name}</span> : null}
         <span className="text-xs text-muted-foreground">· {c.inferred_type}</span>
+        {c.is_derived ? <Badge variant="secondary" className="px-2 py-0 text-[11px] font-medium" aria-label={`${c.column_name}: Added by Enrich`}>Added by Enrich</Badge> : null}
         {unsaved ? <span className="text-xs font-medium text-muted-foreground">Unsaved</span> : attention ? <span className="text-xs font-medium text-amber-700">Needs confirmation</span> : null}
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
@@ -35,15 +38,19 @@ export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Prop
       {stats && stats.sample_values.length > 0 ? (
         <p className="mt-1 truncate text-xs text-muted-foreground">Samples: {stats.sample_values.slice(0, 5).map((v) => (v === null ? "(empty)" : String(v))).join(", ")}</p>
       ) : null}
+      {formula ? <details className="mt-2 text-xs text-muted-foreground">
+        <summary className="cursor-pointer font-medium text-teal">How this column is added</summary>
+        <p className="mt-1 whitespace-pre-wrap break-words">{formula}</p>
+      </details> : null}
       <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(220px,auto)_minmax(0,1fr)_120px]">
         <div className="space-y-1">
           <Label htmlFor={`${id}-role`}>Role</Label>
           <div className="flex items-center gap-2">
-          <Select value={draft.role ?? c.confirmed_role ?? ""} disabled={readOnly} onValueChange={(v) => onChange({ ...draft, role: v as ColumnRole })}>
+          <Select value={c.is_derived ? "attribute" : draft.role ?? c.confirmed_role ?? ""} disabled={readOnly || c.is_derived} onValueChange={(v) => onChange({ ...draft, role: v as ColumnRole })}>
             <SelectTrigger id={`${id}-role`}><SelectValue placeholder={c.suggested_role ?? "Choose a role"} /></SelectTrigger>
             <SelectContent>{COLUMN_ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
           </Select>
-          {!readOnly && !c.confirmed_role ? <Button variant="outline" size="sm" disabled={!role}
+          {!readOnly && !c.is_derived && !c.confirmed_role ? <Button variant="outline" size="sm" disabled={!role}
             onClick={() => { if (role) onChange({ ...draft, role: role as ColumnRole }); }}>Confirm</Button> : null}
           </div>
         </div>
