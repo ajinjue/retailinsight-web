@@ -36,10 +36,12 @@ export function CartesianResultChart({ rows, spec, summary, toolName, grouping, 
   const formatDate = (value: string) => dateTick(value);
 
   if (spec.type === "bar") {
+    // Sort only the finished drawing rows; table pairing and source order stay intact.
+    const barRows = [...rows].sort((a, b) => Number(b[y]) - Number(a[y]));
     return (
-      <KeyboardChartTooltip rows={rows}>
+      <KeyboardChartTooltip rows={barRows}>
         <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary} tabIndex={0}>
-          <BarChart data={rows} layout="vertical" margin={{ ...margin, right: rows.length <= 20 ? 88 : 24 }}>
+          <BarChart data={barRows} layout="vertical" margin={{ ...margin, right: rows.length <= 20 ? 88 : 24 }}>
             <CartesianGrid horizontal={false} stroke="var(--border)" />
             <XAxis type="number" height={52} tickFormatter={tick} tickLine={false} axisLine={false} label={{ value: yTitle ?? columnHeading(y), position: "insideBottom", offset: 10 }} />
             <YAxis type="category" dataKey={x} width={categoryAxisWidth(rows, x)} tickFormatter={shortName} tickLine={false} axisLine={false} label={{ value: xTitle ?? columnHeading(x), angle: -90, position: "insideLeft", offset: 0 }} />
