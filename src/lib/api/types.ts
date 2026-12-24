@@ -346,6 +346,84 @@ export interface components {
             operation: "add_date_parts";
         };
         /**
+         * AddGrossMargin
+         * @description Add gross_profit = base − cost_column (an amount) and gross_margin_pct = gross_profit /
+         *     base × 100 (the gross margin, a percentage), where the base is the net sales column made
+         *     from the revenue column (column) or the revenue itself. Costs are read as line totals. For
+         *     a group, the gross margin is total gross profit / total base, never the average of the row
+         *     percentages.
+         */
+        AddGrossMargin: {
+            /**
+             * Basis
+             * @default net_sales
+             * @enum {string}
+             */
+            basis: "net_sales" | "revenue";
+            /** Column */
+            column: string;
+            /** Cost Column */
+            cost_column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "add_gross_margin";
+        };
+        /**
+         * AddNetSales
+         * @description Add net_sales from the revenue column (column): revenue − discount_column
+         *     (definition "subtract_discount") or the revenue itself ("already_net"). The user chooses
+         *     the definition; a suggestion leaves it null and the step is refused until it is chosen.
+         *     Discounts are read as line totals (the amount for the whole row).
+         */
+        AddNetSales: {
+            /** Column */
+            column: string;
+            /** Definition */
+            definition?: ("subtract_discount" | "already_net") | null;
+            /** Discount Column */
+            discount_column?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "add_net_sales";
+        };
+        /**
+         * AddUnitPrice
+         * @description Add unit_price_calc = revenue (column) / quantity_column, empty when the quantity is 0
+         *     or the two have opposite signs.
+         */
+        AddUnitPrice: {
+            /** Column */
+            column: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "add_unit_price";
+            /** Quantity Column */
+            quantity_column: string;
+        };
+        /**
+         * AddValueBands
+         * @description Add "<column>_band": Low (up to and including the first limit), Medium (above it, up
+         *     to and including the second) and High (above the second). limits null: three equal-sized
+         *     groups; or the user's own two limits, in increasing order.
+         */
+        AddValueBands: {
+            /** Column */
+            column: string;
+            /** Limits */
+            limits?: number[] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "add_value_bands";
+        };
+        /**
          * AddedColumn
          * @description A column an enrichment step adds (or refreshes).
          */
@@ -426,7 +504,7 @@ export interface components {
             /** Tool Name */
             tool_name: string;
             /** Unit */
-            unit?: ("currency" | "count" | "ratio") | null;
+            unit?: ("currency" | "count" | "ratio" | "percent") | null;
             /**
              * Warnings
              * @default []
@@ -444,6 +522,42 @@ export interface components {
             content: string;
         };
         /**
+         * BandCounts
+         * @description add_value_bands: the limits used and the rows in each band.
+         */
+        BandCounts: {
+            /** Bands */
+            bands: components["schemas"]["BandRows"][];
+            /**
+             * Empty Rows
+             * @default 0
+             */
+            empty_rows: number;
+            /** Limits */
+            limits: number[];
+            /** Limits Display */
+            limits_display: string[];
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "equal" | "own";
+            /** Notes */
+            notes?: string[];
+        };
+        /** BandRows */
+        BandRows: {
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "Low" | "Medium" | "High";
+            /** Label */
+            label: string;
+            /** Rows */
+            rows: number;
+        };
+        /**
          * Blocked
          * @description Why an enrichment step cannot be applied yet, and what the user must fix (in the
          *     business locale's language). Sending the step anyway is refused with the same message.
@@ -455,7 +569,7 @@ export interface components {
              * Reason
              * @enum {string}
              */
-            reason: "no_date_column" | "no_dated_rows" | "country_missing" | "country_unknown" | "region_unknown" | "too_many_columns" | "too_many_cells" | "dates_out_of_range";
+            reason: "no_date_column" | "no_dated_rows" | "country_missing" | "country_unknown" | "region_unknown" | "too_many_columns" | "too_many_cells" | "dates_out_of_range" | "no_revenue_column" | "no_discount_column" | "no_cost_column" | "no_quantity_column" | "no_net_sales" | "too_few_values" | "not_a_number_column";
         };
         /** Body_upload_dataset_api_datasets_post */
         Body_upload_dataset_api_datasets_post: {
@@ -1038,6 +1152,13 @@ export interface components {
             /** Name Display */
             name_display?: string | null;
         };
+        /** InputCount */
+        InputCount: {
+            /** Column */
+            column: string;
+            /** Rows */
+            rows: number;
+        };
         /**
          * KpiDisplay
          * @description KPI card text: the value, and for a comparison the change and both periods.
@@ -1097,9 +1218,54 @@ export interface components {
              * Agg
              * @enum {string}
              */
-            agg: "sum" | "mean" | "median" | "count" | "count_distinct" | "min" | "max";
+            agg: "sum" | "mean" | "median" | "count" | "count_distinct" | "min" | "max" | "ratio";
             /** Column */
             column: string;
+        };
+        /**
+         * MoneyCounts
+         * @description add_net_sales, add_gross_margin, add_unit_price: the formula, the line-total assumption
+         *     and what the inputs hold (rows whose result stays empty, values below zero, and so on).
+         *     Texts are in the business locale's language.
+         */
+        MoneyCounts: {
+            /** Assumption */
+            assumption?: string | null;
+            /** Below Zero */
+            below_zero?: components["schemas"]["InputCount"][];
+            /** Blank */
+            blank?: components["schemas"]["InputCount"][];
+            /**
+             * Empty Results
+             * @default 0
+             */
+            empty_results: number;
+            /** Formula */
+            formula: string;
+            /** Formula Display */
+            formula_display: string;
+            /**
+             * Larger Than Base
+             * @default 0
+             */
+            larger_than_base: number;
+            /**
+             * Negative Results
+             * @default 0
+             */
+            negative_results: number;
+            /** Notes */
+            notes?: string[];
+            /**
+             * Opposite Signs
+             * @default 0
+             */
+            opposite_signs: number;
+            /**
+             * Zero Quantity
+             * @default 0
+             */
+            zero_quantity: number;
         };
         /** NumericSummary */
         NumericSummary: {
@@ -1220,7 +1386,7 @@ export interface components {
              */
             base_version_id: string;
             /** Steps */
-            steps: (components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"] | components["schemas"]["AddDateParts"] | components["schemas"]["AddCalendarFeatures"])[];
+            steps: (components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"] | components["schemas"]["AddDateParts"] | components["schemas"]["AddCalendarFeatures"] | components["schemas"]["AddNetSales"] | components["schemas"]["AddGrossMargin"] | components["schemas"]["AddUnitPrice"] | components["schemas"]["AddValueBands"])[];
         };
         /** PresentedChartSpec */
         PresentedChartSpec: {
@@ -1244,7 +1410,7 @@ export interface components {
              */
             type: "kpi" | "line" | "bar" | "donut" | "scatter" | "table";
             /** Unit */
-            unit?: ("currency" | "count" | "ratio") | null;
+            unit?: ("currency" | "count" | "ratio" | "percent") | null;
             /** X */
             x?: string | null;
             /** Y */
@@ -1290,7 +1456,7 @@ export interface components {
             /** Tool Name */
             tool_name: string;
             /** Unit */
-            unit?: ("currency" | "count" | "ratio") | null;
+            unit?: ("currency" | "count" | "ratio" | "percent") | null;
             /**
              * Warnings
              * @default []
@@ -1563,10 +1729,17 @@ export interface components {
              */
             stage: "understanding" | "choosing" | "validating" | "calculating" | "explaining" | "checking";
         };
+        /** StepChoice */
+        StepChoice: {
+            money?: components["schemas"]["MoneyCounts"] | null;
+            /** Step */
+            step: components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"] | components["schemas"]["AddDateParts"] | components["schemas"]["AddCalendarFeatures"] | components["schemas"]["AddNetSales"] | components["schemas"]["AddGrossMargin"] | components["schemas"]["AddUnitPrice"] | components["schemas"]["AddValueBands"];
+        };
         /** StepEffect */
         StepEffect: {
             /** Added Columns */
             added_columns?: components["schemas"]["AddedColumn"][];
+            bands?: components["schemas"]["BandCounts"] | null;
             calendar?: components["schemas"]["CalendarCounts"] | null;
             /** Cells Changed */
             cells_changed: number;
@@ -1583,11 +1756,12 @@ export interface components {
              */
             failed_values: number;
             fill?: components["schemas"]["FillCounts"] | null;
+            money?: components["schemas"]["MoneyCounts"] | null;
             /**
              * Operation
              * @enum {string}
              */
-            operation: "merge_category_variants" | "trim_and_normalise_text" | "convert_to_numeric" | "remove_exact_duplicates" | "fill_missing" | "drop_rows_with_missing" | "parse_dates" | "add_date_parts" | "add_calendar_features";
+            operation: "merge_category_variants" | "trim_and_normalise_text" | "convert_to_numeric" | "remove_exact_duplicates" | "fill_missing" | "drop_rows_with_missing" | "parse_dates" | "add_date_parts" | "add_calendar_features" | "add_net_sales" | "add_gross_margin" | "add_unit_price" | "add_value_bands";
             /**
              * Other Currency
              * @default 0
@@ -1600,6 +1774,20 @@ export interface components {
              * @default 0
              */
             rows_removed: number;
+        };
+        /**
+         * StepRequirement
+         * @description Another step this one needs, ticked in the same request (or already applied): the
+         *     margin on net sales needs the net sales step with a definition chosen.
+         */
+        StepRequirement: {
+            /** Column */
+            column?: string | null;
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "merge_category_variants" | "trim_and_normalise_text" | "convert_to_numeric" | "remove_exact_duplicates" | "fill_missing" | "drop_rows_with_missing" | "parse_dates" | "add_date_parts" | "add_calendar_features" | "add_net_sales" | "add_gross_margin" | "add_unit_price" | "add_value_bands";
         };
         /**
          * StreamEventDoc
@@ -1633,8 +1821,11 @@ export interface components {
         SuggestedStep: {
             /** Added Columns */
             added_columns?: components["schemas"]["AddedColumn"][];
+            bands?: components["schemas"]["BandCounts"] | null;
             blocked?: components["schemas"]["Blocked"] | null;
             calendar?: components["schemas"]["CalendarCounts"] | null;
+            /** Choices */
+            choices?: components["schemas"]["StepChoice"][];
             dates?: components["schemas"]["DateCounts"] | null;
             drop?: components["schemas"]["DropCounts"] | null;
             /**
@@ -1653,17 +1844,20 @@ export interface components {
             group: "clean" | "enrich";
             /** Merges */
             merges?: components["schemas"]["MergeSuggestion"][];
+            money?: components["schemas"]["MoneyCounts"] | null;
             /**
              * Other Currency
              * @default 0
              */
             other_currency: number;
+            /** Requires */
+            requires?: components["schemas"]["StepRequirement"][];
             /** Rows */
             rows: number;
             /** Selected */
             selected: boolean;
             /** Step */
-            step: components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"] | components["schemas"]["AddDateParts"] | components["schemas"]["AddCalendarFeatures"];
+            step: components["schemas"]["MergeCategoryVariants"] | components["schemas"]["TrimAndNormaliseText"] | components["schemas"]["ConvertToNumeric"] | components["schemas"]["RemoveExactDuplicates"] | components["schemas"]["FillMissing"] | components["schemas"]["DropRowsWithMissing"] | components["schemas"]["ParseDates"] | components["schemas"]["AddDateParts"] | components["schemas"]["AddCalendarFeatures"] | components["schemas"]["AddNetSales"] | components["schemas"]["AddGrossMargin"] | components["schemas"]["AddUnitPrice"] | components["schemas"]["AddValueBands"];
         };
         /** SuggestionsResponse */
         SuggestionsResponse: {
@@ -1688,7 +1882,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "partial_period" | "empty_period" | "unknown_time_zone" | "zero_base" | "not_causation" | "constant_values" | "too_few_values" | "truncated" | "missing_values" | "undated_rows";
+            code: "partial_period" | "empty_period" | "unknown_time_zone" | "zero_base" | "not_causation" | "constant_values" | "too_few_values" | "truncated" | "missing_values" | "undated_rows" | "derived_blank";
             /** Column */
             column?: string | null;
             /** Count */
@@ -1697,6 +1891,10 @@ export interface components {
             end?: string | null;
             /** Included */
             included?: boolean | null;
+            /** Reasons */
+            reasons?: {
+                [key: string]: number;
+            } | null;
             /** Start */
             start?: string | null;
             /** Time Zone */

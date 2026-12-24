@@ -118,6 +118,14 @@ function label(operation: Operation, columns: string[], rows: number, locale?: s
       return `Add date parts from ${first}`;
     case "add_calendar_features":
       return `Add public holidays and seasons from ${first}`;
+    case "add_net_sales":
+      return `Add net sales from ${first}`;
+    case "add_gross_margin":
+      return `Add gross profit and gross margin from ${first}`;
+    case "add_unit_price":
+      return `Add unit price from ${first}`;
+    case "add_value_bands":
+      return `Add low, medium and high bands from ${first}`;
   }
 }
 
