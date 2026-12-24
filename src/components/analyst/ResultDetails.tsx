@@ -16,6 +16,7 @@ const WARNING_TEXT: Record<string, string> = {
   too_few_values: "There are too few values for a reliable result.",
   truncated: "Only part of the result is shown.",
   missing_values: "Some rows had missing values.",
+  derived_blank: "Some rows have no value for this column and are not included.",
 };
 const OPERATIONS: Record<string, string> = {
   eq: "is", neq: "is not", in: "is one of", not_in: "is not one of", gt: "is greater than",
@@ -56,7 +57,7 @@ export function ResultDetails({ result }: { result: PresentedResult }) {
         </div>
         <div className="mt-4"><h4 className="text-xs font-medium text-muted-foreground">Warnings</h4>
           {warnings.length ? <ul className="mt-1 space-y-2">{warnings.map((warning, index) => <li key={index}>
-            <p>{WARNING_TEXT[warning.code] ?? warning.code}</p>
+            <p>{WARNING_TEXT[warning.code] ?? "Note about this result."}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{[
               warning.column ? `Column: ${warning.column}` : null,
               typeof warning.count === "number" ? `Count: ${warning.count}` : null,
