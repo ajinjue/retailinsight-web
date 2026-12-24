@@ -8,6 +8,8 @@ import { CleanFailureNotice } from "./CleanFailureNotice";
 import { CleanPreview } from "./CleanPreview";
 import { DerivedNotes } from "./DerivedNotes";
 import { EnrichStepRow } from "./EnrichStepRow";
+import { choiceAt } from "@/lib/prepare";
+import { marginLocked } from "@/lib/enrich-money";
 
 interface Props {
   datasetId: string;
@@ -26,6 +28,8 @@ export function EnrichDataSteps({ datasetId, datasetName, suggestions, refreshin
       <ul className="space-y-1" aria-label="Enrichment steps">
         {suggestions.steps.map((suggestion, index) => (
           <EnrichStepRow key={index} datasetId={datasetId} index={index} suggestion={suggestion}
+            choice={choiceAt(c.selection, index)} onChoice={(patch) => c.setChoice(index, patch)} locale={locale}
+            locked={marginLocked(suggestions.steps, c.selection.steps, c.selection.choices, index)}
             checked={c.selection.steps[index] ?? false} disabled={busy} onStep={(value) => c.setStep(index, value)} />
         ))}
       </ul>

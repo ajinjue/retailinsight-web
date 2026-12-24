@@ -8,6 +8,9 @@ function numeric(value: unknown): value is number {
 /** Axis ticks are the only result values formatted in the browser. */
 export function formatAxisTick(value: unknown, spec: PresentedChartSpec, compact = false): string {
   if (!numeric(value)) return "";
+  if (spec.unit === "percent") {
+    return new Intl.NumberFormat(spec.locale, { style: "percent", maximumFractionDigits: compact ? 1 : 3 }).format(value / 100);
+  }
   const options: Intl.NumberFormatOptions = spec.unit === "currency"
     ? { style: "currency", currency: spec.currency, maximumFractionDigits: compact ? 1 : 2, ...(compact ? { notation: "compact" as const } : {}) }
     : { maximumFractionDigits: compact ? 1 : spec.unit === "count" ? 0 : 3, ...(compact ? { notation: "compact" as const } : {}) };

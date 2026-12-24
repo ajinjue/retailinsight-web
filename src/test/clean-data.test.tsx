@@ -70,8 +70,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("version badge", () => {
-  it("marks a later version as cleaned", () => {
-    for (const [no, text] of [[1, "Version 1"], [2, "Version 2 · cleaned"]] as const) {
+  it("marks a later version as updated", () => {
+    for (const [no, text] of [[1, "Version 1"], [2, "Version 2 · updated"]] as const) {
       const qc = new QueryClient();
       qc.setQueryData(["dataset-profile", "d"], profile(no));
       render(<QueryClientProvider client={qc}><DatasetVersionBadge datasetId="d" /></QueryClientProvider>);

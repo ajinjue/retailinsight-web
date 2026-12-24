@@ -2,6 +2,7 @@
 // Every count and display value comes from the API; nothing is calculated here except sums of its counts.
 import type { DropCounts, FillCounts, FillMissing, SuggestedStep } from "@/lib/api/client";
 import { formatRowCount } from "@/lib/analyst-chart-format";
+import { isMoneyStep, moneyStep } from "@/lib/enrich-money";
 
 export type PrepareStep = SuggestedStep["step"];
 export type DateOrder = "day_first" | "month_first";
@@ -15,6 +16,11 @@ export interface Choice {
   columns: string[] | null;
   /** Order picked for a date step; null keeps what the values prove, if anything. */
   order: DateOrder | null;
+  definition?: "subtract_discount" | "already_net";
+  basis?: "net_sales" | "revenue";
+  bands?: "equal" | "own";
+  low?: string;
+  high?: string;
 }
 export const NO_CHOICE: Choice = { fill: 0, value: "", columns: null, order: null };
 export const FILL_VALUE_MAX = 200;
@@ -102,6 +108,7 @@ export const ORDER_WORDS: Record<DateOrder, string> = { day_first: "day/month", 
 
 /** False while a ticked row could not be sent: an empty typed value, no column to check, or no date order. */
 export function isComplete(s: SuggestedStep, choice: Choice): boolean {
+  if (isMoneyStep(s.step.operation)) return moneyStep(s, choice) !== null;
   switch (s.step.operation) {
     case "fill_missing": return chosenFill(s, choice) !== null;
     case "drop_rows_with_missing": return dropColumns(s, choice).length > 0;
@@ -113,6 +120,7 @@ export function isComplete(s: SuggestedStep, choice: Choice): boolean {
 /** Rows that invent values, remove rows or still need a date order never start ticked. */
 export function startsTicked(s: SuggestedStep): boolean {
   if (s.blocked) return false;
+  if (s.step.operation === "add_net_sales" || s.step.operation === "add_value_bands") return false;
   if (s.step.operation === "fill_missing") return s.selected && !invents(s.step);
   if (s.step.operation === "drop_rows_with_missing") return false;
   return s.selected && !needsOrder(s);
@@ -121,6 +129,7 @@ export function startsTicked(s: SuggestedStep): boolean {
 /** The step to send for a row, with the user's method, columns or date order. */
 export function chosenStep(s: SuggestedStep, choice: Choice): PrepareStep | null {
   if (!isComplete(s, choice)) return null;
+  if (isMoneyStep(s.step.operation)) return moneyStep(s, choice);
   switch (s.step.operation) {
     case "fill_missing": return chosenFill(s, choice)?.step ?? null;
     case "drop_rows_with_missing": return { ...s.step, columns: dropColumns(s, choice) };

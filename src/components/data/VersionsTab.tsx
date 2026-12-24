@@ -15,7 +15,7 @@ export function VersionsTab({ datasetId, currentVersionNo, locale }: { datasetId
           <li key={v.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
             <span className="font-medium">v{v.version_no}</span>
             {v.version_no === currentVersionNo ? <Badge className="bg-teal/10 text-teal hover:bg-teal/10">Current</Badge> : null}
-            <Badge variant="outline">{v.kind === "prepared" ? "cleaned" : v.kind}</Badge>
+            <Badge variant="outline">{v.version_no > 1 ? "updated" : v.kind}</Badge>
             <Badge variant="outline">{v.status}</Badge>
             <span className="text-muted-foreground">{v.row_count === null ? "—" : formatRowCount(v.row_count, locale)} rows · {v.created_at.slice(0, 10)}</span>
           </li>

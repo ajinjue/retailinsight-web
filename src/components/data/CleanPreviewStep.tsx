@@ -8,6 +8,7 @@ import { CleanExampleTable } from "./CleanExampleTable";
 import { EnrichCalendar } from "./EnrichCalendar";
 import { isEnrichment } from "@/lib/enrich";
 import { formatRowCount } from "@/lib/analyst-chart-format";
+import { EnrichMoneyDetails } from "./EnrichMoneyDetails";
 
 export function CleanPreviewStep({ effect, request, locale }: { effect: StepEffect; request: PrepareRequest | null; locale: string }) {
   const [open, setOpen] = useState(true);
@@ -41,6 +42,7 @@ export function CleanPreviewStep({ effect, request, locale }: { effect: StepEffe
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{caution}
           </p>
         ) : null}
+        <EnrichMoneyDetails money={effect.money} bands={effect.bands} locale={locale} />
         <CleanExampleTable caption={`Examples: ${title}`} columns={effect.example_columns ?? []} examples={effect.examples ?? []}
           removedNote={drops ? `Removed: empty ${orList(effect.columns)}` : undefined} emptyLabel={enrich ? "—" : "(empty)"} />
         {effect.operation === "add_calendar_features" && effect.calendar ? <EnrichCalendar calendar={effect.calendar} addedColumns={effect.added_columns} /> : null}

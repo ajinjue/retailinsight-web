@@ -1,6 +1,6 @@
 import type { AddedColumn, CalendarCounts } from "@/lib/api/client";
 
-export const isEnrichment = (operation: string) => operation === "add_date_parts" || operation === "add_calendar_features";
+export const isEnrichment = (operation: string) => operation.startsWith("add_");
 
 export const isRefresh = (columns: AddedColumn[] | null | undefined) =>
   !!columns?.length && columns.every((column) => column.replaces);

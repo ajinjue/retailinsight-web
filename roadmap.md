@@ -47,3 +47,9 @@
 - [x] Add the owner-only Enrich tab, holiday details, blocked-step links and group-specific preview/apply requests.
 - [x] Show derived-column notes and read-only roles, localized preview row counts, and display-table group labels in answers; 256 tests and isolated 1280/360 px browser checks pass.
 - [ ] Verify suggestions, preview and apply against the live backend with a real account: manual check required; applying uses one of the day's uploads.
+
+# Money enrichment
+- [x] Four Enrich money steps, guarded choices and dependency locks, previews and blocked guidance.
+- [x] Confirmed derived roles, updated version labels and percentage chart/title wording.
+- [x] 284 regression tests, clean type check and isolated browser verification at 1280 and 360 px.
+- [ ] Live money preview/apply and source-role invalidation with a real account: user-managed sign-in is unavailable to the checker; manual verification required.

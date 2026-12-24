@@ -5,6 +5,7 @@ import {
 import { friendlyApiError } from "@/lib/api/errors";
 import { formatRowCount } from "@/lib/analyst-chart-format";
 import { isRefresh } from "@/lib/enrich";
+import { isMoneyStep, marginLocked } from "@/lib/enrich-money";
 import {
   chosenFill, chosenStep, dropAsSuggested, dropColumns, dropLabel, fillLabel, isComplete, NO_CHOICE, startsTicked,
   type Choice, type PrepareStep,
@@ -23,7 +24,14 @@ export interface Selection {
 const isDuplicateStep = (s: SuggestedStep) => s.step.operation === "remove_exact_duplicates";
 
 export function initialSelection(steps: SuggestedStep[]): Selection {
-  return { steps: steps.map(startsTicked), merges: steps.map((s) => (s.merges ?? []).map(() => true)), choices: steps.map(() => NO_CHOICE) };
+  return enforceLocks(steps, { steps: steps.map(startsTicked), merges: steps.map((s) => (s.merges ?? []).map(() => true)), choices: steps.map(() => NO_CHOICE) });
+}
+
+function enforceLocks(steps: SuggestedStep[], sel: Selection): Selection {
+  steps.forEach((s, i) => {
+    if (s.step.operation === "add_gross_margin" && marginLocked(steps, sel.steps, sel.choices, i)) sel.steps[i] = false;
+  });
+  return sel;
 }
 
 const copy = (sel: Selection): Selection => ({ steps: [...sel.steps], merges: sel.merges.map((m) => [...m]), choices: [...sel.choices] });
@@ -38,7 +46,7 @@ export function setChoice(steps: SuggestedStep[], sel: Selection, index: number,
   const choice = { ...choiceAt(sel, index), ...patch };
   next.choices[index] = choice;
   if (target.step.operation !== "fill_missing" && !isComplete(target, choice)) next.steps[index] = false;
-  return next;
+  return enforceLocks(steps, next);
 }
 
 /** Ticking one duplicate step unticks the other: the API takes one per request. */
@@ -46,16 +54,16 @@ export function toggleStep(steps: SuggestedStep[], sel: Selection, index: number
   const next = copy(sel);
   const target = steps[index];
   if (!target) return next;
-  if (target.blocked) {
+  if (target.blocked || (isMoneyStep(target.step.operation) && !isComplete(target, choiceAt(sel, index))) || marginLocked(steps, sel.steps, sel.choices, index)) {
     next.steps[index] = false;
     return next;
   }
   next.steps[index] = checked;
-  if (!checked) return next;
+  if (!checked) return enforceLocks(steps, next);
   if (isDuplicateStep(target)) steps.forEach((s, i) => { if (i !== index && isDuplicateStep(s)) next.steps[i] = false; });
   const merges = next.merges[index] ?? [];
   if (merges.length > 0 && !merges.some(Boolean)) next.merges[index] = merges.map(() => true);
-  return next;
+  return enforceLocks(steps, next);
 }
 
 /** Unticking every merge unticks the step; ticking a merge ticks it. */
@@ -73,12 +81,12 @@ export const hasSelection = (sel: Selection) => sel.steps.some(Boolean);
 
 /** At least one row is ticked and every ticked row has what it needs (a typed value, a column, a date order). */
 export const canPreview = (steps: SuggestedStep[], sel: Selection) =>
-  hasSelection(sel) && steps.every((s, i) => !sel.steps[i] || isComplete(s, choiceAt(sel, i)));
+  hasSelection(sel) && steps.every((s, i) => !sel.steps[i] || (!s.blocked && isComplete(s, choiceAt(sel, i)) && !marginLocked(steps, sel.steps, sel.choices, i)));
 
 /** Ticked steps exactly as suggested, with merge mappings limited to the ticked merges, in the order shown. */
 export function buildRequest(suggestions: SuggestionsResponse, sel: Selection): PrepareRequest {
   const steps = suggestions.steps.flatMap((s, i): PrepareStep[] => {
-    if (!sel.steps[i]) return [];
+    if (!sel.steps[i] || s.blocked || marginLocked(suggestions.steps, sel.steps, sel.choices, i)) return [];
     if (s.step.operation === "merge_category_variants" && s.merges && s.merges.length > 0) {
       const ticks = sel.merges[i] ?? [];
       const mapping = s.merges.filter((_, j) => ticks[j]).map((m) => ({ from_value: m.from_value, to_value: m.to_value }));
@@ -121,16 +129,17 @@ function label(operation: Operation, columns: string[], rows: number, locale?: s
     case "add_net_sales":
       return `Add net sales from ${first}`;
     case "add_gross_margin":
-      return `Add gross profit and gross margin from ${first}`;
+      return `Add gross profit and gross margin (%) from ${first}`;
     case "add_unit_price":
       return `Add unit price from ${first}`;
     case "add_value_bands":
-      return `Add low, medium and high bands from ${first}`;
+      return `Add value bands of ${first}`;
   }
 }
 
 /** A row's label; fill and drop rows follow the method or columns the user picked. */
 export function stepLabel(s: SuggestedStep, choice: Choice = NO_CHOICE): string {
+  if (s.step.operation === "add_unit_price") return `Add unit price from ${s.step.column} ÷ ${s.step.quantity_column}`;
   if (s.step.operation === "add_calendar_features" && isRefresh(s.added_columns)) return `Refresh public holidays and seasons from ${s.step.column}`;
   if (s.step.operation === "fill_missing") {
     const entry = chosenFill(s, choice);
@@ -147,6 +156,7 @@ export function effectLabel(effect: StepEffect, request: PrepareRequest | null, 
   const rows = removes ? effect.rows_removed : effect.operation === "fill_missing" ? effect.fill?.filled_values ?? effect.rows_changed : effect.rows_changed;
   const sent = request?.steps.find((s) => s.operation === effect.operation && (!("column" in s) || s.column === effect.columns[0]));
   if (sent?.operation === "fill_missing") return fillLabel(sent, effect.fill);
+  if (sent?.operation === "add_unit_price") return `Add unit price from ${sent.column} ÷ ${sent.quantity_column}`;
   return label(effect.operation, sent ? stepColumns(sent) : effect.columns, rows, locale);
 }
 

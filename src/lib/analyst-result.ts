@@ -11,6 +11,7 @@ export type ChartRow = Record<string, unknown> & {
 const HEADINGS: Record<string, string> = {
   key: "Category", value: "Value", rows: "Rows", share_pct: "Share", period_start: "Period",
   rank: "Rank", value_a: "Current", value_b: "Previous", pct_change: "Change %",
+  gross_margin_pct: "Gross margin %", unit_price_calc: "Unit price",
 };
 const AGGREGATIONS: Record<string, string> = {
   sum: "Total", mean: "Average", median: "Median", count: "Count", count_distinct: "Distinct count",
@@ -122,6 +123,7 @@ export function metricLabel(result: PresentedResult): string | null {
   if (!metric) return null;
   const aggregation = AGGREGATIONS[metric.agg] ?? metric.agg;
   const name = columnHeading(metric.column);
+  if (metric.agg === "ratio") return metric.column === "unit_price_calc" ? "Average unit price" : name;
   if (record(result.grouping)?.["normalise"] === "per_day") {
     return metric.agg === "sum" ? `${name} per day` : `${aggregation} of ${name} per day`;
   }
@@ -133,6 +135,7 @@ export function outlierMetricLabel(result: PresentedResult): string | null {
   const metric = result.metric;
   if (!metric) return null;
   const name = columnHeading(metric.column);
+  if (metric.agg === "ratio") return metric.column === "unit_price_calc" ? "Average unit price" : name;
   return metric.agg === "sum" ? name : `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${name}`;
 }
 
@@ -178,6 +181,7 @@ export function unitLabel(result: PresentedResult): string | null {
   if (unit === "currency") return `Currency: ${result.display.currency || result.chart_spec.currency}`;
   if (unit === "count") return "Unit: Count";
   if (unit === "ratio") return "Unit: Ratio";
+  if (unit === "percent") return "Unit: %";
   return null;
 }
 

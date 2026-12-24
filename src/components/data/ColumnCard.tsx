@@ -16,7 +16,7 @@ interface Props {
 
 export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Props) {
   const attention = c.needs_confirmation && !c.confirmed_role;
-  const role = c.is_derived ? "attribute" : draft.role ?? c.confirmed_role ?? c.suggested_role ?? "";
+  const role = c.is_derived ? c.confirmed_role ?? "" : draft.role ?? c.confirmed_role ?? c.suggested_role ?? "";
   const formula = typeof c.derivation?.["formula"] === "string" ? c.derivation["formula"] : null;
   const unsaved = draft.role !== null && draft.role !== c.confirmed_role;
   const id = `col-${c.position}`;
@@ -46,7 +46,7 @@ export function ColumnCard({ column: c, stats, draft, readOnly, onChange }: Prop
         <div className="space-y-1">
           <Label htmlFor={`${id}-role`}>Role</Label>
           <div className="flex items-center gap-2">
-          <Select value={c.is_derived ? "attribute" : draft.role ?? c.confirmed_role ?? ""} disabled={readOnly || c.is_derived} onValueChange={(v) => onChange({ ...draft, role: v as ColumnRole })}>
+          <Select value={c.is_derived ? c.confirmed_role ?? "" : draft.role ?? c.confirmed_role ?? ""} disabled={readOnly || c.is_derived} onValueChange={(v) => onChange({ ...draft, role: v as ColumnRole })}>
             <SelectTrigger id={`${id}-role`}><SelectValue placeholder={c.suggested_role ?? "Choose a role"} /></SelectTrigger>
             <SelectContent>{COLUMN_ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
           </Select>

@@ -51,9 +51,9 @@ describe("dataset row counts", () => {
 });
 
 describe("Versions wording", () => {
-  it("calls a prepared version cleaned and explains version retention", () => {
+  it("calls a prepared version updated and explains version retention", () => {
     render(<VersionsTab datasetId="d" currentVersionNo={2} locale="en-CA" />);
-    expect(screen.getByText("cleaned", { exact: true })).toBeInTheDocument();
+    expect(screen.getByText("updated", { exact: true })).toBeInTheDocument();
     expect(screen.queryByText("prepared", { exact: true })).toBeNull();
     expect(screen.getByText("Cleaning creates a new version. Earlier versions are kept.", { exact: true })).toBeInTheDocument();
     expect(screen.queryByText("Cleaning and enrichment create new versions (coming later).")).toBeNull();
