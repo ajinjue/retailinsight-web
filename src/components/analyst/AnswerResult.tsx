@@ -1,5 +1,4 @@
-import { Bookmark } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { SaveInsightButton } from "@/components/insights/SaveInsightButton";
 import { AnswerRating } from "./AnswerRating";
 import { ExportCsvButton } from "./ExportCsvButton";
 import { OutlierDataTables } from "./OutlierDataTables";
@@ -10,7 +9,7 @@ import { hasDrawableChart, resultTableHeadings, resultTitle, unitLabel } from "@
 import { focusTables, outlierTable, outlierView } from "@/lib/analyst-outlier";
 import type { QuestionResponse } from "@/lib/api/client";
 
-export function AnswerResult({ response }: { response: QuestionResponse }) {
+export function AnswerResult({ response, readOnly = false, exportRunId }: { response: QuestionResponse; readOnly?: boolean; exportRunId?: string | null }) {
   const result = response.result;
   if (!result) return null;
   const table = result.display.table;
@@ -21,8 +20,11 @@ export function AnswerResult({ response }: { response: QuestionResponse }) {
   const headings = shown?.headings ?? resultTableHeadings(result);
   const compared = outlier?.focus && outlier.baselineText ? `Compared with ${outlier.baselineText}` : null;
   const subtitle = [unit, result.display.date_range, compared].filter(Boolean).join(" · ");
-  const hasTable = result.status === "ok" && (!!(focus && outlier) || !!table);
+  const hasTable = result.status === "ok" && (!!(focus && outlier) || !!table || !!result.display.kpi);
   const tableIsPrimary = result.chart_spec.type === "table" || !hasDrawableChart(result);
+  const csvRunId = exportRunId === undefined ? response.analysis_run_id : exportRunId;
+  const actions = <>{!readOnly && response.kind === "answer" ? <SaveInsightButton runId={response.analysis_run_id} headline={response.answer?.headline ?? ""} /> : null}
+    {csvRunId ? <ExportCsvButton runId={csvRunId} enabled={hasTable} /> : null}</>;
   return (
     <section aria-label="Analysis result" className="mt-3 space-y-4 rounded-lg border border-border bg-card p-4">
       <div>
@@ -34,10 +36,7 @@ export function AnswerResult({ response }: { response: QuestionResponse }) {
         : result.status === "ok" && table && !tableIsPrimary ? <ViewDataToggle table={shown ?? table} headings={headings} total={response.table_rows_total ?? null} locale={result.display.locale} /> : null}
       <ResultDetails result={result} />
       <div className="border-t border-border pt-3">
-        <AnswerRating runId={response.analysis_run_id}>
-          <Button type="button" variant="outline" size="sm" disabled title="Coming soon"><Bookmark aria-hidden />Save as insight</Button>
-          <ExportCsvButton runId={response.analysis_run_id} enabled={hasTable} />
-        </AnswerRating>
+        {readOnly ? <div className="flex flex-wrap gap-2">{actions}</div> : <AnswerRating runId={response.analysis_run_id}>{actions}</AnswerRating>}
       </div>
     </section>
   );

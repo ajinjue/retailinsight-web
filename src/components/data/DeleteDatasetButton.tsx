@@ -1,3 +1,5 @@
+import { useInsightCount } from "@/hooks/use-insight-count";
+import { insightCountText } from "@/lib/insights";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +12,7 @@ import { ApiErrorNotice } from "./ApiErrorNotice";
 export function DeleteDatasetButton({ id, name }: { id: string; name: string }) {
   const [open, setOpen] = useState(false);
   const del = useDeleteDataset();
+  const count = useInsightCount("dataset", id, open);
   return (
     <AlertDialog open={open} onOpenChange={(o) => { if (!del.isPending) { setOpen(o); del.reset(); } }}>
       <AlertDialogTrigger asChild>
@@ -18,7 +21,7 @@ export function DeleteDatasetButton({ id, name }: { id: string; name: string }) 
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete “{name}”?</AlertDialogTitle>
-          <AlertDialogDescription>This permanently deletes the dataset and its files.</AlertDialogDescription>
+          <AlertDialogDescription>This permanently deletes the dataset, its files, conversations and saved insights. {insightCountText("dataset", count.isError ? null : count.data ?? 0)}</AlertDialogDescription>
         </AlertDialogHeader>
         {del.isError ? <ApiErrorNotice error={del.error} /> : null}
         <AlertDialogFooter>

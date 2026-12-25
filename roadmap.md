@@ -53,3 +53,9 @@
 - [x] Confirmed derived roles, updated version labels and percentage chart/title wording.
 - [x] 284 regression tests, clean type check and isolated browser verification at 1280 and 360 px.
 - [ ] Live money preview/apply and source-role invalidation with a real account: user-managed sign-in is unavailable to the checker; manual verification required.
+
+# Saved Insights
+- [x] Answer saving, paginated list and read-only saved answer page; API-only writes.
+- [x] Single-number CSV and corrected deletion notices with non-blocking counts.
+- [x] Regression tests, isolated 1280/360 px phone and keyboard checks, and clean build.
+- [ ] Live save/edit/pin/delete, CSV download and retention with a real account: user-managed sign-in is unavailable to the checker; manual checks required.

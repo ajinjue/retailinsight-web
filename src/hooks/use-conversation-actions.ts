@@ -32,7 +32,7 @@ export function useConversationActions(userId: string, datasetId: string) {
     onSuccess: async (_data, id) => {
       qc.removeQueries({ queryKey: ["conversation", userId, id] });
       qc.removeQueries({ queryKey: ["messages", userId, id] });
-      await refreshList();
+      await Promise.all([refreshList(), qc.invalidateQueries({ queryKey: ["insights", userId] })]);
     },
   });
 

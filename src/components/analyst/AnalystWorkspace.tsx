@@ -1,3 +1,4 @@
+import { SavedInsightsContext, useSavedInsights } from "@/hooks/use-insights";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Database, MessageSquare } from "lucide-react";
@@ -49,6 +50,7 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
   const liveAnswer = run?.answer ?? null;
   const runIds = useMemo(() => answerRunIds(messages.data ?? [], liveAnswer), [messages.data, liveAnswer]);
   const ratings = useAnswerRatings(runIds);
+  const savedInsights = useSavedInsights(id, runIds);
 
   useEffect(() => {
     if (conversation.data?.dataset_id) selectDataset(conversation.data.dataset_id);
@@ -80,7 +82,7 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
               {messagesPending ? <LoadingState label="Loading messages…" /> : null}
               {messagesFailed ? <ErrorState message={messages.error?.message ?? "We couldn't load the conversation messages. Please try again."} onRetry={() => void messages.refetch()} /> : null}
               {!messagesPending && !messagesFailed && empty ? <StarterQuestions disabled={controller.sending || !currentDataset} onSelect={send} /> : null}
-              {!messagesPending && !messagesFailed && !empty ? <AnswerRatingsContext value={ratings}><ChatTranscript messages={savedMessages} run={run} questionRef={autoScroll.questionRef} answerRef={autoScroll.answerRef} onRetrySaved={(message) => { if (conversationId && currentDataset) controller.retrySaved(currentDataset.id, conversationId, message); }} onOption={send} /></AnswerRatingsContext> : null}
+              {!messagesPending && !messagesFailed && !empty ? <SavedInsightsContext value={savedInsights}><AnswerRatingsContext value={ratings}><ChatTranscript messages={savedMessages} run={run} questionRef={autoScroll.questionRef} answerRef={autoScroll.answerRef} onRetrySaved={(message) => { if (conversationId && currentDataset) controller.retrySaved(currentDataset.id, conversationId, message); }} onOption={send} /></AnswerRatingsContext></SavedInsightsContext> : null}
               {run?.status === "error" ? <div className="mt-4"><AnalystErrorNotice run={run} questionsLimit={me.data?.usage.questions_limit ?? null} onRetry={controller.retry} onTryNow={controller.tryNow} /></div> : null}
             </div>
           </div>

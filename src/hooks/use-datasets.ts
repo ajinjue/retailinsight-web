@@ -68,6 +68,6 @@ export function useDeleteDataset() {
   return useMutation({
     retry: false,
     mutationFn: (id: string) => api.deleteDataset(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["datasets"] }),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ["datasets"] }), qc.invalidateQueries({ queryKey: ["insights"] })]),
   });
 }

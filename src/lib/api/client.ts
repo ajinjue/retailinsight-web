@@ -122,7 +122,7 @@ function errorFromBody(status: number, text: string): ApiError {
   );
 }
 
-export async function apiRequest<T>(path: string, init: RequestInit = {}, auth = true, timeoutMs = TIMEOUT_MS): Promise<T> {
+export async function apiRequest<T>(path: string, init: RequestInit = {}, auth = true, timeoutMs = TIMEOUT_MS, onStatus?: (status: number) => void): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (init.body !== undefined && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
@@ -139,6 +139,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, auth =
       throw new ApiError("network_error", "Network failure or timeout.", 0);
     }
     if (!res.ok) throw await parseError(res);
+    onStatus?.(res.status);
     if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
   } finally {
@@ -339,6 +340,14 @@ async function exportCsv(runId: string): Promise<CsvExport> {
 }
 
 export const api = {
+  createInsight: async (request: CreateInsightRequest) => {
+    let status = 201;
+    const insight = await apiRequest<InsightResponse>("/api/insights", { method: "POST", body: JSON.stringify(request) }, true, TIMEOUT_MS, (value) => { status = value; });
+    return { insight, status };
+  },
+  updateInsight: (id: string, request: UpdateInsightRequest) =>
+    apiRequest<InsightResponse>(`/api/insights/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(request) }),
+  deleteInsight: (id: string) => apiRequest<void>(`/api/insights/${encodeURIComponent(id)}`, { method: "DELETE" }),
   me: () => apiRequest<MeResponse>("/api/me"),
   createConversation: (request: CreateConversationRequest) =>
     apiRequest<ConversationResponse>("/api/conversations", { method: "POST", body: JSON.stringify(request) }),

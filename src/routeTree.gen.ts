@@ -23,6 +23,7 @@ import { Route as AppAnalystIndexRouteImport } from './routes/_app/analyst.index
 import { Route as AppAnalystConversationIdRouteImport } from './routes/_app/analyst.$conversationId'
 import { Route as AppDataIndexRouteImport } from './routes/_app/data.index'
 import { Route as AppDataDatasetIdRouteImport } from './routes/_app/data.$datasetId'
+import { Route as AppInsightsInsightIdRouteImport } from './routes/_app/insights_.$insightId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +95,11 @@ const AppDataDatasetIdRoute = AppDataDatasetIdRouteImport.update({
   path: '/data/$datasetId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInsightsInsightIdRoute = AppInsightsInsightIdRouteImport.update({
+  id: '/insights_/$insightId',
+  path: '/insights/$insightId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/analyst/$conversationId': typeof AppAnalystConversationIdRoute
   '/data/$datasetId': typeof AppDataDatasetIdRoute
+  '/insights/$insightId': typeof AppInsightsInsightIdRoute
   '/analyst/': typeof AppAnalystIndexRoute
   '/data/': typeof AppDataIndexRoute
 }
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/analyst/$conversationId': typeof AppAnalystConversationIdRoute
   '/data/$datasetId': typeof AppDataDatasetIdRoute
+  '/insights/$insightId': typeof AppInsightsInsightIdRoute
   '/analyst': typeof AppAnalystIndexRoute
   '/data': typeof AppDataIndexRoute
 }
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/analyst/$conversationId': typeof AppAnalystConversationIdRoute
   '/_app/data/$datasetId': typeof AppDataDatasetIdRoute
+  '/_app/insights_/$insightId': typeof AppInsightsInsightIdRoute
   '/_app/analyst/': typeof AppAnalystIndexRoute
   '/_app/data/': typeof AppDataIndexRoute
 }
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/analyst/$conversationId'
     | '/data/$datasetId'
+    | '/insights/$insightId'
     | '/analyst/'
     | '/data/'
   fileRoutesByTo: FileRoutesByTo
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/analyst/$conversationId'
     | '/data/$datasetId'
+    | '/insights/$insightId'
     | '/analyst'
     | '/data'
   id:
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/analyst/$conversationId'
     | '/_app/data/$datasetId'
+    | '/_app/insights_/$insightId'
     | '/_app/analyst/'
     | '/_app/data/'
   fileRoutesById: FileRoutesById
@@ -300,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDataDatasetIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/insights_/$insightId': {
+      id: '/_app/insights_/$insightId'
+      path: '/insights/$insightId'
+      fullPath: '/insights/$insightId'
+      preLoaderRoute: typeof AppInsightsInsightIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -310,6 +329,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppAnalystConversationIdRoute: typeof AppAnalystConversationIdRoute
   AppDataDatasetIdRoute: typeof AppDataDatasetIdRoute
+  AppInsightsInsightIdRoute: typeof AppInsightsInsightIdRoute
   AppAnalystIndexRoute: typeof AppAnalystIndexRoute
   AppDataIndexRoute: typeof AppDataIndexRoute
 }
@@ -321,6 +341,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppAnalystConversationIdRoute: AppAnalystConversationIdRoute,
   AppDataDatasetIdRoute: AppDataDatasetIdRoute,
+  AppInsightsInsightIdRoute: AppInsightsInsightIdRoute,
   AppAnalystIndexRoute: AppAnalystIndexRoute,
   AppDataIndexRoute: AppDataIndexRoute,
 }

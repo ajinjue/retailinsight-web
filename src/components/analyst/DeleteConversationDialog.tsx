@@ -1,3 +1,5 @@
+import { useInsightCount } from "@/hooks/use-insight-count";
+import { insightCountText } from "@/lib/insights";
 import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
@@ -5,6 +7,7 @@ import { Button } from "@/components/ui/button";
 
 interface Props {
   open: boolean;
+  conversationId?: string;
   title: string;
   deleting: boolean;
   error: string | null;
@@ -12,14 +15,16 @@ interface Props {
   onConfirm: () => void;
 }
 
-export function DeleteConversationDialog({ open, title, deleting, error, onOpenChange, onConfirm }: Props) {
+export function DeleteConversationDialog({ open, conversationId = "", title, deleting, error, onOpenChange, onConfirm }: Props) {
+  const count = useInsightCount("conversation", conversationId, open);
+  const notice = insightCountText("conversation", count.isError ? null : count.data ?? 0);
   return (
     <AlertDialog open={open} onOpenChange={(next) => { if (!deleting) onOpenChange(next); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
           <AlertDialogDescription className="break-words">
-            This permanently deletes "{title}" with its questions, answers and anything saved from them. This can't be undone.
+            This permanently deletes "{title}" with its questions, answers and ratings. This can't be undone. {notice}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}

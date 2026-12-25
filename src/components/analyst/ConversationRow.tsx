@@ -98,7 +98,7 @@ export function ConversationRow({ conversation, userId, datasetId, active, onNav
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <DeleteConversationDialog open={confirmOpen} title={title} deleting={remove.isPending} error={deleteError} onOpenChange={setConfirmOpen} onConfirm={confirmDelete} />
+      <DeleteConversationDialog conversationId={conversation.id} open={confirmOpen} title={title} deleting={remove.isPending} error={deleteError} onOpenChange={setConfirmOpen} onConfirm={confirmDelete} />
     </li>
   );
 }

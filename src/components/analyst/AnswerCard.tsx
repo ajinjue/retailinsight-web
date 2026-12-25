@@ -1,10 +1,11 @@
+import { SaveInsightButton } from "@/components/insights/SaveInsightButton";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnswerRating } from "./AnswerRating";
 import { AnswerResult } from "./AnswerResult";
 import type { QuestionResponse } from "@/lib/api/client";
 
-export function AnswerCard({ response, onOption }: { response: QuestionResponse; onOption: (text: string) => void }) {
+export function AnswerCard({ response, onOption, readOnly = false, exportRunId }: { response: QuestionResponse; onOption: (text: string) => void; readOnly?: boolean; exportRunId?: string | null }) {
   if (response.kind === "clarification" && response.clarification) {
     const clarification = response.clarification;
     return (
@@ -40,9 +41,9 @@ export function AnswerCard({ response, onOption }: { response: QuestionResponse;
       <div className="mt-3 space-y-2">{answer.details.map((detail, index) => <p key={index} className="whitespace-pre-wrap text-sm leading-6 text-foreground">{detail}</p>)}</div>
       {answer.caveats.length ? <ul className="mt-4 space-y-2">{answer.caveats.map((caveat, index) => <li key={index} className="flex gap-2 text-xs leading-5 text-muted-foreground"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /><span className="whitespace-pre-wrap">{caveat}</span></li>)}</ul> : null}
       {simplified ? <p className="mt-3 text-xs leading-5 text-muted-foreground">Standard wording is shown for this answer. The numbers and chart are not affected.</p> : null}
-      {!response.result ? <div className="mt-4 border-t border-border pt-3"><AnswerRating runId={response.analysis_run_id} /></div> : null}
+      {!response.result && !readOnly ? <div className="mt-4 border-t border-border pt-3"><AnswerRating runId={response.analysis_run_id}><SaveInsightButton runId={response.analysis_run_id} headline={answer.headline} /></AnswerRating></div> : null}
     </section>
-    <AnswerResult response={response} />
+    <AnswerResult response={response} readOnly={readOnly} {...(exportRunId !== undefined ? { exportRunId } : {})} />
     </>
   );
 }

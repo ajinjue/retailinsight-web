@@ -8,6 +8,10 @@ import type { PresentedChartSpec, QuestionResponse } from "@/lib/api/client";
 import type { PresentedResult } from "@/lib/analyst-result";
 import { formatAxisTick, numericAxisWidth } from "@/lib/analyst-chart-format";
 import type { ConversationMessage } from "@/lib/analyst";
+import { api } from "@/lib/api/client";
+import { saveBlob } from "@/lib/download";
+import { waitFor } from "@testing-library/react";
+vi.mock("@/lib/download", () => ({ saveBlob: vi.fn() }));
 
 vi.mock("recharts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("recharts")>();
@@ -208,6 +212,16 @@ describe("Analyst result charts", () => {
     expect(screen.queryByRole("heading", { name: /by Period/ })).not.toBeInTheDocument();
   });
 
+  it("exports a single-number answer through the API without changing its CSV", async () => {
+    const blob = new Blob(["Dataset: Retail sales\n\nMeasure,Value\nSales,20\n"], { type: "text/csv" });
+    const exportCsv = vi.spyOn(api, "exportCsv").mockResolvedValue({ blob, filename: "sales.csv", rowsShown: 1, rowsTotal: 1 });
+    renderResult({ chart_spec: spec("kpi"), display: { ...baseResult.display, kpi: { value: "CA$20.00" } } });
+    fireEvent.click(screen.getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => expect(saveBlob).toHaveBeenCalledWith(blob, "sales.csv"));
+    expect(exportCsv).toHaveBeenCalledWith("run");
+    exportCsv.mockRestore();
+  });
+
   it("renders results under both live and reopened explanations", () => {
     const response = responseWith({ chart_spec: spec("kpi"), display: { ...baseResult.display, kpi: { value: "CA$20.00" } } });
     const first = render(<AnswerCard response={response} onOption={vi.fn()} />);
@@ -216,7 +230,7 @@ describe("Analyst result charts", () => {
     const message: ConversationMessage = { id: "a", role: "assistant", content: "", status: "done", created_at: "1", client_message_id: null, analysis_run_id: null, answer_json: response };
     render(<ChatTranscript messages={[message]} run={null} onRetrySaved={vi.fn()} onOption={vi.fn()} />);
     expect(screen.getByText("CA$20.00")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save as insight" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Export CSV" })).toHaveAttribute("title", "This answer has no table to export");
+    expect(screen.getByRole("button", { name: "Save as insight" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "Export CSV" })).not.toBeDisabled();
   });
 });
