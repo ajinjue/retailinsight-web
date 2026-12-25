@@ -21,7 +21,7 @@ interface Props {
 
 export function ConversationRow({ conversation, userId, datasetId, active, onNavigate }: Props) {
   const { rename, remove } = useConversationActions(userId, datasetId);
-  const { run, forgetConversation } = useAnalystController();
+  const { run } = useAnalystController();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(conversation.title);
   const [shownTitle, setShownTitle] = useState<string | null>(null);
@@ -51,8 +51,8 @@ export function ConversationRow({ conversation, userId, datasetId, active, onNav
 
   const confirmDelete = () => {
     setDeleteError(null);
-    remove.mutate(conversation.id, {
-      onSuccess: () => { setConfirmOpen(false); forgetConversation(conversation.id, active); },
+    remove.mutate({ id: conversation.id, wasOpen: active }, {
+      onSuccess: () => setConfirmOpen(false),
       onError: (error) => setDeleteError(`We couldn't delete this conversation. ${friendlyApiError(error).message}`),
     });
   };

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api/client";
+import { useAnalystController } from "@/hooks/use-analyst-controller";
 
 export const CONVERSATION_TITLE_MAX = 200;
 
@@ -12,6 +13,7 @@ export function titleToSave(draft: string, current: string): string | null {
 
 export function useConversationActions(userId: string, datasetId: string) {
   const qc = useQueryClient();
+  const { forgetConversation } = useAnalystController();
   const refreshList = () => qc.invalidateQueries({ queryKey: ["conversations", userId, datasetId] });
 
   const rename = useMutation({
@@ -22,14 +24,16 @@ export function useConversationActions(userId: string, datasetId: string) {
   });
 
   const remove = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async ({ id }: { id: string; wasOpen: boolean }) => {
       try {
         await api.deleteConversation(id);
       } catch (error) {
         if (!(error instanceof ApiError && error.status === 404)) throw error;
       }
     },
-    onSuccess: async (_data, id) => {
+    onSuccess: async (_data, { id, wasOpen }) => {
+      // Leave the open route before removing its queries; the row may unmount here.
+      forgetConversation(id, wasOpen);
       qc.removeQueries({ queryKey: ["conversation", userId, id] });
       qc.removeQueries({ queryKey: ["messages", userId, id] });
       await Promise.all([refreshList(), qc.invalidateQueries({ queryKey: ["insights", userId] })]);
