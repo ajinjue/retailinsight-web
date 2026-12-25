@@ -481,9 +481,9 @@ export type Database = {
       saved_insights: {
         Row: {
           analysis_run_id: string | null
-          answer_json: Json | null
+          answer_json: NonNullable<Json>
           created_at: string
-          dataset_id: string | null
+          dataset_id: string
           id: string
           note: string | null
           pinned: boolean
@@ -493,9 +493,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           analysis_run_id?: string | null
-          answer_json?: Json | null
+          answer_json: NonNullable<Json>
           created_at?: string
-          dataset_id?: string | null
+          dataset_id: string
           id?: string
           note?: string | null
           pinned?: boolean
@@ -504,9 +504,9 @@ export type Database = {
         }
         Update: {
           analysis_run_id?: string | null
-          answer_json?: Json | null
+          answer_json?: NonNullable<Json>
           created_at?: string
-          dataset_id?: string | null
+          dataset_id?: string
           id?: string
           note?: string | null
           pinned?: boolean
