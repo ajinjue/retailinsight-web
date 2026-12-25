@@ -59,3 +59,8 @@
 - [x] Single-number CSV and corrected deletion notices with non-blocking counts.
 - [x] Regression tests, isolated 1280/360 px phone and keyboard checks, and clean build.
 - [ ] Live save/edit/pin/delete, CSV download and retention with a real account: user-managed sign-in is unavailable to the checker; manual checks required.
+
+# Dashboard
+- [x] Welcome, quick actions, getting started, business profile, datasets, recent conversations and recent insights from real reads; independent loading and errors.
+- [x] Seven regression tests and isolated browser checks at 1280, 768 and 360 px with sample responses.
+- [ ] Confirm the dashboard with a real account: user-managed sign-in is unavailable to the checker; manual check required.

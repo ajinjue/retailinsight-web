@@ -12,13 +12,20 @@ export const insightQuery = (userId: string, id: string) => queryOptions({
     return data as unknown as InsightDetail | null;
   },
 });
+/** One light page of insights, pinned first and then newest; never the whole saved answer. */
+async function readInsights(userId: string, from: number, to: number): Promise<InsightItem[]> {
+  const { data, error } = await supabase.from("saved_insights").select(INSIGHTS_SELECT).eq("user_id", userId)
+    .order("pinned", { ascending: false }).order("created_at", { ascending: false }).range(from, to);
+  if (error) throw new Error("We couldn't load your insights. Please try again.");
+  return data as unknown as InsightItem[];
+}
 export const insightsQuery = (userId: string) => infiniteQueryOptions({ queryKey: ["insights", userId, "list"], enabled: !!userId, retry: false, initialPageParam: 0,
-    queryFn: async ({ pageParam }): Promise<InsightItem[]> => {
-      const { data, error } = await supabase.from("saved_insights").select(INSIGHTS_SELECT).eq("user_id", userId)
-        .order("pinned", { ascending: false }).order("created_at", { ascending: false }).range(pageParam, pageParam + 19);
-      if (error) throw new Error("We couldn't load your insights. Please try again.");
-      return data as unknown as InsightItem[];
-    }, getNextPageParam: (last, pages) => last.length === 20 ? pages.length * 20 : undefined,
+    queryFn: ({ pageParam }) => readInsights(userId, pageParam, pageParam + 19),
+    getNextPageParam: (last, pages) => last.length === 20 ? pages.length * 20 : undefined,
+});
+export const recentInsightsQuery = (userId: string) => queryOptions({
+  queryKey: ["insights", userId, "recent"], retry: false,
+  queryFn: () => readInsights(userId, 0, 4),
 });
 export function useInsights(userId: string) { return useInfiniteQuery(insightsQuery(userId)); }
 export const SavedInsightsContext = createContext<ReadonlyMap<string, string>>(new Map());

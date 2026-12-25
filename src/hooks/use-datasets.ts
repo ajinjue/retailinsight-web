@@ -32,6 +32,10 @@ export const datasetsQuery = () => queryOptions({
   },
 });
 
+/** The user's own datasets; the shared demo dataset never counts as one. */
+export const ownDatasets = (datasets: DatasetListItem[], userId: string) =>
+  datasets.filter((dataset) => !dataset.is_demo && dataset.user_id === userId);
+
 export const useDatasets = () => useQuery(datasetsQuery());
 
 export function useDatasetRow(datasetId: string) {

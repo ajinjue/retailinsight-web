@@ -18,8 +18,8 @@ export function readableInsight(value: unknown): QuestionResponse | null {
       typeof value.answer.headline !== "string" || !Array.isArray(value.answer.details) || !Array.isArray(value.answer.caveats)) return null;
   return value;
 }
-export function savedDate(date: string) {
-  return new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(date));
+export function savedDate(date: string, locale = "en-CA") {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(date));
 }
 export function insightCountText(kind: "conversation" | "dataset", count: number | null): string | null {
   if (count === null) return kind === "conversation" ? "Saved insights will stay on your Insights page." : null;
