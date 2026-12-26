@@ -19,8 +19,8 @@ export function DatasetSwitcher() {
     <div className="flex min-w-0 items-center gap-2">
       <Database className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       <Select value={activeDataset?.id ?? ""} onValueChange={change} disabled={sending || loading || !!error || readyDatasets.length === 0}>
-        <SelectTrigger aria-label="Active dataset" className="h-8 min-w-0 max-w-56 bg-background text-xs shadow-none">
-          <SelectValue placeholder={label}>{label}</SelectValue>
+        <SelectTrigger aria-label="Active dataset" className="h-11 min-w-0 flex-1 bg-background text-xs shadow-none sm:h-8 [&>span]:min-w-0 [&>span]:truncate [&>svg]:shrink-0">
+          <SelectValue placeholder={label}><span className="block truncate">{label}</span></SelectValue>
         </SelectTrigger>
         <SelectContent>
           {readyDatasets.map((dataset) => <SelectItem key={dataset.id} value={dataset.id}>{dataset.name}</SelectItem>)}

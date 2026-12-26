@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { storyInsightQuery, type StoryInsight } from "@/hooks/use-data-story";
 import { readableInsight, savedDate } from "@/lib/insights";
 import { hasDrawableChart, unitLabel } from "@/lib/analyst-result";
-import { KpiResult } from "@/components/analyst/KpiResult";
+import { StoryKpi } from "./StoryKpi";
 import { ResultChart } from "@/components/analyst/ResultChart";
 import { LoadingState } from "@/components/states/LoadingState";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -33,21 +33,29 @@ export function DataStoryCard({ userId, datasetId, item, locale, versions, curre
   const versionText = versionsFailed ? "Version could not be checked" : !versions ? "Loading version…"
     : version ? `Version ${version.version_no}` : "Version no longer available";
   const headline = answer?.answer?.headline ?? saved?.headline ?? item.headline;
+  const kpi = drawable && result?.chart_spec.type === "kpi" ? result.display.kpi : null;
+  const metadata = <div className="space-y-1 text-xs text-muted-foreground">
+    {kpi?.period ?? period ? <p>{kpi?.period ?? period}</p> : null}
+    {unit && !(kpi?.value.includes("%") && unit === "Unit: %") ? <p>{unit}</p> : null}
+    <p>{versionText} · Saved on {savedDate(saved?.created_at ?? item.created_at, locale)}</p>
+    {version && currentVersionId && version.id !== currentVersionId ? <p>From an older version</p> : null}
+  </div>;
   const fallback = <div className="space-y-2"><p className="text-sm text-muted-foreground">This saved answer can't be drawn. Its saved takeaway is shown above.</p>
     <Button variant="outline" size="sm" onClick={() => void query.refetch()}>Retry saved answer</Button></div>;
   return <article className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4">
     <h4 className="break-words font-semibold text-foreground"><Link to="/insights/$insightId" params={{ insightId: item.id }} className="hover:text-teal hover:underline">{saved?.title ?? item.title}</Link></h4>
+    {kpi ? <StoryResultBoundary key={query.dataUpdatedAt} fallback={fallback}><StoryKpi kpi={kpi} /></StoryResultBoundary> : null}
     {headline ? <p className="whitespace-pre-wrap break-words text-sm text-foreground">{headline}</p> : null}
-    <p className="text-xs text-muted-foreground">{versionText} · Saved on {savedDate(saved?.created_at ?? item.created_at, locale)}</p>
-    {version && currentVersionId && version.id !== currentVersionId ? <p className="text-xs text-muted-foreground">From an older version</p> : null}
+    {kpi ? metadata : <><p className="text-xs text-muted-foreground">{versionText} · Saved on {savedDate(saved?.created_at ?? item.created_at, locale)}</p>
+      {version && currentVersionId && version.id !== currentVersionId ? <p className="text-xs text-muted-foreground">From an older version</p> : null}</>}
     {query.isPending ? <LoadingState label="Loading saved answer…" /> : query.isError ? <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />
-      : drawable && answer && result ? <StoryResultBoundary key={query.dataUpdatedAt} fallback={fallback}>
-        {result.chart_spec.type === "kpi" && result.display.kpi ? <KpiResult kpi={result.display.kpi} /> : <ResultChart response={answer} />}
+      : drawable && answer && result ? !kpi ? <StoryResultBoundary key={query.dataUpdatedAt} fallback={fallback}>
+        <ResultChart response={answer} />
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
           {unit ? <p>{unit}</p> : null}
           {period ? <p>{period}</p> : null}
         </div>
-      </StoryResultBoundary> : fallback}
+      </StoryResultBoundary> : null : fallback}
     {saved?.note ?? item.note ? <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{saved?.note ?? item.note}</p> : null}
   </article>;
 }

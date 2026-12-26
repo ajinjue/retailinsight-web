@@ -25,9 +25,9 @@ export function TopBar({ onOpenMenu, businessName }: { onOpenMenu: () => void; b
           <Button variant="outline" className="shrink-0" onClick={() => void signOut()}><LogOut className="h-4 w-4" />Sign out</Button>
         </div>
       </div>
-      <div className="flex min-w-0 items-center justify-between gap-3 border-t border-border px-4 py-2 sm:px-6">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center gap-2 border-t border-border px-4 py-2 sm:flex sm:justify-between sm:gap-3 sm:px-6">
         <span title={businessName ?? undefined} className="min-w-0 truncate text-sm text-muted-foreground">{businessName ?? "Business profile not set"}</span>
-        <div className="hidden min-w-0 sm:block"><DatasetSwitcher /></div>
+        <div className="min-w-0 sm:w-64 sm:shrink-0"><DatasetSwitcher /></div>
       </div>
     </header>
   );

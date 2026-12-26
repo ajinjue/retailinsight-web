@@ -27,6 +27,11 @@ vi.mock("@/components/analyst/ResultChart", () => ({ ResultChart: ({ response }:
 import { ActiveDatasetProvider, useActiveDataset } from "@/hooks/use-active-dataset";
 import { DataStory } from "@/components/dashboard/DataStory";
 import { chooseStoryInsights, storyPart, type StoryInsight } from "@/hooks/use-data-story";
+import { TopBar } from "@/components/layout/TopBar";
+import { KpiResult } from "@/components/analyst/KpiResult";
+vi.mock("@/hooks/use-session-user", () => ({ useSessionUser: () => ({ email: "", is_anonymous: false }) }));
+vi.mock("@/hooks/use-sign-out", () => ({ useSignOut: () => vi.fn() }));
+vi.mock("@/hooks/use-analyst-controller", () => ({ useAnalystController: () => ({ sending: false, newConversation: vi.fn() }) }));
 
 function insight(id: string, type = "kpi", extra: Row = {}): Row {
   const headline = `Takeaway ${id}`;
@@ -47,9 +52,11 @@ async function show(children: ReactNode = <><SelectDataset /><DataStory userId="
   return client;
 }
 const fullReads = () => db.reads.filter(r => r.table === "saved_insights" && r.select.split(",").some(s => s.trim() === "answer_json"));
-beforeEach(() => { localStorage.clear(); db.reads = []; db.insights = []; db.failedIds.clear(); db.failList = false;
+beforeEach(() => { vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  Element.prototype.scrollIntoView = vi.fn();
+  localStorage.clear(); db.reads = []; db.insights = []; db.failedIds.clear(); db.failList = false;
   db.datasets = [1, 2].map(n => ({ id: `d${n}`, name: `Dataset ${n}`, user_id: "u", status: "ready", created_at: n === 1 ? "2026-12-26" : "2026-12-25", current_version_id: "current" })); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 it("shows only the selected dataset and changes the story with the top-bar selection", async () => {
   db.insights = [insight("one"), insight("two", "kpi", { dataset_id: "d2" }), insight("other-user", "kpi", { user_id: "someone" })];
@@ -79,7 +86,7 @@ it("reads versions once for all cards and labels old and unavailable versions ho
   await show(); expect(screen.getByText("From an older version")).toBeInTheDocument();
   expect(screen.getByText("Version no longer available", { exact: false })).toBeInTheDocument();
   expect(db.reads.filter(r => r.table === "dataset_versions")).toHaveLength(1);
-  expect(screen.getByText("+$2 saved")).toBeInTheDocument(); expect(screen.getByText("December saved")).toBeInTheDocument();
+  expect(screen.getByText("Change: +$2 saved")).toBeInTheDocument(); expect(screen.getByText("December saved")).toBeInTheDocument();
 });
 it("shows title and stored headline for unreadable and undrawable answers without an empty chart", async () => {
   const bad = insight("undrawable", "line");
@@ -117,4 +124,47 @@ it("puts unusual values and correlations in closer look regardless of chart type
   expect(storyPart(insight("correlation", "scatter", { tool_name: "correlation_check" }) as unknown as StoryInsight)).toBe("Worth a closer look");
   expect(storyPart(insight("compare", "bar", { tool_name: "compare_periods" }) as unknown as StoryInsight)).toBe("What changed over time");
   expect(chooseStoryInsights([insight("bad", "kpi", { result_status: "error" })] as unknown as StoryInsight[])).toEqual([]);
+});
+it("uses exactly one top-bar selector to change the story, without a hidden phone wrapper", async () => {
+  db.insights = [insight("one"), insight("two", "kpi", { dataset_id: "d2" })];
+  await show(<><TopBar businessName="My store" onOpenMenu={() => {}} /><DataStory userId="u" locale="en-CA" /></>);
+  const selector = screen.getByRole("combobox", { name: "Active dataset" });
+  expect(screen.getAllByRole("combobox", { name: "Active dataset" })).toHaveLength(1);
+  expect(selector).toHaveClass("h-11");
+  for (let node: HTMLElement | null = selector; node; node = node.parentElement) expect(node).not.toHaveClass("hidden");
+  fireEvent.keyDown(selector, { key: "ArrowDown" });
+  fireEvent.click(await screen.findByRole("option", { name: "Dataset 2" }));
+  expect(await screen.findByText("$two saved")).toBeInTheDocument();
+  expect(screen.queryByText("$one saved")).not.toBeInTheDocument();
+});
+it.each([2, 3, 4])("fills the wide number grid with %s columns", async count => {
+  db.insights = Array.from({ length: count }, (_, n) => insight(`number${n}`));
+  await show();
+  const cards = screen.getAllByRole("article");
+  expect(cards).toHaveLength(count);
+  expect(cards[0]?.parentElement).toHaveClass(count === 2 ? "sm:grid-cols-2" : `xl:grid-cols-${count}`);
+});
+it("orders compact values before headlines, shows the period once, and omits redundant percent units", async () => {
+  const row = insight("percent");
+  const result = (row["answer_json"] as { result: { unit: string; display: { kpi: Row } } }).result;
+  result.unit = "percent";
+  result.display.kpi = { value: "12.34%", change: "+2.00%", pct_change: "+3.00%", period: "December saved", base_period: "November saved" };
+  db.insights = [row]; await show();
+  const card = screen.getByRole("article");
+  expect(card.textContent).toMatch(/Title percent.*12.34%.*Change: \+2.00%.*Percentage change: \+3.00%.*Compared with November saved.*Takeaway percent.*December saved.*Version 1.*Saved on/);
+  expect(screen.getAllByText("December saved")).toHaveLength(1);
+  expect(screen.queryByText("Saved date range")).not.toBeInTheDocument();
+  expect(screen.queryByText("Unit: %")).not.toBeInTheDocument();
+  expect(card.querySelector(".bg-muted\\/30")).toBeNull();
+});
+it("suggests another dataset only when another ready dataset exists", async () => {
+  await show(); expect(screen.getByText("Or choose another dataset at the top of the page.")).toBeInTheDocument();
+  cleanup(); db.datasets = db.datasets.slice(0, 1); await show();
+  expect(screen.queryByText("Or choose another dataset at the top of the page.")).not.toBeInTheDocument();
+});
+it("leaves the Analyst and Insight KPI presentation unchanged", () => {
+  const { container } = render(<KpiResult kpi={{ value: "$12,822,602.61", change: "+$2.00", pct_change: "+3%", period: "December", base_period: "November" }} />);
+  expect(container.firstElementChild).toHaveClass("rounded-lg", "border", "bg-muted/30", "p-5");
+  expect(screen.getByText("$12,822,602.61")).toHaveClass("text-3xl");
+  expect(Array.from(container.querySelectorAll("dt")).map(node => node.textContent)).toEqual(["Change", "Percentage change", "Period", "Compared with"]);
 });

@@ -70,3 +70,9 @@
 - [x] Saved-only number/chart cards, honest labels and independent states; replace Recent insights.
 - [x] Requested regression tests (337 passing), clean type check/build and isolated Chromium checks at 1280, 768 and 360 px.
 - [ ] Verify the story with real saved insights: user-managed sign-in is unavailable to the checker; manual verification required.
+
+# Phone dataset selector and dashboard number cards
+- [x] Show one accessible selector at every width, preserving selection behaviour.
+- [x] Fit exact dashboard KPI values and compact card ordering, grids and empty guidance.
+- [x] All 344 regression tests and the platform type check pass; Chromium checks pass at 360, 768, 1280 and 1920 px with two, three and four cards, using isolated responses.
+- [ ] Verify selection and saved cards with a real account: user-managed sign-in cannot be supplied by the checker; manual verification required.

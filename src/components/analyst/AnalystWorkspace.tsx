@@ -7,7 +7,6 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
 import { LoadingState } from "@/components/states/LoadingState";
-import { DatasetSwitcher } from "@/components/layout/DatasetSwitcher";
 import { useActiveDataset } from "@/hooks/use-active-dataset";
 import { useAnalystController } from "@/hooks/use-analyst-controller";
 import { useQuery } from "@tanstack/react-query";
@@ -72,7 +71,6 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
   const empty = savedMessages.length === 0 && !run;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-2 sm:hidden"><DatasetSwitcher /></div>
       <section aria-label="AI Analyst workspace" className={`grid min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-background ${listVisibility.visible ? "lg:grid-cols-[15rem_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)]"}`}>
         {listVisibility.visible ? <aside className="hidden min-h-0 border-r border-border lg:block">{list}</aside> : null}
         <div className="flex min-h-0 min-w-0 flex-col">
