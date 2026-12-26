@@ -34,6 +34,7 @@ vi.mock("@/lib/supabase", () => ({ supabase: {
 } }));
 
 import { DashboardPage } from "@/components/dashboard/DashboardPage";
+import { ActiveDatasetProvider } from "@/hooks/use-active-dataset";
 
 const profile = { user_id: "u", business_name: "North Shore Outfitters", business_type: "Sporting goods", country: "Canada", region: "Ontario", currency: "CAD", timezone: "America/Toronto", locale: "fr-CA" };
 const dataset = (n: number, extra: Row = {}) => ({
@@ -46,7 +47,7 @@ const insight = (n: number, pinned = false) => ({ id: `i${n}`, user_id: "u", tit
 
 async function show() {
   const client = new QueryClient();
-  const root = createRootRoute({ component: () => <QueryClientProvider client={client}><DashboardPage userId="u" /></QueryClientProvider>, notFoundComponent: () => null });
+  const root = createRootRoute({ component: () => <QueryClientProvider client={client}><ActiveDatasetProvider userId="u"><DashboardPage userId="u" /></ActiveDatasetProvider></QueryClientProvider>, notFoundComponent: () => null });
   const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ["/"] }) });
   await router.load();
   render(<RouterProvider router={router} />);
@@ -55,7 +56,7 @@ async function show() {
 const section = (name: string) => within(screen.getByRole("region", { name }));
 const titles = (name: string) => section(name).getAllByRole("listitem").map((item) => within(item).getByRole("link").textContent);
 
-beforeEach(() => { db.tables = {}; db.failing.clear(); db.reads = []; });
+beforeEach(() => { db.tables = {}; db.failing.clear(); db.reads = []; localStorage.clear(); });
 afterEach(cleanup);
 
 it("guides a new user through three unfinished steps and gives each empty section one link", async () => {
@@ -68,7 +69,8 @@ it("guides a new user through three unfinished steps and gives each empty sectio
   expect(screen.getByRole("button", { name: "Ask a question" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Ask a question" })).toHaveAccessibleDescription("You can ask questions once a dataset is ready.");
   expect(section("Business profile").getByRole("link", { name: "Add your business details" })).toHaveAttribute("href", "/business-profile");
-  for (const name of ["Business profile", "Datasets", "Recent conversations", "Recent insights"]) expect(section(name).getAllByRole("link")).toHaveLength(1);
+  for (const name of ["Business profile", "Datasets", "Recent conversations"]) expect(section(name).getAllByRole("link")).toHaveLength(1);
+  expect(section("Your data story").getByText(/Choose a dataset/)).toBeInTheDocument();
 });
 
 it("shows a user's real data, linked and formatted for their locale", async () => {
@@ -83,8 +85,8 @@ it("shows a user's real data, linked and formatted for their locale", async () =
   expect(section("Datasets").getByText(/Version 2 · 19\s883 rows/)).toBeInTheDocument();
   expect(section("Recent conversations").getByRole("link", { name: "Question 3" })).toHaveAttribute("href", "/analyst/c3");
   expect(section("Recent conversations").getByText("Sales 3 · 3 déc. 2026")).toBeInTheDocument();
-  expect(section("Recent insights").getByRole("link", { name: "Insight 4" })).toHaveAttribute("href", "/insights/i4");
-  expect(section("Recent insights").getByRole("link", { name: "View all insights" })).toHaveAttribute("href", "/insights");
+  expect(section("Your data story").getByRole("link", { name: "View all insights" })).toHaveAttribute("href", "/insights");
+  expect(screen.queryByRole("region", { name: "Recent insights" })).not.toBeInTheDocument();
 });
 
 it("labels the demo dataset and never counts it as the user's own", async () => {
@@ -114,7 +116,6 @@ it("limits every list to five in the right order", async () => {
   expect(section("Datasets").getByText("You have 7 datasets.")).toBeInTheDocument();
   expect(titles("Datasets")).toEqual(["Sales 7", "Sales 6", "Sales 5", "Sales 4", "Sales 3"]);
   expect(titles("Recent conversations")).toEqual(["Question 7", "Question 6", "Question 5", "Question 4", "Question 3"]);
-  expect(titles("Recent insights")).toEqual(["Insight 1", "Insight 7", "Insight 6", "Insight 5", "Insight 4"]);
 });
 
 it("keeps other sections when one fails, and recovers on retry", async () => {
@@ -124,17 +125,19 @@ it("keeps other sections when one fails, and recovers on retry", async () => {
   expect(section("Recent conversations").getByRole("alert")).toHaveTextContent("We couldn't load your conversations. Please try again.");
   expect(screen.getAllByRole("alert")).toHaveLength(1);
   expect(titles("Datasets")).toEqual(["Sales 1"]);
-  expect(titles("Recent insights")).toEqual(["Insight 1"]);
+  expect(section("Your data story").getByText("Save answers from AI Analyst to build your data story.")).toBeInTheDocument();
   db.failing.clear();
   fireEvent.click(section("Recent conversations").getByRole("button", { name: "Try again" }));
   expect(await screen.findByRole("link", { name: "Question 1" })).toBeInTheDocument();
 });
 
-it("reads five light insight rows and never the whole saved answer", async () => {
+it("reads twenty dataset-scoped light insight rows and never the whole saved answer", async () => {
+  db.tables = { datasets: [dataset(1)] };
   await show();
   const reads = db.reads.filter((read) => read.table === "saved_insights");
   expect(reads).toHaveLength(1);
-  expect(reads[0]?.count).toBe(5);
+  expect(reads[0]?.count).toBe(20);
+  expect(reads[0]?.filters).toEqual({ user_id: "u", dataset_id: "d1" });
   const columns = (reads[0]?.select ?? "").split(",").map((column) => column.trim());
   expect(columns).toContain("title");
   expect(columns.filter((column) => column.includes("answer_json") && !column.includes("->"))).toEqual([]);

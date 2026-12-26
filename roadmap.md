@@ -64,3 +64,9 @@
 - [x] Welcome, quick actions, getting started, business profile, datasets, recent conversations and recent insights from real reads; independent loading and errors.
 - [x] Seven regression tests and isolated browser checks at 1280, 768 and 360 px with sample responses.
 - [ ] Confirm the dashboard with a real account: user-managed sign-in is unavailable to the checker; manual check required.
+
+# Dashboard data story
+- [x] Dataset-scoped light selection, chosen snapshots and shared version lookup.
+- [x] Saved-only number/chart cards, honest labels and independent states; replace Recent insights.
+- [x] Requested regression tests (337 passing), clean type check/build and isolated Chromium checks at 1280, 768 and 360 px.
+- [ ] Verify the story with real saved insights: user-managed sign-in is unavailable to the checker; manual verification required.

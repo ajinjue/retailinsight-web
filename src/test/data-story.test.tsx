@@ -1,0 +1,120 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+
+type Row = Record<string, unknown>;
+interface Read { table: string; select: string; filters: Row; orders: [string, boolean][]; limit: number | null }
+const db = vi.hoisted(() => ({ insights: [] as Row[], reads: [] as Read[], failedIds: new Set<string>(), failList: false, datasets: [] as Row[] }));
+vi.mock("@/lib/supabase", () => ({ supabase: { from: (table: string) => {
+  const read: Read = { table, select: "", filters: {}, orders: [], limit: null }; db.reads.push(read);
+  const result = () => {
+    if (table === "saved_insights" && (db.failedIds.has(String(read.filters["id"])) || (db.failList && !read.filters["id"]))) return { data: null, error: {} };
+    let rows = table === "saved_insights" ? db.insights : table === "datasets" ? db.datasets : [{ id: "old", dataset_id: "d1", version_no: 1 }, { id: "current", dataset_id: "d1", version_no: 2 }];
+    rows = rows.filter(row => Object.entries(read.filters).every(([key, value]) => row[key] === value));
+    for (const [key, ascending] of [...read.orders].reverse()) rows = [...rows].sort((a, b) => String(a[key]).localeCompare(String(b[key])) * (ascending ? 1 : -1));
+    return { data: read.limit === null ? rows : rows.slice(0, read.limit), error: null };
+  };
+  const q = { select: (s: string) => { read.select = s; return q; }, eq: (k: string, v: unknown) => { read.filters[k] = v; return q; },
+    order: (k: string, o: { ascending: boolean }) => { read.orders.push([k, o.ascending]); return q; },
+    limit: (n: number) => { read.limit = n; return q; }, maybeSingle: async () => { const r = result(); return { ...r, data: r.data?.[0] ?? null }; },
+    then: (resolve: (r: unknown) => unknown) => Promise.resolve(result()).then(resolve) };
+  return q;
+} } }));
+// Chart rendering itself is covered by the Analyst chart suite. Keep this suite focused on story reads and cards.
+vi.mock("@/components/analyst/ResultChart", () => ({ ResultChart: ({ response }: { response: { answer: { headline: string } } }) => <div role="img" aria-label={response.answer.headline}>Saved chart</div> }));
+import { ActiveDatasetProvider, useActiveDataset } from "@/hooks/use-active-dataset";
+import { DataStory } from "@/components/dashboard/DataStory";
+import { chooseStoryInsights, storyPart, type StoryInsight } from "@/hooks/use-data-story";
+
+function insight(id: string, type = "kpi", extra: Row = {}): Row {
+  const headline = `Takeaway ${id}`;
+  return { id, user_id: "u", dataset_id: "d1", title: `Title ${id}`, headline, note: "My saved note", pinned: false,
+    created_at: "2026-12-26T00:00:00Z", version_id: "old", chart_type: type, result_status: "ok", tool_name: "aggregate_metric",
+    answer_json: { schema_version: 1, kind: "answer", answer: { headline, details: [], caveats: [] },
+      result: { status: "ok", dataset_version_id: "old", tool_name: "aggregate_metric", chart_spec: { type, x: "date", y: "value", unit: "currency" }, unit: "currency",
+        data: { rows: [{ date: "2026-12-01", value: 12 }] }, display: { currency: "CAD", point_labels: ["$12.00"], values: {},
+          kpi: type === "kpi" ? { value: `$${id} saved`, change: "+$2 saved", period: "December saved" } : null, date_range: "Saved date range" } } }, ...extra };
+}
+function SelectDataset() { const active = useActiveDataset(); return <button onClick={() => active.selectDataset("d2")}>Choose second dataset</button>; }
+async function show(children: ReactNode = <><SelectDataset /><DataStory userId="u" locale="en-CA" /></>) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const root = createRootRoute({ component: () => <QueryClientProvider client={client}><ActiveDatasetProvider userId="u">{children}</ActiveDatasetProvider></QueryClientProvider> });
+  const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ["/"] }) });
+  await router.load(); render(<RouterProvider router={router} />);
+  await waitFor(() => expect(screen.queryAllByRole("status")).toHaveLength(0));
+  return client;
+}
+const fullReads = () => db.reads.filter(r => r.table === "saved_insights" && r.select.split(",").some(s => s.trim() === "answer_json"));
+beforeEach(() => { localStorage.clear(); db.reads = []; db.insights = []; db.failedIds.clear(); db.failList = false;
+  db.datasets = [1, 2].map(n => ({ id: `d${n}`, name: `Dataset ${n}`, user_id: "u", status: "ready", created_at: n === 1 ? "2026-12-26" : "2026-12-25", current_version_id: "current" })); });
+afterEach(cleanup);
+
+it("shows only the selected dataset and changes the story with the top-bar selection", async () => {
+  db.insights = [insight("one"), insight("two", "kpi", { dataset_id: "d2" }), insight("other-user", "kpi", { user_id: "someone" })];
+  await show(); expect(screen.getByText("$one saved")).toBeInTheDocument(); expect(screen.queryByText("$two saved")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Choose second dataset" }));
+  expect(await screen.findByText("$two saved")).toBeInTheDocument(); expect(screen.queryByText("$one saved")).not.toBeInTheDocument();
+  expect(screen.queryByText("Title other-user")).not.toBeInTheDocument();
+});
+it("keeps pinned first, selects four numbers and four charts, and loads only their full answers", async () => {
+  db.insights = [insight("pinned", "kpi", { pinned: true, created_at: "2026-01-01" }),
+    ...[1, 2, 3, 4, 5].map(n => insight(`number${n}`, "kpi", { created_at: `2026-12-2${n}` })),
+    ...[1, 2, 3, 4, 5].map(n => insight(`chart${n}`, "line", { created_at: `2026-12-2${n}` })),
+    insight("failed-status", "kpi", { result_status: "error", pinned: true })];
+  await show();
+  expect(screen.getAllByRole("article")).toHaveLength(8);
+  expect(screen.getAllByRole("article").slice(0, 4).map(a => a.querySelector("h4")?.textContent)).toEqual(["Title pinned", "Title number5", "Title number4", "Title number3"]);
+  expect(fullReads().map(r => r.filters["id"]).sort()).toEqual(["pinned", "number5", "number4", "number3", "chart5", "chart4", "chart3", "chart2"].sort());
+  const light = db.reads.find(r => r.table === "saved_insights" && r.limit === 20)!;
+  expect(light.select.split(",").map(s => s.trim())).not.toContain("answer_json");
+  expect(light.select).toContain("result_status:answer_json->result->>status");
+  expect(light.select).toContain("tool_name:answer_json->result->>tool_name");
+  expect(light.select).toContain("chart_type:answer_json->result->chart_spec->>type");
+  expect(light.filters).toEqual({ user_id: "u", dataset_id: "d1" });
+});
+it("reads versions once for all cards and labels old and unavailable versions honestly", async () => {
+  db.insights = [insight("old"), insight("gone", "kpi", { version_id: "gone", answer_json: null })];
+  await show(); expect(screen.getByText("From an older version")).toBeInTheDocument();
+  expect(screen.getByText("Version no longer available", { exact: false })).toBeInTheDocument();
+  expect(db.reads.filter(r => r.table === "dataset_versions")).toHaveLength(1);
+  expect(screen.getByText("+$2 saved")).toBeInTheDocument(); expect(screen.getByText("December saved")).toBeInTheDocument();
+});
+it("shows title and stored headline for unreadable and undrawable answers without an empty chart", async () => {
+  const bad = insight("undrawable", "line");
+  (bad["answer_json"] as { result: { data: unknown } }).result.data = {};
+  const malformed = insight("malformed", "kpi");
+  delete (malformed["answer_json"] as { result: Row }).result["display"];
+  db.insights = [insight("unreadable", "line", { answer_json: {} }), bad, malformed];
+  await show(); expect(screen.getByRole("link", { name: "Title unreadable" })).toBeInTheDocument();
+  expect(screen.getByText("Takeaway unreadable")).toBeInTheDocument(); expect(screen.getByText("Takeaway undrawable")).toBeInTheDocument();
+  expect(screen.getByText("Takeaway malformed")).toBeInTheDocument();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+});
+it("keeps other cards visible if one full read fails and retries that card", async () => {
+  db.insights = [insight("failed"), insight("good")]; db.failedIds.add("failed"); await show();
+  expect(screen.getByText("$good saved")).toBeInTheDocument(); expect(screen.getByRole("alert")).toHaveTextContent("We couldn't load this insight.");
+  db.failedIds.clear(); fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("$failed saved")).toBeInTheDocument();
+});
+it("handles empty and failed lists inside the section, with an Analyst link or Retry", async () => {
+  await show(); expect(screen.getByText("Save answers from AI Analyst to build your data story.")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Go to AI Analyst" })).toHaveAttribute("href", "/analyst");
+  expect(screen.queryByRole("heading", { name: "Key numbers" })).not.toBeInTheDocument(); expect(fullReads()).toHaveLength(0);
+  cleanup(); db.failList = true; await show(); expect(screen.getByRole("alert")).toHaveTextContent("We couldn't load your data story.");
+  db.failList = false; fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("Save answers from AI Analyst to build your data story.")).toBeInTheDocument();
+});
+it("refreshes the list and chosen snapshots on insight invalidation", async () => {
+  db.insights = [insight("one")]; const client = await show();
+  db.insights = [insight("one", "kpi", { title: "Edited title" })];
+  await client.invalidateQueries({ queryKey: ["insights"] });
+  expect(await screen.findByRole("link", { name: "Edited title" })).toBeInTheDocument();
+});
+it("puts unusual values and correlations in closer look regardless of chart type", () => {
+  expect(storyPart(insight("outlier", "kpi", { tool_name: "outlier_check" }) as unknown as StoryInsight)).toBe("Worth a closer look");
+  expect(storyPart(insight("correlation", "scatter", { tool_name: "correlation_check" }) as unknown as StoryInsight)).toBe("Worth a closer look");
+  expect(storyPart(insight("compare", "bar", { tool_name: "compare_periods" }) as unknown as StoryInsight)).toBe("What changed over time");
+  expect(chooseStoryInsights([insight("bad", "kpi", { result_status: "error" })] as unknown as StoryInsight[])).toEqual([]);
+});
