@@ -66,6 +66,8 @@
 - [ ] Confirm the dashboard with a real account: user-managed sign-in is unavailable to the checker; manual check required.
 
 # Dashboard data story
+- [x] Separate fixed unit/tool display order from pinned/newest selection, using lightweight unit projections only.
+- [x] Fixed-order regression coverage: all 356 tests pass; type check and production build are clean. Real-account browser verification remains unavailable as noted below.
 - [x] Dataset-scoped light selection, chosen snapshots and shared version lookup.
 - [x] Saved-only number/chart cards, honest labels and independent states; replace Recent insights.
 - [x] Requested regression tests (337 passing), clean type check/build and isolated Chromium checks at 1280, 768 and 360 px.

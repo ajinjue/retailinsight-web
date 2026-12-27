@@ -7,8 +7,10 @@ export interface StoryInsight extends InsightItem {
   result_status: string | null;
   tool_name: string | null;
   chart_type: string | null;
+  result_unit: string | null;
+  chart_unit: string | null;
 }
-export const STORY_SELECT = `${INSIGHTS_SELECT}, result_status:answer_json->result->>status, tool_name:answer_json->result->>tool_name, chart_type:answer_json->result->chart_spec->>type`;
+export const STORY_SELECT = `${INSIGHTS_SELECT}, result_status:answer_json->result->>status, tool_name:answer_json->result->>tool_name, chart_type:answer_json->result->chart_spec->>type, result_unit:answer_json->result->>unit, chart_unit:answer_json->result->chart_spec->>unit`;
 export const dataStoryQuery = (userId: string, datasetId: string) => queryOptions({
   queryKey: ["insights", userId, "story", datasetId, "list"], enabled: !!userId && !!datasetId, retry: false,
   queryFn: async (): Promise<StoryInsight[]> => {
@@ -36,6 +38,26 @@ export function storyPart(item: StoryInsight) {
   if (item.chart_type === "kpi") return "Key numbers";
   if (item.chart_type === "line" || item.tool_name === "compare_periods") return "What changed over time";
   return "What drives the results";
+}
+function unitOrder(item: StoryInsight) {
+  const unit = item.result_unit?.trim() || item.chart_unit?.trim();
+  return unit === "currency" ? 0 : unit === "count" ? 1 : unit === "percent" ? 2 : 3;
+}
+function toolOrder(item: StoryInsight, keyNumbers: boolean) {
+  const tools = keyNumbers ? ["aggregate_metric", "compare_periods"] : ["group_by_dimension", "top_bottom_n"];
+  const index = tools.indexOf(item.tool_name ?? "");
+  return index < 0 ? 2 : index;
+}
+/** Display chosen cards only; selection priority and saved result rows remain untouched. */
+export function sortStoryInsights(items: StoryInsight[], part: string) {
+  const keyNumbers = part === "Key numbers";
+  return [...items].sort((a, b) => {
+    const unit = unitOrder(a) - unitOrder(b);
+    const tool = toolOrder(a, keyNumbers) - toolOrder(b, keyNumbers);
+    return (keyNumbers ? unit || tool : tool || unit)
+      || Date.parse(a.created_at) - Date.parse(b.created_at)
+      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  });
 }
 /** Reuse the single-insight reader, with a dataset-scoped story cache key. */
 export const storyInsightQuery = (userId: string, datasetId: string, id: string) => ({

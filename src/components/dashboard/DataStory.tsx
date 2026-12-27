@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useActiveDataset } from "@/hooks/use-active-dataset";
-import { chooseStoryInsights, dataStoryQuery, storyPart, storyVersionsQuery } from "@/hooks/use-data-story";
+import { chooseStoryInsights, dataStoryQuery, sortStoryInsights, storyPart, storyVersionsQuery } from "@/hooks/use-data-story";
 import { LoadingState } from "@/components/states/LoadingState";
 import { ErrorState } from "@/components/states/ErrorState";
 import { DataStoryCard } from "./DataStoryCard";
@@ -31,7 +31,7 @@ export function DataStory({ userId, locale }: { userId: string; locale: string }
       : <>
         {versions.isError ? <ErrorState message={versions.error.message} onRetry={() => void versions.refetch()} /> : null}
         {PARTS.map(part => {
-          const items = chosen.filter(item => storyPart(item) === part);
+          const items = sortStoryInsights(chosen.filter(item => storyPart(item) === part), part);
           if (!items.length) return null;
           return <div key={part} className="space-y-3"><h3 className="text-base font-semibold text-foreground">{part}</h3>
             <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${part === "Key numbers" ? ({ 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 xl:grid-cols-3", 4: "sm:grid-cols-2 xl:grid-cols-4" }[items.length] ?? "") : items.length > 1 ? "lg:grid-cols-2" : ""}`}>

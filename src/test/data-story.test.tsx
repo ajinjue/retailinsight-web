@@ -26,7 +26,7 @@ vi.mock("@/lib/supabase", () => ({ supabase: { from: (table: string) => {
 vi.mock("@/components/analyst/ResultChart", () => ({ ResultChart: ({ response }: { response: { answer: { headline: string } } }) => <div role="img" aria-label={response.answer.headline}>Saved chart</div> }));
 import { ActiveDatasetProvider, useActiveDataset } from "@/hooks/use-active-dataset";
 import { DataStory } from "@/components/dashboard/DataStory";
-import { chooseStoryInsights, storyPart, type StoryInsight } from "@/hooks/use-data-story";
+import { chooseStoryInsights, sortStoryInsights, storyPart, type StoryInsight } from "@/hooks/use-data-story";
 import { TopBar } from "@/components/layout/TopBar";
 import { KpiResult } from "@/components/analyst/KpiResult";
 vi.mock("@/hooks/use-session-user", () => ({ useSessionUser: () => ({ email: "", is_anonymous: false }) }));
@@ -36,7 +36,7 @@ vi.mock("@/hooks/use-analyst-controller", () => ({ useAnalystController: () => (
 function insight(id: string, type: string | null = "kpi", extra: Row = {}): Row {
   const headline = `Takeaway ${id}`;
   return { id, user_id: "u", dataset_id: "d1", title: `Title ${id}`, headline, note: "My saved note", pinned: false,
-    created_at: "2026-12-26T00:00:00Z", version_id: "old", chart_type: type, result_status: "ok", tool_name: "aggregate_metric",
+    created_at: "2026-12-26T00:00:00Z", version_id: "old", chart_type: type, result_status: "ok", tool_name: "aggregate_metric", result_unit: "currency", chart_unit: "currency",
     answer_json: { schema_version: 1, kind: "answer", answer: { headline, details: [], caveats: [] },
       result: { status: "ok", dataset_version_id: "old", tool_name: "aggregate_metric", chart_spec: { type, x: "date", y: "value", unit: "currency" }, unit: "currency",
         data: { rows: [{ date: "2026-12-01", value: 12 }] }, display: { currency: "CAD", point_labels: ["$12.00"], values: {},
@@ -72,13 +72,15 @@ it("keeps pinned first, selects four numbers and six charts, and loads only thei
     insight("failed-status", "kpi", { result_status: "error", pinned: true })];
   await show();
   expect(screen.getAllByRole("article")).toHaveLength(10);
-  expect(screen.getAllByRole("article").slice(0, 4).map(a => a.querySelector("h4")?.textContent)).toEqual(["Title pinned", "Title number5", "Title number4", "Title number3"]);
+  expect(screen.getAllByRole("article").slice(0, 4).map(a => a.querySelector("h4")?.textContent)).toEqual(["Title pinned", "Title number3", "Title number4", "Title number5"]);
   expect(fullReads().map(r => r.filters["id"]).sort()).toEqual(["pinned", "number5", "number4", "number3", "chart7", "chart6", "chart5", "chart4", "chart3", "chart2"].sort());
   const light = db.reads.find(r => r.table === "saved_insights" && r.limit === 20)!;
   expect(light.select.split(",").map(s => s.trim())).not.toContain("answer_json");
   expect(light.select).toContain("result_status:answer_json->result->>status");
   expect(light.select).toContain("tool_name:answer_json->result->>tool_name");
   expect(light.select).toContain("chart_type:answer_json->result->chart_spec->>type");
+  expect(light.select).toContain("result_unit:answer_json->result->>unit");
+  expect(light.select).toContain("chart_unit:answer_json->result->chart_spec->>unit");
   expect(light.filters).toEqual({ user_id: "u", dataset_id: "d1" });
 });
 it("reads versions once for all cards and labels old and unavailable versions honestly", async () => {
@@ -111,13 +113,13 @@ it("shows a table-only saved insight as a text card without loading its full ans
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(fullReads()).toHaveLength(0);
 });
-it("limits other saved answers to four in pinned then newest order", async () => {
+it("chooses four other saved answers by pinned then newest, but displays ties oldest first", async () => {
   db.insights = [insight("pinned", "table", { pinned: true, created_at: "2026-01-01" }),
     ...[1, 2, 3, 4, 5].map(n => insight(`other${n}`, "table", { created_at: `2026-12-2${n}` }))];
   await show();
   const cards = screen.getAllByRole("article");
   expect(cards).toHaveLength(4);
-  expect(cards.map(card => card.querySelector("h4")?.textContent)).toEqual(["Title pinned", "Title other5", "Title other4", "Title other3"]);
+  expect(cards.map(card => card.querySelector("h4")?.textContent)).toEqual(["Title pinned", "Title other3", "Title other4", "Title other5"]);
   expect(fullReads()).toHaveLength(0);
 });
 it("keeps other cards visible if one full read fails and retries that card", async () => {
@@ -197,4 +199,30 @@ it("leaves the Analyst and Insight KPI presentation unchanged", () => {
   expect(container.firstElementChild).toHaveClass("rounded-lg", "border", "bg-muted/30", "p-5");
   expect(screen.getByText("$12,822,602.61")).toHaveClass("text-3xl");
   expect(Array.from(container.querySelectorAll("dt")).map(node => node.textContent)).toEqual(["Change", "Percentage change", "Period", "Compared with"]);
+});
+it("displays breakdowns before ranked lists, and stays ordered through list refreshes and resaving", async () => {
+  const rows = [
+    insight("rank-margin", "bar", { title: "Top 10 products by gross margin", tool_name: "top_bottom_n", result_unit: "percent" }),
+    insight("rank-sales", "bar", { title: "Top 10 products by net sales", tool_name: "top_bottom_n" }),
+    insight("category-margin", "bar", { title: "Gross margin by category", tool_name: "group_by_dimension", result_unit: "percent" }),
+    insight("category-sales", "bar", { title: "Net sales by category", tool_name: "group_by_dimension" }),
+  ];
+  db.insights = rows;
+  const client = await show();
+  const titles = () => screen.getAllByRole("article").map(card => card.querySelector("h4")?.textContent);
+  const expected = ["Net sales by category", "Gross margin by category", "Top 10 products by net sales", "Top 10 products by gross margin"];
+  expect(titles()).toEqual(expected);
+  for (const pinned of [true, false]) {
+    db.insights = rows.map(row => ({ ...row, pinned: row["id"] === "rank-margin" && pinned }));
+    await client.invalidateQueries({ queryKey: ["insights"] });
+    await waitFor(() => expect(titles()).toEqual(expected));
+  }
+  db.insights = rows.map(row => row["id"] === "rank-margin" ? { ...row, title: "Edited ranked margin", note: "Changed note" } : row);
+  await client.invalidateQueries({ queryKey: ["insights"] });
+  await waitFor(() => expect(titles()).toEqual([...expected.slice(0, 3), "Edited ranked margin"]));
+  db.insights = [...rows.filter(row => row["id"] !== "category-sales"),
+    insight("sales-resaved", "bar", { title: "Net sales by category", tool_name: "group_by_dimension", created_at: "2026-12-27T12:00:00Z" })];
+  await client.invalidateQueries({ queryKey: ["insights"] });
+  await waitFor(() => expect(titles()).toEqual(expected));
+  expect(fullReads().some(read => read.filters["id"] === "sales-resaved")).toBe(true);
 });
