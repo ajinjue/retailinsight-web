@@ -65,15 +65,15 @@ it("shows only the selected dataset and changes the story with the top-bar selec
   expect(await screen.findByText("$two saved")).toBeInTheDocument(); expect(screen.queryByText("$one saved")).not.toBeInTheDocument();
   expect(screen.queryByText("Title other-user")).not.toBeInTheDocument();
 });
-it("keeps pinned first, selects four numbers and four charts, and loads only their full answers", async () => {
+it("keeps pinned first, selects four numbers and six charts, and loads only their full answers", async () => {
   db.insights = [insight("pinned", "kpi", { pinned: true, created_at: "2026-01-01" }),
     ...[1, 2, 3, 4, 5].map(n => insight(`number${n}`, "kpi", { created_at: `2026-12-2${n}` })),
-    ...[1, 2, 3, 4, 5].map(n => insight(`chart${n}`, "line", { created_at: `2026-12-2${n}` })),
+    ...[1, 2, 3, 4, 5, 6, 7].map(n => insight(`chart${n}`, "line", { created_at: `2026-12-2${n}` })),
     insight("failed-status", "kpi", { result_status: "error", pinned: true })];
   await show();
-  expect(screen.getAllByRole("article")).toHaveLength(8);
+  expect(screen.getAllByRole("article")).toHaveLength(10);
   expect(screen.getAllByRole("article").slice(0, 4).map(a => a.querySelector("h4")?.textContent)).toEqual(["Title pinned", "Title number5", "Title number4", "Title number3"]);
-  expect(fullReads().map(r => r.filters["id"]).sort()).toEqual(["pinned", "number5", "number4", "number3", "chart5", "chart4", "chart3", "chart2"].sort());
+  expect(fullReads().map(r => r.filters["id"]).sort()).toEqual(["pinned", "number5", "number4", "number3", "chart7", "chart6", "chart5", "chart4", "chart3", "chart2"].sort());
   const light = db.reads.find(r => r.table === "saved_insights" && r.limit === 20)!;
   expect(light.select.split(",").map(s => s.trim())).not.toContain("answer_json");
   expect(light.select).toContain("result_status:answer_json->result->>status");

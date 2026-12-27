@@ -27,7 +27,7 @@ export function isOtherStoryInsight(item: StoryInsight) {
 export function chooseStoryInsights(items: StoryInsight[]) {
   const successful = items.filter(item => item.result_status === "ok");
   return [...successful.filter(item => item.chart_type === "kpi").slice(0, 4),
-    ...successful.filter(item => STORY_CHART_TYPES.includes(item.chart_type ?? "")).slice(0, 4),
+    ...successful.filter(item => STORY_CHART_TYPES.includes(item.chart_type ?? "")).slice(0, 6),
     ...successful.filter(isOtherStoryInsight).slice(0, 4)];
 }
 export function storyPart(item: StoryInsight) {
