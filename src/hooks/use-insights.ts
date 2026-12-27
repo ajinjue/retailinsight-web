@@ -23,10 +23,6 @@ export const insightsQuery = (userId: string) => infiniteQueryOptions({ queryKey
     queryFn: ({ pageParam }) => readInsights(userId, pageParam, pageParam + 19),
     getNextPageParam: (last, pages) => last.length === 20 ? pages.length * 20 : undefined,
 });
-export const recentInsightsQuery = (userId: string) => queryOptions({
-  queryKey: ["insights", userId, "recent"], retry: false,
-  queryFn: () => readInsights(userId, 0, 4),
-});
 export function useInsights(userId: string) { return useInfiniteQuery(insightsQuery(userId)); }
 export const SavedInsightsContext = createContext<ReadonlyMap<string, string>>(new Map());
 export function useSavedInsights(userId: string, runIds: string[]) {
