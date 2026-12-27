@@ -39,16 +39,18 @@ export function OutlierResultChart({ rows, spec, summary, view, grouping }: Prop
   const first = asked[0]?.[x];
   const last = asked[asked.length - 1]?.[x];
   const yName = view.yLabel ?? columnHeading(y);
+  const longTitle = yName.length > 32;
   const line = { type: "linear" as const, strokeWidth: 2, connectNulls: false, isAnimationActive: false };
   return (
     <div>
+      {longTitle ? <p className="mb-2 break-words text-xs text-muted-foreground" data-testid="value-axis-title">{yName}</p> : null}
       <ChartContainer config={config} className="h-[22rem] w-full" role="img" aria-label={summary}>
         <LineChart data={rows} margin={margin} accessibilityLayer>
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis dataKey={x} height={52} minTickGap={36} tickFormatter={dateTick} tickLine={false} axisLine={false} label={{ value: view.xLabel ?? columnHeading(x), position: "insideBottom", offset: 10 }} />
-          <YAxis width={numericAxisWidth(values, spec, compact)} tickFormatter={(value: unknown) => formatAxisTick(value, spec, compact)} tickLine={false} axisLine={false} label={{ value: yName, angle: -90, position: "insideLeft", offset: 0 }} />
+          <YAxis width={numericAxisWidth(values, spec, compact)} tickFormatter={(value: unknown) => formatAxisTick(value, spec, compact)} tickLine={false} axisLine={false} {...(longTitle ? {} : { label: { value: yName, angle: -90, position: "insideLeft", offset: 0 } })} />
           {typeof first === "string" && typeof last === "string" ? <ReferenceArea x1={first} x2={last} ifOverflow="visible" shape={<FocusBand />} /> : null}
-          <ChartTooltip content={<OutlierTooltip formatDate={dateTick} />} />
+          <ChartTooltip content={<OutlierTooltip formatDate={dateTick} valueTitle={yName} />} />
           {focused ? <Line {...line} dataKey={y} stroke="var(--muted-foreground)" strokeOpacity={0.55} dot={false} activeDot={false} tooltipType="none" /> : null}
           {focused ? <Line {...line} dataKey="__askedValue" stroke="var(--color-series)" dot={false} activeDot={false} tooltipType="none" /> : null}
           <Line

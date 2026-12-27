@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AnswerResult } from "@/components/analyst/AnswerResult";
 import { ChartPointTooltip } from "@/components/analyst/ChartPointTooltip";
 import type { PresentedChartSpec, QuestionResponse } from "@/lib/api/client";
-import { getChartRows, type PresentedResult } from "@/lib/analyst-result";
+import { getChartRows, resultYLabel, resultTableHeadings, type PresentedResult } from "@/lib/analyst-result";
 import { formatDateAxisTick } from "@/lib/analyst-chart-format";
 
 vi.mock("recharts", async (importOriginal) => {
@@ -127,5 +127,85 @@ describe("Shared analyst chart tooltips and headings", () => {
     expect([...container.querySelectorAll(".recharts-label")].map((node) => node.textContent)).toContain("Product name");
     fireEvent.click(screen.getByRole("button", { name: "View data" }));
     expect(screen.getByRole("columnheader", { name: "Product name" })).toBeInTheDocument();
+  });
+});
+
+
+describe("Shared value-axis names", () => {
+  it.each([
+    ["sum", "net_sales", null, "value", "currency", "Net sales (CAD)"],
+    ["ratio", "gross_margin_pct", null, "value", "percent", "Gross margin (%)"],
+    ["ratio", "unit_price_calc", null, "value", "currency", "Average unit price (CAD)"],
+    ["mean", "net_sales", null, "value", "currency", "Average of Net sales (CAD)"],
+    ["count", "transaction_id", null, "value", "count", "Count of Transaction id"],
+    ["sum", "net_sales", "per_day", "value", "currency", "Net sales per day (CAD)"],
+    ["sum", "net_sales", null, "change", "currency", "Change in Net sales (CAD)"],
+    ["ratio", "gross_margin_pct", null, "change", "percent", "Change in Gross margin (points)"],
+    ["sum", "net_sales", null, "missing_count", "currency", "Missing count"],
+    ["sum", "net_sales", null, "share_pct", "currency", "Share (%)"],
+  ] as const)("names %s %s plotted as %s/%s", (agg, column, normalise, y, unit, expected) => {
+    const response = weeklyResult();
+    const result = response.result!;
+    result.metric = { agg, column };
+    result.grouping = normalise ? { grain: "week", normalise } : { grain: "week" };
+    result.unit = unit;
+    result.chart_spec = { ...result.chart_spec, y, unit };
+    result.data = { rows: [{ period_start: "2026-01-05", [y]: 123 }] };
+    result.display.table = { columns: ["period_start", y], rows: [["Jan 5, 2026", "API exact value"]] };
+    result.display.point_labels = ["API exact value"];
+    expect(resultYLabel(result)).toBe(expected);
+    expect(resultTableHeadings(result)).toEqual(["Week", expected]);
+    const { container } = render(<AnswerResult response={response} readOnly exportRunId={null} />);
+    const title = [...container.querySelectorAll(".recharts-label, [data-testid=value-axis-title]")].map((el) => el.textContent);
+    expect(title).toContain(expected);
+    fireEvent.focus(container.querySelector("[data-chart]")!);
+    expect(screen.getByRole("status")).toHaveTextContent(expected);
+    expect(screen.getByRole("status")).toHaveTextContent("API exact value");
+    fireEvent.click(screen.getByRole("button", { name: "View data" }));
+    expect(screen.getByRole("columnheader", { name: expected })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "API exact value" })).toBeInTheDocument();
+  });
+
+  it("keeps today's Value when the metric is missing, including its unit", () => {
+    const response = weeklyResult();
+    const result = response.result!;
+    result.metric = null;
+    expect(resultYLabel(result)).toBeNull();
+    expect(resultTableHeadings(result)).toEqual(["Week", "Value"]);
+    const { container } = render(<AnswerResult response={response} readOnly exportRunId={null} />);
+    expect([...container.querySelectorAll(".recharts-label")].map((el) => el.textContent)).toContain("Value");
+    fireEvent.click(screen.getByRole("button", { name: "View data" }));
+    expect(screen.getByRole("columnheader", { name: "Value" })).toBeInTheDocument();
+  });
+
+  it("keeps long titles complete outside the numeric axis ticks", () => {
+    const response = weeklyResult();
+    response.result!.metric = { agg: "mean", column: "net_sales_from_all_online_and_physical_store_transactions" };
+    const { container } = render(<AnswerResult response={response} readOnly exportRunId={null} />);
+    const title = "Average of Net sales from all online and physical store transactions (CAD)";
+    expect(screen.getByTestId("value-axis-title")).toHaveTextContent(title);
+    expect([...container.querySelectorAll(".recharts-label")].map((el) => el.textContent)).not.toContain(title);
+  });
+
+  it("adds only the unit to the unusual-value metric name", () => {
+    const result = weeklyResult().result!;
+    result.tool_name = "outlier_check";
+    expect(resultYLabel(result)).toBe("Sales amount (CAD)");
+    result.metric = { agg: "mean", column: "sales_amount" };
+    expect(resultYLabel(result)).toBe("Average of Sales amount (CAD)");
+  });
+
+  it("keeps both scatter column names without adding metric or unit labels", () => {
+    const response = weeklyResult();
+    const result = response.result!;
+    result.tool_name = "correlation_check";
+    result.chart_spec = { ...result.chart_spec, type: "scatter", x: "sales_amount", y: "cost_amount" };
+    result.grouping = { x: "sales_amount", y: "cost_amount" };
+    result.data = { points: [[1, 2], [3, 4]] };
+    result.display.table = { columns: ["sales_amount", "cost_amount"], rows: [["API sales", "API cost"]] };
+    expect(resultYLabel(result)).toBeNull();
+    expect(resultTableHeadings(result)).toBeUndefined();
+    const { container } = render(<AnswerResult response={response} readOnly exportRunId={null} />);
+    expect([...container.querySelectorAll(".recharts-label")].map((el) => el.textContent)).toEqual(["Sales amount", "Cost amount"]);
   });
 });

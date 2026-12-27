@@ -78,3 +78,8 @@
 - [x] Fit exact dashboard KPI values and compact card ordering, grids and empty guidance.
 - [x] All 344 regression tests and the platform type check pass; Chromium checks pass at 360, 768, 1280 and 1920 px with two, three and four cards, using isolated responses.
 - [ ] Verify selection and saved cards with a real account: user-managed sign-in cannot be supplied by the checker; manual verification required.
+
+# Shared chart value labels
+- [x] Shared metric/unit labels for axes, tooltips and View data, without changing CSV or numbers.
+- [x] Requested regression cases: all 370 tests pass, platform type check and production build clean; isolated real-renderer Chromium checks at 360/768/1280 px pass.
+- [ ] Real signed-in Analyst, Insight and dashboard checks: user-managed sign-in cannot be supplied by the checker; manual verification required.

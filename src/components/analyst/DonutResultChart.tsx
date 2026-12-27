@@ -11,16 +11,17 @@ interface Props {
   rows: ChartRow[];
   spec: PresentedChartSpec;
   summary: string;
+  yTitle?: string | null;
 }
 
-export function DonutResultChart({ rows, spec, summary }: Props) {
+export function DonutResultChart({ rows, spec, summary, yTitle }: Props) {
   const x = spec.x ?? "key";
   const y = spec.y ?? "value";
   return (
     <div>
       <ChartContainer config={config} className="h-72 w-full" role="img" aria-label={summary}>
         <PieChart accessibilityLayer>
-          <ChartTooltip content={<ChartPointTooltip />} />
+          <ChartTooltip content={<ChartPointTooltip valueTitle={yTitle ?? columnHeading(y)} />} />
           <Pie data={rows} dataKey={y} nameKey={x} innerRadius="52%" outerRadius="78%" paddingAngle={2} stroke="var(--background)" strokeWidth={2} isAnimationActive={false}>
             {rows.map((row, index) => <Cell key={`${String(row[x])}-${index}`} fill={COLOURS[index % COLOURS.length] ?? COLOURS[0]} />)}
           </Pie>

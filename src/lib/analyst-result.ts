@@ -139,6 +139,30 @@ export function outlierMetricLabel(result: PresentedResult): string | null {
   return metric.agg === "sum" ? name : `${AGGREGATIONS[metric.agg] ?? metric.agg} of ${name}`;
 }
 
+/** Display only: identify the plotted measure without altering any supplied value. */
+export function resultYLabel(result: PresentedResult): string | null {
+  if (result.chart_spec.type === "scatter") return null;
+  const metric = result.metric;
+  if (!metric?.column?.trim()) return null;
+  const field = result.chart_spec.y ?? "value";
+  const change = ["change", "delta", "abs_change", "absolute_change", "difference", "pct_change", "change_pct"].includes(field);
+  const isMetric = ["value", "value_a", "value_b", metric.column].includes(field);
+  let name = result.tool_name === "outlier_check" ? outlierMetricLabel(result)
+    : metric.agg === "sum" ? columnHeading(metric.column) : metricLabel(result);
+  if (!name) return null;
+  if (result.tool_name !== "outlier_check" && record(result.grouping)?.["normalise"] === "per_day" && !name.endsWith(" per day")) name += " per day";
+  if (change) name = `Change in ${columnHeading(metric.column)}`;
+  else if (!isMetric) name = columnHeading(field);
+  let unit = result.unit || result.chart_spec.unit;
+  if (!isMetric && !change) unit = /(^|_)(pct|percent|share)($|_)/.test(field) ? "percent" : null;
+  if (isMetric && ["count", "count_distinct"].includes(metric.agg)) unit = "count";
+  const currency = result.display.currency || result.chart_spec.currency;
+  const suffix = unit === "currency" && currency ? currency : unit === "percent" ? change ? "points" : "%" : null;
+  // Readable ratio names can already end in %, so include the unit only once.
+  if (suffix === "%" || suffix === "points") name = name.replace(/\s*%$/, "");
+  return suffix ? `${name} (${suffix})` : name;
+}
+
 /** The column a result is grouped by, when the result names one. */
 export function groupingDimension(result: PresentedResult): string | null {
   const grouping = record(result.grouping);
@@ -157,9 +181,11 @@ export function resultXLabel(result: PresentedResult): string | null {
 export function resultTableHeadings(result: PresentedResult): string[] | undefined {
   const table = result.display.table;
   const label = resultXLabel(result);
-  if (!table || !label) return undefined;
+  const valueLabel = resultYLabel(result);
+  if (!table || (!label && !valueLabel)) return undefined;
   const x = result.chart_spec.x ?? "key";
-  return table.columns.map((column) => column === x ? label : columnHeading(column));
+  const y = result.chart_spec.y ?? "value";
+  return table.columns.map((column) => column === x && label ? label : column === y && valueLabel ? valueLabel : columnHeading(column));
 }
 
 export type OutlierGrain = "day" | "week" | "month" | "quarter";

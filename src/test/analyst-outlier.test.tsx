@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AnswerResult } from "@/components/analyst/AnswerResult";
 import { outlierView } from "@/lib/analyst-outlier";
 import type { PresentedChartSpec, QuestionResponse } from "@/lib/api/client";
-import { resultTitle, type PresentedResult } from "@/lib/analyst-result";
+import { resultTitle, resultYLabel, type PresentedResult } from "@/lib/analyst-result";
 
 // The user's real, shortened response: nine supplied points, not the full 35.
 const realSample = JSON.parse(readFileSync("src/test/fixtures/outlier-real-sample.json", "utf8")) as PresentedResult;
@@ -85,16 +85,16 @@ describe("Unusual values results", () => {
     expect(resultTitle(response.result!)).toBe(`${label} by day`);
     const { container } = render(<AnswerResult response={response} />);
     expect(screen.getByRole("heading", { name: `${label} by day` })).toBeInTheDocument();
-    expect([...container.querySelectorAll(".recharts-label")].map((node) => node.textContent)).toContain(label);
+    expect([...container.querySelectorAll(".recharts-label")].map((node) => node.textContent)).toContain(resultYLabel(response.result!));
     openData();
-    expect(screen.getByRole("columnheader", { name: label })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: resultYLabel(response.result!)! })).toBeInTheDocument();
   });
 
   it("keeps aggregation wording in the table without a focus period", () => {
     const { focus: _focus, ...data } = realSample.data as Record<string, unknown>;
     render(<AnswerResult response={outlierResult({ ...realSample, data, metric: { agg: "mean", column: "sales_amount" } }, {}, [])} />);
     openData();
-    expect(screen.getByRole("columnheader", { name: "Average of Sales amount" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Average of Sales amount (CAD)" })).toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: "Asked" })).not.toBeInTheDocument();
   });
 
@@ -109,12 +109,12 @@ describe("Unusual values results", () => {
     expect(screen.getByText("Earlier days used for comparison: Oct 27, 2026 to Nov 23, 2026")).toBeInTheDocument();
     expect(screen.getByTestId("asked-period-band")).toBeInTheDocument();
     expect(container.querySelectorAll(".recharts-label")[0]?.textContent).toBe("Day");
-    expect(container.querySelectorAll(".recharts-label")[1]?.textContent).toBe("Sales amount");
+    expect(container.querySelectorAll(".recharts-label")[1]?.textContent).toBe("Sales amount (CAD)");
     expect(container.querySelector('g[aria-label="Unusually high value"]')).not.toBeNull();
     expect(screen.getByText("Outliers are marked with diamonds.")).toBeInTheDocument();
     openData();
     const [asked, earlier] = screen.getAllByRole("table");
-    expect(within(asked!).getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Day", "Sales amount", "Unusual?"]);
+    expect(within(asked!).getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Day", "Sales amount (CAD)", "Unusual?"]);
     expect(bodyRows(asked!)).toEqual([
       ["Nov 24, 2026", "CA$128.00", "No"], ["Nov 25, 2026", "CA$129.00", "No"], ["Nov 26, 2026", "CA$130.00", "Yes"],
       ["Nov 27, 2026", "CA$131.00", "No"], ["Nov 28, 2026", "CA$132.00", "High"], ["Nov 29, 2026", "CA$133.00", "No"],
@@ -169,7 +169,7 @@ describe("Unusual values results", () => {
     expect(screen.queryByTestId("asked-period-band")).not.toBeInTheDocument();
     expect(screen.queryByText(/Period you asked about/)).not.toBeInTheDocument();
     openData();
-    expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Period", "Value"]);
+    expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Period", "Value (CAD)"]);
   });
 
   it("names the dimension instead of Category and shows High or Low", () => {
@@ -185,9 +185,9 @@ describe("Unusual values results", () => {
     const { container } = render(<AnswerResult response={response} />);
     expect(screen.getByRole("heading", { name: "Total of Sales amount by Product name" })).toBeInTheDocument();
     const axisTitles = [...container.querySelectorAll(".recharts-label")].map((label) => label.textContent);
-    expect(axisTitles).toEqual(expect.arrayContaining(["Product name", "Sales amount"]));
+    expect(axisTitles).toEqual(expect.arrayContaining(["Product name", "Sales amount (CAD)"]));
     openData();
-    expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Product name", "Value", "Unusual?"]);
+    expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Product name", "Sales amount (CAD)", "Unusual?"]);
     expect(bodyRows(screen.getByRole("table"))).toEqual([["Tent", "CA$900.00", "High"], ["Mug", "CA$5.00", "Low"]]);
   });
 
