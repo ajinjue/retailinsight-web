@@ -33,7 +33,7 @@ vi.mock("@/hooks/use-session-user", () => ({ useSessionUser: () => ({ email: "",
 vi.mock("@/hooks/use-sign-out", () => ({ useSignOut: () => vi.fn() }));
 vi.mock("@/hooks/use-analyst-controller", () => ({ useAnalystController: () => ({ sending: false, newConversation: vi.fn() }) }));
 
-function insight(id: string, type = "kpi", extra: Row = {}): Row {
+function insight(id: string, type: string | null = "kpi", extra: Row = {}): Row {
   const headline = `Takeaway ${id}`;
   return { id, user_id: "u", dataset_id: "d1", title: `Title ${id}`, headline, note: "My saved note", pinned: false,
     created_at: "2026-12-26T00:00:00Z", version_id: "old", chart_type: type, result_status: "ok", tool_name: "aggregate_metric",
@@ -99,6 +99,27 @@ it("shows title and stored headline for unreadable and undrawable answers withou
   expect(screen.getByText("Takeaway malformed")).toBeInTheDocument();
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });
+it("shows a table-only saved insight as a text card without loading its full answer", async () => {
+  db.insights = [insight("table", "table")];
+  await show();
+  expect(screen.getByRole("heading", { name: "Other saved answers" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Title table" })).toHaveAttribute("href", "/insights/table");
+  expect(screen.getByText("Takeaway table")).toBeInTheDocument();
+  expect(screen.getByText("My saved note")).toBeInTheDocument();
+  expect(screen.getByText(/Version 1 · Saved on/)).toBeInTheDocument();
+  expect(screen.getByText("From an older version")).toBeInTheDocument();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  expect(fullReads()).toHaveLength(0);
+});
+it("limits other saved answers to four in pinned then newest order", async () => {
+  db.insights = [insight("pinned", "table", { pinned: true, created_at: "2026-01-01" }),
+    ...[1, 2, 3, 4, 5].map(n => insight(`other${n}`, "table", { created_at: `2026-12-2${n}` }))];
+  await show();
+  const cards = screen.getAllByRole("article");
+  expect(cards).toHaveLength(4);
+  expect(cards.map(card => card.querySelector("h4")?.textContent)).toEqual(["Title pinned", "Title other5", "Title other4", "Title other3"]);
+  expect(fullReads()).toHaveLength(0);
+});
 it("keeps other cards visible if one full read fails and retries that card", async () => {
   db.insights = [insight("failed"), insight("good")]; db.failedIds.add("failed"); await show();
   expect(screen.getByText("$good saved")).toBeInTheDocument(); expect(screen.getByRole("alert")).toHaveTextContent("We couldn't load this insight.");
@@ -113,6 +134,13 @@ it("handles empty and failed lists inside the section, with an Analyst link or R
   db.failList = false; fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Save answers from AI Analyst to build your data story.")).toBeInTheDocument();
 });
+it("explains when saved insights exist but none can be shown", async () => {
+  db.insights = [insight("failed", "kpi", { result_status: "error" })];
+  await show();
+  expect(screen.getByText("Your saved insights for this dataset can't be shown here.")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Go to Insights" })).toHaveAttribute("href", "/insights");
+  expect(screen.queryByText("Save answers from AI Analyst to build your data story.")).not.toBeInTheDocument();
+});
 it("refreshes the list and chosen snapshots on insight invalidation", async () => {
   db.insights = [insight("one")]; const client = await show();
   db.insights = [insight("one", "kpi", { title: "Edited title" })];
@@ -123,6 +151,8 @@ it("puts unusual values and correlations in closer look regardless of chart type
   expect(storyPart(insight("outlier", "kpi", { tool_name: "outlier_check" }) as unknown as StoryInsight)).toBe("Worth a closer look");
   expect(storyPart(insight("correlation", "scatter", { tool_name: "correlation_check" }) as unknown as StoryInsight)).toBe("Worth a closer look");
   expect(storyPart(insight("compare", "bar", { tool_name: "compare_periods" }) as unknown as StoryInsight)).toBe("What changed over time");
+  expect(storyPart(insight("table", "table") as unknown as StoryInsight)).toBe("Other saved answers");
+  expect(storyPart(insight("missing", null) as unknown as StoryInsight)).toBe("Other saved answers");
   expect(chooseStoryInsights([insight("bad", "kpi", { result_status: "error" })] as unknown as StoryInsight[])).toEqual([]);
 });
 it("uses exactly one top-bar selector to change the story, without a hidden phone wrapper", async () => {

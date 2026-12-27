@@ -19,13 +19,19 @@ export const dataStoryQuery = (userId: string, datasetId: string) => queryOption
     return data as unknown as StoryInsight[];
   },
 });
+const STORY_CHART_TYPES = ["line", "bar", "donut", "scatter"];
+export function isOtherStoryInsight(item: StoryInsight) {
+  return item.chart_type !== "kpi" && !STORY_CHART_TYPES.includes(item.chart_type ?? "");
+}
 /** Keep the light query's pinned/newest priority. Never reorder result rows or combine values. */
 export function chooseStoryInsights(items: StoryInsight[]) {
   const successful = items.filter(item => item.result_status === "ok");
   return [...successful.filter(item => item.chart_type === "kpi").slice(0, 4),
-    ...successful.filter(item => ["line", "bar", "donut", "scatter"].includes(item.chart_type ?? "")).slice(0, 4)];
+    ...successful.filter(item => STORY_CHART_TYPES.includes(item.chart_type ?? "")).slice(0, 4),
+    ...successful.filter(isOtherStoryInsight).slice(0, 4)];
 }
 export function storyPart(item: StoryInsight) {
+  if (isOtherStoryInsight(item)) return "Other saved answers";
   if (item.tool_name === "outlier_check" || item.tool_name === "correlation_check") return "Worth a closer look";
   if (item.chart_type === "kpi") return "Key numbers";
   if (item.chart_type === "line" || item.tool_name === "compare_periods") return "What changed over time";
