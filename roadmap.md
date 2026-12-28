@@ -96,3 +96,7 @@
 - [x] Friendly guest limits, disabled exhausted questions and supplied landing updates.
 - [x] All 426 tests, clean platform type check and production build; live unpaid guest journey at 1280×1800 and 375×812/640, plus returning-marker redirects and landing notices.
 - [ ] Actual 48-hour deletion and registered-user account creation/sign-in: require elapsed time and a real registered account; session transitions and sign-up responses covered by isolated tests.
+
+# No one-bar charts
+- [x] One shared two-row rule for bar, donut, line and unusual-value charts; one-row answers show their table, or text only in the dashboard story.
+- [x] All 442 tests, type check and production build pass; Insight and dashboard checked in a guest demo at 1280 and 375 px with sample saved answers, no questions sent.

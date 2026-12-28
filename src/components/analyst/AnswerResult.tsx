@@ -32,7 +32,7 @@ export function AnswerResult({ response, readOnly = false, exportRunId }: { resp
         {subtitle ? <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p> : null}
       </div>
       {result.status === "empty" ? <p className="rounded-md bg-muted/50 p-4 text-sm text-muted-foreground">No rows matched this question.</p> : <ResultChart response={response} />}
-      {result.status === "ok" && focus && outlier ? <ViewDataToggle><OutlierDataTables asked={focus.asked} earlier={focus.earlier} unitPlural={outlier.unitPlural} /></ViewDataToggle>
+      {result.status === "ok" && focus && outlier && !tableIsPrimary ? <ViewDataToggle><OutlierDataTables asked={focus.asked} earlier={focus.earlier} unitPlural={outlier.unitPlural} /></ViewDataToggle>
         : result.status === "ok" && table && !tableIsPrimary ? <ViewDataToggle table={shown ?? table} headings={headings} total={response.table_rows_total ?? null} locale={result.display.locale} /> : null}
       <ResultDetails result={result} />
       <div className="border-t border-border pt-3">

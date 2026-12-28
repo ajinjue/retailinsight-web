@@ -53,13 +53,27 @@ export function blankLabel(result: PresentedResult): string | null {
   return typeof label === "string" && label.trim() ? label : null;
 }
 
+const MIN_CHART_ROWS = 2;
+const ROW_CHARTS = ["bar", "donut", "line"];
+
+/** The raw rows a bar, donut or line would draw; null for every other result. */
+function chartSource(result: PresentedResult): unknown[] | null {
+  if (!ROW_CHARTS.includes(result.chart_spec.type)) return null;
+  const source = record(result.data)?.[result.tool_name === "outlier_check" ? "values" : "rows"];
+  return Array.isArray(source) ? source : null;
+}
+
+/** One category or one point: a complete answer, but never a chart, whatever type the API or an old saved answer names. */
+export function hasSingleChartRow(result: PresentedResult): boolean {
+  return chartSource(result)?.length === 1;
+}
+
 /** Returns null unless every supplied row can be drawn without inventing values. */
 export function getChartRows(result: PresentedResult): ChartRow[] | null {
   const { x, y, type } = result.chart_spec;
   if (!x || !y || type === "kpi" || type === "scatter" || type === "table") return null;
-  const data = record(result.data);
-  const source = data?.[result.tool_name === "outlier_check" ? "values" : "rows"];
-  if (!Array.isArray(source) || source.length === 0) return null;
+  const source = chartSource(result);
+  if (!source || source.length === 0) return null;
   const blank = blankLabel(result);
   const categorical = type === "bar" || type === "donut";
   const groups = categorical ? displayGroups(result, source, x) : null;
@@ -99,11 +113,12 @@ export function getScatterRows(result: PresentedResult): ChartRow[] | null {
   return rows;
 }
 
+/** The one rule for drawing a chart: bars and donuts need two categories, lines two points. */
 export function hasDrawableChart(result: PresentedResult): boolean {
   if (result.chart_spec.type === "kpi") return !!result.display.kpi;
   if (result.chart_spec.type === "table") return !!result.display.table;
   if (result.chart_spec.type === "scatter") return !!getScatterRows(result);
-  return !!getChartRows(result);
+  return (chartSource(result)?.length ?? 0) >= MIN_CHART_ROWS && !!getChartRows(result);
 }
 
 export function resultTitle(result: PresentedResult): string {

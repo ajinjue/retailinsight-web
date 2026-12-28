@@ -110,6 +110,20 @@ describe("insight reads", () => {
     if (run) expect(screen.getByRole("link", { name: "Open conversation" })).toHaveAttribute("href", "/analyst/conv");
     else { expect(screen.getByText("Conversation deleted")).toBeInTheDocument(); expect(screen.queryByRole("button", { name: "Export CSV" })).not.toBeInTheDocument(); }
   });
+  it("shows an old one-bar answer as its table, with Export CSV", async () => {
+    db.rows = [{ ...item, answer_json: { ...response, result: {
+      status: "ok", tool_name: "top_bottom_n", chart_spec: { type: "bar", x: "key", y: "value", locale: "en-CA", currency: "CAD", unit: "currency", sorted: true },
+      data: { rows: [{ key: "Tent", value: 900 }] }, metric: { agg: "sum", column: "net_sales" }, grouping: { column: "product_name" }, unit: "currency",
+      dataset_id: "d", dataset_version_id: "v", duration_ms: 1, executed_at: "2026-12-25T00:00:00Z", filters: [], warnings: [], row_count_used: 4,
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], values: {}, point_labels: ["CA$900.00"], table: { columns: ["key", "value"], rows: [["Tent", "CA$900.00"]] } },
+    } } }];
+    setup(<InsightPage insightId="insight" />);
+    expect(await screen.findByRole("cell", { name: "CA$900.00" })).toBeInTheDocument();
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(document.querySelector("[data-chart]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "View data" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Export CSV" })).toBeEnabled();
+  });
   it("handles an unreadable saved copy", async () => {
     db.rows = [{ ...item, answer_json: { kind: "clarification" } }];
     setup(<InsightPage insightId="insight" />);

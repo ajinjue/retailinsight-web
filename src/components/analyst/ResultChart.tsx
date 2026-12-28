@@ -3,8 +3,8 @@ import { DonutResultChart } from "./DonutResultChart";
 import { KpiResult } from "./KpiResult";
 import { OutlierResultChart } from "./OutlierResultChart";
 import { ResultTable } from "./ResultTable";
-import { chartSummary, columnHeading, getChartRows, getScatterRows, resultTableHeadings, resultXLabel, resultYLabel } from "@/lib/analyst-result";
-import { outlierTable, outlierView } from "@/lib/analyst-outlier";
+import { chartSummary, columnHeading, getChartRows, getScatterRows, hasDrawableChart, resultTableHeadings, resultXLabel, resultYLabel } from "@/lib/analyst-result";
+import { outlierView, primaryOutlierTable } from "@/lib/analyst-outlier";
 import type { QuestionResponse } from "@/lib/api/client";
 
 export function ResultChart({ response }: { response: QuestionResponse }) {
@@ -29,13 +29,13 @@ export function ResultChart({ response }: { response: QuestionResponse }) {
     );
   }
   const outlier = outlierView(result);
-  const rows = outlier ? outlier.rows : getChartRows(result);
+  const rows = !hasDrawableChart(result) ? null : outlier ? outlier.rows : getChartRows(result);
   if (rows && type === "donut") return <DonutResultChart rows={rows} spec={result.chart_spec} summary={summary} yTitle={resultYLabel(result)} />;
   if (rows && outlier && type === "line") return <OutlierResultChart rows={rows} spec={result.chart_spec} summary={summary} view={outlier} grouping={result.grouping} />;
   if (rows && (type === "line" || type === "bar")) {
     return <CartesianResultChart rows={rows} spec={result.chart_spec} summary={summary} toolName={result.tool_name} grouping={result.grouping} xTitle={outlier?.xLabel ?? resultXLabel(result)} yTitle={resultYLabel(result)} />;
   }
-  const shown = outlier ? outlierTable(result, outlier) : null;
+  const shown = outlier ? primaryOutlierTable(result, outlier) : null;
   if (shown) return <ResultTable table={shown} headings={shown.headings} total={response.table_rows_total ?? null} locale={result.display.locale} />;
   if (table) return <ResultTable table={table} headings={resultTableHeadings(result)} total={response.table_rows_total ?? null} locale={result.display.locale} />;
   return <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">No result rows are available.</p>;

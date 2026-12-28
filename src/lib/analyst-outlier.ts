@@ -140,6 +140,17 @@ export function focusTables(result: PresentedResult, view: OutlierView): { asked
   };
 }
 
+/** The table shown when nothing is drawn. The API table lists flagged groups only, so a single unflagged value is shown from its own point. */
+export function primaryOutlierTable(result: PresentedResult, view: OutlierView): HeadedTable | null {
+  const table = outlierTable(result, view);
+  const only = view.rows?.length === 1 ? view.rows[0] : undefined;
+  if (!only || (!view.focus && table?.rows.length)) return table;
+  return {
+    columns: ["period", "value", "unusual"], headings: [view.xLabel ?? "Period", view.yLabel ?? "Value", "Unusual?"],
+    rows: [pointRow(only, view, result, false)],
+  };
+}
+
 /** The API table without "Asked", with the grouping's name and a High or Low column. */
 export function outlierTable(result: PresentedResult, view: OutlierView): HeadedTable | null {
   const table = result.display.table;

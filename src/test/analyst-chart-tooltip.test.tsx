@@ -119,9 +119,9 @@ describe("Shared analyst chart tooltips and headings", () => {
   it("uses the grouped column name for the bar axis and table heading", () => {
     const response = responseWith({
       chart_spec: spec("bar"), tool_name: "top_bottom_n", grouping: { column: "product_name" },
-      data: { rows: [{ key: "Camping tent", value: 900 }] },
-      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["CA$900.00"], values: {}, date_range: "2026",
-        table: { columns: ["key", "value"], rows: [["Camping tent", "CA$900.00"]] } },
+      data: { rows: [{ key: "Camping tent", value: 900 }, { key: "Mug", value: 100 }] },
+      display: { locale: "en-CA", currency: "CAD", derived_notes: [], point_labels: ["CA$900.00", "CA$100.00"], values: {}, date_range: "2026",
+        table: { columns: ["key", "value"], rows: [["Camping tent", "CA$900.00"], ["Mug", "CA$100.00"]] } },
     });
     const { container } = render(<AnswerResult response={response} />);
     expect([...container.querySelectorAll(".recharts-label")].map((node) => node.textContent)).toContain("Product name");
@@ -150,9 +150,9 @@ describe("Shared value-axis names", () => {
     result.grouping = normalise ? { grain: "week", normalise } : { grain: "week" };
     result.unit = unit;
     result.chart_spec = { ...result.chart_spec, y, unit };
-    result.data = { rows: [{ period_start: "2026-01-05", [y]: 123 }] };
-    result.display.table = { columns: ["period_start", y], rows: [["Jan 5, 2026", "API exact value"]] };
-    result.display.point_labels = ["API exact value"];
+    result.data = { rows: [{ period_start: "2026-01-05", [y]: 123 }, { period_start: "2026-01-12", [y]: 124 }] };
+    result.display.table = { columns: ["period_start", y], rows: [["Jan 5, 2026", "API exact value"], ["Jan 12, 2026", "API second value"]] };
+    result.display.point_labels = ["API exact value", "API second value"];
     expect(resultYLabel(result)).toBe(expected);
     expect(resultTableHeadings(result)).toEqual(["Week", expected]);
     const { container } = render(<AnswerResult response={response} readOnly exportRunId={null} />);

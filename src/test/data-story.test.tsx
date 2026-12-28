@@ -39,7 +39,7 @@ function insight(id: string, type: string | null = "kpi", extra: Row = {}): Row 
     created_at: "2026-12-26T00:00:00Z", version_id: "old", chart_type: type, result_status: "ok", tool_name: "aggregate_metric", result_unit: "currency", chart_unit: "currency",
     answer_json: { schema_version: 1, kind: "answer", answer: { headline, details: [], caveats: [] },
       result: { status: "ok", dataset_version_id: "old", tool_name: "aggregate_metric", chart_spec: { type, x: "date", y: "value", unit: "currency" }, unit: "currency",
-        data: { rows: [{ date: "2026-12-01", value: 12 }] }, display: { currency: "CAD", point_labels: ["$12.00"], values: {},
+        data: { rows: [{ date: "2026-12-01", value: 12 }, { date: "2026-12-02", value: 14 }] }, display: { currency: "CAD", point_labels: ["$12.00", "$14.00"], values: {},
           kpi: type === "kpi" ? { value: `$${id} saved`, change: "+$2 saved", period: "December saved" } : null, date_range: "Saved date range" } } }, ...extra };
 }
 function SelectDataset() { const active = useActiveDataset(); return <button onClick={() => active.selectDataset("d2")}>Choose second dataset</button>; }
@@ -100,6 +100,30 @@ it("shows title and stored headline for unreadable and undrawable answers withou
   expect(screen.getByText("Takeaway unreadable")).toBeInTheDocument(); expect(screen.getByText("Takeaway undrawable")).toBeInTheDocument();
   expect(screen.getByText("Takeaway malformed")).toBeInTheDocument();
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
+});
+it("shows an old one-bar answer as text, without a chart, an error or a retry", async () => {
+  const row = insight("one-bar", "bar", { tool_name: "top_bottom_n" });
+  const result = (row["answer_json"] as { result: { tool_name: string; chart_spec: Row; data: unknown; display: Row } }).result;
+  result.tool_name = "top_bottom_n";
+  result.chart_spec = { type: "bar", x: "key", y: "value", unit: "currency" };
+  result.data = { rows: [{ key: "Tent", value: 12 }] };
+  result.display = { ...result.display, point_labels: ["$12.00"], table: { columns: ["key", "value"], rows: [["Tent", "$12.00"]] } };
+  db.insights = [row]; await show();
+  const card = screen.getByRole("article");
+  expect(card.textContent).toMatch(/Title one-bar.*Takeaway one-bar.*Saved date range.*Currency: CAD.*Version 1 · Saved on.*From an older version.*My saved note/);
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  expect(screen.queryByText(/can't be drawn/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Retry saved answer" })).not.toBeInTheDocument();
+});
+it("still draws a two-bar saved answer", async () => {
+  const row = insight("two-bars", "bar", { tool_name: "top_bottom_n" });
+  const result = (row["answer_json"] as { result: { chart_spec: Row; data: unknown; display: Row } }).result;
+  result.chart_spec = { type: "bar", x: "key", y: "value", unit: "currency" };
+  result.data = { rows: [{ key: "Tent", value: 12 }, { key: "Mug", value: 8 }] };
+  result.display = { ...result.display, table: { columns: ["key", "value"], rows: [["Tent", "$12.00"], ["Mug", "$8.00"]] } };
+  db.insights = [row]; await show();
+  expect(screen.getByRole("img", { name: "Takeaway two-bars" })).toBeInTheDocument();
 });
 it("shows a table-only saved insight as a text card without loading its full answer", async () => {
   db.insights = [insight("table", "table")];

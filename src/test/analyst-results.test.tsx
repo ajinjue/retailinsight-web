@@ -94,8 +94,8 @@ describe("Analyst result charts", () => {
   });
 
   it("draws negative bars with a zero reference and formatted bar labels", () => {
-    const { container } = renderResult({ chart_spec: spec("bar"), data: { rows: [{ key: "Returns", value: -20 }] },
-      display: { ...baseResult.display, point_labels: ["Returns: -CA$20.00"], table: { columns: ["key", "value"], rows: [["Returns", "-CA$20.00"]] } } });
+    const { container } = renderResult({ chart_spec: spec("bar"), data: { rows: [{ key: "Returns", value: -20 }, { key: "Refunds", value: -5 }] },
+      display: { ...baseResult.display, point_labels: ["Returns: -CA$20.00", "Refunds: -CA$5.00"], table: { columns: ["key", "value"], rows: [["Returns", "-CA$20.00"], ["Refunds", "-CA$5.00"]] } } });
     expect(container.querySelector('line[stroke="var(--muted-foreground)"]')).not.toBeNull();
     expect(screen.getByText("Returns: -CA$20.00")).toBeInTheDocument();
   });
