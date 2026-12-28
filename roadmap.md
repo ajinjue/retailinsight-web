@@ -89,3 +89,10 @@
 - [x] Shared ended-session handling and identity cache hygiene; own dataset priority.
 - [x] All 400 tests, platform type check and production build pass; live guest entry, reuse, dashboard/profile and phone sign-out verified. Simulated API expiry and restart verified in the browser.
 - [ ] Actual scheduled 48-hour deletion/refresh expiry and live guest-to-registered sign-in: manual checks required; tested with isolated session events, not a real registered account.
+
+# Guest demo, part 2
+- [x] Session marker, confirmed API expiry and Settings-only registered redirect.
+- [x] Guest notice, Leave demo confirmation, guest-only screens and account messages.
+- [x] Friendly guest limits, disabled exhausted questions and supplied landing updates.
+- [x] All 426 tests, clean platform type check and production build; live unpaid guest journey at 1280×1800 and 375×812/640, plus returning-marker redirects and landing notices.
+- [ ] Actual 48-hour deletion and registered-user account creation/sign-in: require elapsed time and a real registered account; session transitions and sign-up responses covered by isolated tests.

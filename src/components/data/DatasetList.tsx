@@ -11,7 +11,7 @@ export function DatasetList({ userId, isGuest }: { userId: string | null; isGues
   const q = useDatasets();
   if (q.isPending) return <LoadingState label="Loading datasets…" />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;
-  if (q.data.length === 0) return <EmptyState icon={Database} title="No datasets yet" message="Upload a sales file to get started." />;
+  if (q.data.length === 0) return <EmptyState icon={Database} title="No datasets yet" message={isGuest ? "The demo isn't available right now. Please try again later." : "Upload a sales file to get started."} />;
   return (
     <ul className="divide-y divide-border rounded-lg border border-border bg-card">
       {q.data.map((d) => (

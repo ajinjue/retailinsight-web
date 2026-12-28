@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { AppSidebar } from "./AppSidebar";
+import { GuestBanner } from "./GuestBanner";
 import { TopBar } from "./TopBar";
 import { useBusinessProfile } from "@/hooks/use-business-profile";
 import { BusinessProfileForm } from "@/components/business/BusinessProfileForm";
@@ -23,6 +24,7 @@ export function AppLayout({ children, userId, isGuest = false }: { children: Rea
       <AnalystControllerProvider userId={userId}>
         <div className={`flex flex-col bg-app-bg font-sans ${workspace ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
           <TopBar onOpenMenu={() => setOpen(true)} businessName={profile?.business_name ?? null} />
+          <GuestBanner key={userId} userId={userId} isGuest={isGuest} />
           <div className={`flex min-w-0 flex-1 ${workspace ? "min-h-0" : ""}`}>
             <aside className={`sticky top-0 hidden w-60 shrink-0 md:block ${workspace ? "h-full" : "h-screen"}`}><AppSidebar /></aside>
             <Sheet open={open} onOpenChange={setOpen}>

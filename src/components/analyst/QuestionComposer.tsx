@@ -1,3 +1,6 @@
+import { GuestErrorAction } from "@/components/states/GuestErrorAction";
+import { ApiError } from "@/lib/api/client";
+import { analystErrorCopy } from "@/lib/api/errors";
 import { useEffect, useId, useRef } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,7 +22,10 @@ export function QuestionComposer({ userId, draft, setDraft, sending, disabled, o
   const me = useApiMe(userId);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const counterId = useId();
-  const unavailable = disabled || sending || !draft.trim() || draft.length > QUESTION_MAX_LENGTH;
+  const exhausted = !!me.data && me.data.usage.questions_used >= me.data.usage.questions_limit;
+  const limitError = exhausted ? new ApiError("daily_limit", "", 429) : null;
+  const limitCopy = analystErrorCopy(limitError, me.data?.usage.questions_limit ?? null, false, null);
+  const unavailable = exhausted || disabled || sending || !draft.trim() || draft.length > QUESTION_MAX_LENGTH;
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -31,6 +37,7 @@ export function QuestionComposer({ userId, draft, setDraft, sending, disabled, o
   return (
     <div className="border-t border-border bg-background p-2 sm:p-3">
       <div className="mx-auto w-full max-w-[900px]">
+        {exhausted ? <div role="alert" className="mb-2 text-xs leading-4"><p className="font-semibold">{limitCopy.title}</p><p>{limitCopy.message}</p><GuestErrorAction error={limitError} /></div> : null}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
           <Textarea
             ref={textareaRef}

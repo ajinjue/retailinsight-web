@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { setGuestPreference } from "@/lib/guest-session";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
@@ -22,6 +24,7 @@ export type DatasetTab = (typeof DATASET_TABS)[number];
 export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; tab: DatasetTab; onTab: (t: DatasetTab) => void }) {
   const q = useDatasetRow(datasetId);
   const { isGuest, ready, userId } = useViewer();
+  useEffect(() => { if (isGuest && q.data) setGuestPreference("dataset-opened"); }, [isGuest, q.data]);
   const profile = useQuery({ ...businessProfileQuery(userId ?? "", isGuest), enabled: !!userId });
   if (q.isPending) return <LoadingState label="Loading dataset…" />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;
@@ -46,7 +49,7 @@ export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; ta
         </TabsList>
         <TabsContent value="overview"><OverviewTab datasetId={datasetId} datasetName={d.name} access={access} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
         <TabsContent value="preview"><PreviewTab datasetId={datasetId} /></TabsContent>
-        <TabsContent value="columns"><ColumnsTab datasetId={datasetId} readOnly={readOnly} /></TabsContent>
+        <TabsContent value="columns"><ColumnsTab datasetId={datasetId} readOnly={readOnly} isGuest={isGuest} /></TabsContent>
         <TabsContent value="versions"><VersionsTab datasetId={datasetId} currentVersionNo={d.version?.version_no ?? null} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
       </Tabs>
     </>

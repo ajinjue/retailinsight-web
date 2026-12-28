@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { apiErrorToast } from "@/lib/api-error-toast";
+import { useMemo, useState } from "react";
 import type { PreparePreviewResponse, PrepareRequest, SuggestionsResponse } from "@/lib/api/client";
 import { usePrepareApply, usePreparePreview, useReloadDataset } from "@/hooks/use-prepare";
 import { buildRequest, canPreview, initialSelection, prepareFailure, setChoice, toggleMerge, toggleStep, type PrepareFailure, type Selection } from "@/lib/prepare";
@@ -7,6 +8,7 @@ import type { Choice, ConsentKey } from "@/lib/prepare-steps";
 
 export interface ActiveFailure extends PrepareFailure {
   operation: "preview" | "apply";
+  error?: unknown;
   retryAt: number | null;
 }
 interface Shown { source: SuggestionsResponse; request: PrepareRequest; data: PreparePreviewResponse }
@@ -34,8 +36,8 @@ export function useCleanData(datasetId: string, suggestions: SuggestionsResponse
   };
   const fail = (error: unknown, operation: ActiveFailure["operation"]) => {
     const f = prepareFailure(error);
-    toast.error(f.message);
-    setFailure({ ...f, operation, retryAt: f.retryAfter != null && f.retryAfter > 0 ? Date.now() + f.retryAfter * 1000 : null });
+    apiErrorToast(error, f.message);
+    setFailure({ ...f, error, operation, retryAt: f.retryAfter != null && f.retryAfter > 0 ? Date.now() + f.retryAfter * 1000 : null });
     if (f.clearPreview) clearPreview();
     if (f.reload === "suggestions") reload.suggestions();
     if (f.reload === "all") void reload.all();

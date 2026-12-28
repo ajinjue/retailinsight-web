@@ -1,3 +1,4 @@
+import { GuestErrorAction } from "@/components/states/GuestErrorAction";
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function AnalystErrorNotice({ run, questionsLimit, onRetry, onTryNow }: P
       <div className="flex gap-3"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden /><div className="min-w-0">
         <h3 className="text-sm font-semibold text-foreground">{copy.title}</h3>
         <p className="mt-1 text-sm leading-6 text-muted-foreground">{copy.message}</p>
+        <GuestErrorAction error={run.error} />
         {copy.showRetry ? <Button variant="outline" size="sm" className="mt-3" disabled={coolingDown} onClick={code === "llm_busy" && !run.busyRepeated ? onTryNow : onRetry}>
           {code === "llm_busy" && !run.busyRepeated ? "Try now" : coolingDown ? `Retry in ${seconds ?? 0} seconds` : "Retry"}
         </Button> : null}

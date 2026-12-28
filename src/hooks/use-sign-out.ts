@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { setIntentionalSignOut } from "@/lib/guest-session";
+import { setIntentionalSignOut, forgetGuest } from "@/lib/guest-session";
 import { supabase } from "@/lib/supabase";
 
 export function useSignOut() {
@@ -9,6 +9,7 @@ export function useSignOut() {
   return async () => {
     const { data } = await supabase.auth.getSession();
     setIntentionalSignOut(true);
+    forgetGuest();
     try {
     await queryClient.cancelQueries();
     queryClient.clear();

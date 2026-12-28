@@ -13,7 +13,7 @@ import { useSignOut } from "@/hooks/use-sign-out";
 import { Route as AppRoute } from "@/routes/_app";
 import { clearEndedGuest, DEMO_ENDED_MESSAGE, SESSION_UNAUTHORIZED_EVENT } from "@/lib/guest-session";
 const session = (id: string, guest: boolean) => ({ user: { id, is_anonymous: guest } as User } as Session);
-beforeEach(() => { vi.resetAllMocks(); auth.listener = null; auth.signOut.mockImplementation(async () => { auth.listener?.("SIGNED_OUT", null); return { error: null }; }); });
+beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); auth.getUser.mockResolvedValue({ data: { user: null }, error: { code: "user_not_found" } }); auth.listener = null; auth.signOut.mockImplementation(async () => { auth.listener?.("SIGNED_OUT", null); return { error: null }; }); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 async function show(guest = true) {
   const initial = session("first", guest);
@@ -39,14 +39,28 @@ describe("shared session lifecycle", () => {
     expect(router.state.location.pathname).toBe("/"); expect(client.getQueryCache().getAll()).toHaveLength(0);
     expect(auth.signOut).toHaveBeenCalledTimes(1); expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
-  it("keeps registered expiry on sign-in", async () => {
+  it("keeps a registered user in place after API unauthorized", async () => {
     const { router } = await show(false);
-    vi.useFakeTimers();
-    act(() => window.dispatchEvent(new Event(SESSION_UNAUTHORIZED_EVENT)));
-    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
-    vi.useRealTimers();
-    expect(await screen.findByText("Sign in page")).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/sign-in"); expect(screen.queryByText(DEMO_ENDED_MESSAGE)).not.toBeInTheDocument();
+    await act(async () => window.dispatchEvent(new Event(SESSION_UNAUTHORIZED_EVENT)));
+    expect(router.state.location.pathname).toBe("/analyst");
+    expect(auth.getUser).not.toHaveBeenCalled();
+  });
+  it("real registered sign-out still reaches sign-in", async () => {
+    const { router } = await show(false);
+    act(() => auth.listener?.("SIGNED_OUT", null));
+    // The actual protected gate redirects after invalidation; deliberate sign-out exercises navigation here.
+    await act(async () => screen.getByRole("button", { name: "Sign out" }).click());
+    expect(router.state.location.pathname).toBe("/sign-in");
+  });
+  it.each(["valid", "network", "rejection"])("keeps a guest after an unauthorized answer with a %s check", async (kind) => {
+    const { client, router } = await show();
+    client.setQueryData(["messages"], ["saved"]);
+    if (kind === "rejection") auth.getUser.mockRejectedValue(new Error("offline"));
+    else auth.getUser.mockResolvedValue({ data: { user: kind === "valid" ? session("first", true).user : null }, error: kind === "network" ? { status: 0 } : null });
+    await act(async () => window.dispatchEvent(new Event(SESSION_UNAUTHORIZED_EVENT)));
+    expect(router.state.location.pathname).toBe("/analyst");
+    expect(client.getQueryData(["messages"])).toEqual(["saved"]);
+    expect(auth.signOut).not.toHaveBeenCalled();
   });
   it("clears every guest cache before an identity change but not on repeated same-user SIGNED_IN", async () => {
     const { client } = await show();
@@ -55,6 +69,7 @@ describe("shared session lifecycle", () => {
     expect(client.getQueryCache().getAll()).toHaveLength(5);
     act(() => auth.listener?.("SIGNED_IN", session("registered", false)));
     expect(client.getQueryCache().getAll()).toHaveLength(0);
+    expect(localStorage.getItem("retailinsight:guest-session")).toBeNull();
     client.setQueryData(["draft"], "unsent question");
     act(() => auth.listener?.("SIGNED_IN", session("registered", false)));
     expect(client.getQueryData(["draft"])).toBe("unsent question");
@@ -63,6 +78,7 @@ describe("shared session lifecycle", () => {
     const { router } = await show();
     await act(async () => screen.getByRole("button", { name: "Sign out" }).click());
     expect(await screen.findByText("Home")).toBeInTheDocument();
+    expect(localStorage.getItem("retailinsight:guest-session")).toBeNull();
     expect(router.state.location.pathname).toBe("/"); expect(screen.queryByText(DEMO_ENDED_MESSAGE)).not.toBeInTheDocument();
   });
   it("guest sign-out on the landing page cannot interrupt starting a replacement demo", async () => {
@@ -106,4 +122,20 @@ describe("app gate session checks", () => {
     await expect(guard(client)).rejects.toThrow("We couldn't check your session. Please try again.");
     expect(client.getQueryData(["private"])).toBe("guest data"); expect(auth.signOut).not.toHaveBeenCalled();
   });
+});
+
+it.each([true, false])("returning visitor without a session, guest marker %s", async (marked) => {
+  if (marked) localStorage.setItem("retailinsight:guest-session", "nonidentifying-token");
+  auth.getSession.mockResolvedValue({ data: { session: null } });
+  auth.getUser.mockResolvedValue({ data: { user: null }, error: { name: "AuthSessionMissingError" } });
+  await expect(guard(new QueryClient())).rejects.toMatchObject({ options: { to: marked ? "/" : "/sign-in" } });
+  expect(localStorage.getItem("retailinsight:guest-session")).toBeNull();
+});
+
+it("unavailable local storage does not stop valid guest access", async () => {
+  const storage = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("storage disabled"); });
+  auth.getSession.mockResolvedValue({ data: { session: session("guest", true) } });
+  auth.getUser.mockResolvedValue({ data: { user: session("guest", true).user }, error: null });
+  await expect(guard(new QueryClient())).resolves.toMatchObject({ isGuest: true });
+  storage.mockRestore();
 });

@@ -3,11 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
+import { Link } from "@tanstack/react-router";
+import { useViewer } from "@/hooks/use-is-guest";
 import { CheckEmailNotice } from "./CheckEmailNotice";
 import { FormMessage } from "./FormMessage";
 import { friendlyAuthError } from "./auth-error-message";
 
 export function SignUpForm() {
+  const { isGuest } = useViewer();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,10 +38,11 @@ export function SignUpForm() {
     setSent(true);
   }
 
-  if (sent) return <CheckEmailNotice email={email} />;
+  if (sent) return <><CheckEmailNotice email={email} />{isGuest ? <Link to="/analyst" className="mt-3 block text-center text-sm text-teal underline">Back to the demo</Link> : null}</>;
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      {isGuest ? <p className="text-sm text-muted-foreground">Your demo chats and saved insights stay in the demo and won't move to your new account.</p> : null}
       {error ? <FormMessage kind="error" text={error} /> : null}
       <div className="space-y-1.5">
         <Label htmlFor="email">Email</Label>

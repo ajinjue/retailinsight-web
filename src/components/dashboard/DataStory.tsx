@@ -8,7 +8,7 @@ import { DataStoryCard } from "./DataStoryCard";
 import { OtherStoryCard } from "./OtherStoryCard";
 
 const PARTS = ["Key numbers", "What changed over time", "What drives the results", "Worth a closer look", "Other saved answers"];
-export function DataStory({ userId, locale }: { userId: string; locale: string }) {
+export function DataStory({ userId, locale, isGuest = false }: { userId: string; locale: string; isGuest?: boolean }) {
   const active = useActiveDataset();
   const dataset = active.activeDataset;
   const query = useQuery(dataStoryQuery(userId, dataset?.id ?? ""));
@@ -21,7 +21,7 @@ export function DataStory({ userId, locale }: { userId: string; locale: string }
       <Link to="/insights" aria-label="View all insights" className="text-sm font-medium text-teal hover:underline">View all</Link>
     </div>
     {active.loading ? <LoadingState label="Loading datasets…" /> : active.error ? <ErrorState message={active.error.message} onRetry={active.retry} />
-      : !dataset ? <div className="rounded-lg border border-border bg-card p-4 text-sm"><p>Choose a dataset at the top of the page or upload one to build your data story.</p><Link to="/data" className="mt-2 inline-block text-teal hover:underline">Go to Data</Link></div>
+      : !dataset ? <div className="rounded-lg border border-border bg-card p-4 text-sm"><p>{isGuest ? "The demo isn't available right now. Please try again later." : "Choose a dataset at the top of the page or upload one to build your data story."}</p><Link to="/data" className="mt-2 inline-block text-teal hover:underline">Go to Data</Link></div>
       : query.isPending ? <LoadingState label="Loading your data story…" /> : query.isError ? <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />
       : !query.data?.length ? <div className="rounded-lg border border-border bg-card p-4 text-sm"><p>Save answers from AI Analyst to build your data story.</p>
         {active.readyDatasets.some(value => value.id !== dataset.id) ? <p className="mt-2">Or choose another dataset at the top of the page.</p> : null}

@@ -5,18 +5,18 @@ import { formatRowCount } from "@/lib/analyst-chart-format";
 import { DashboardEmpty } from "./DashboardEmpty";
 import { DashboardSection } from "./DashboardSection";
 
-export function DatasetsCard({ userId, locale }: { userId: string; locale: string }) {
+export function DatasetsCard({ userId, locale, isGuest = false }: { userId: string; locale: string; isGuest?: boolean }) {
   const query = useDatasets();
   return (
     <DashboardSection title="Datasets" loadingLabel="Loading datasets…" query={query}>
       {(datasets) => {
-        if (!datasets.length) return <DashboardEmpty message="Upload a sales file to start exploring your data." link={<Link to="/data">Go to Data</Link>} />;
+        if (!datasets.length) return <DashboardEmpty message={isGuest ? "The demo isn't available right now. Please try again later." : "Upload a sales file to start exploring your data."} link={<Link to="/data">Go to Data</Link>} />;
         const own = ownDatasets(datasets, userId).length;
         const newest = [...datasets].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 5);
         return (
           <>
             <p className="px-4 pt-3 text-sm text-muted-foreground">
-              {own ? `You have ${formatRowCount(own, locale)} dataset${own === 1 ? "" : "s"}.` : "You have no datasets of your own yet."}
+              {isGuest ? "You're exploring the sample dataset." : own ? `You have ${formatRowCount(own, locale)} dataset${own === 1 ? "" : "s"}.` : "You have no datasets of your own yet."}
             </p>
             <ul className="divide-y divide-border">
               {newest.map((dataset) => {

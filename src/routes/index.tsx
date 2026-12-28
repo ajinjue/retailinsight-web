@@ -145,9 +145,7 @@ function Index() {
               <span className="italic text-accent">finally</span> talking back.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-ink-muted">
-              Upload a spreadsheet, confirm what your columns mean, and ask questions in plain
-              language. RetailInsight remembers your business — and every number comes from a
-              tested function, not a guess.
+              Turn your retail data into clear, traceable answers. Upload a spreadsheet, confirm what your columns mean, and ask questions in plain language. Every number comes from a tested function, not a guess.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <TryDemoButton className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-accent-foreground transition-transform hover:-translate-y-0.5" />
@@ -158,14 +156,14 @@ function Index() {
                 See how it's built
               </a>
             </div>
-            <p className="mt-6 text-sm text-ink-muted">No sign-up · Preloaded synthetic store data · Answer in under a minute</p>
+            <p className="mt-6 text-sm text-ink-muted">No sign-up · Synthetic store data · Free to try</p>
           </div>
 
           {/* Product mock */}
           <div className="relative">
             <div className="rounded-2xl border border-ink-border bg-ink-foreground/5 p-5 shadow-[var(--shadow-card)] backdrop-blur-md">
               <div className="flex items-center justify-between font-mono text-xs text-ink-muted">
-                <span>northside_store_2026.csv · v3</span>
+                <span>northside_store_2026.csv · v3 <span className="ml-2 rounded border border-ink-border px-2 py-0.5">Example</span></span>
                 <span className="rounded bg-accent/15 px-2 py-0.5 text-accent">quality 96%</span>
               </div>
               <div className="mt-4 rounded-xl bg-ink-foreground/5 p-4 text-sm">
@@ -333,6 +331,13 @@ function Index() {
             <Lock className="size-3.5" /> Secrets and model calls stay server-side; the browser never touches another user's data.
           </p>
         </div>
+      </section>
+
+      <section aria-labelledby="good-to-know" className="mx-auto max-w-7xl px-6 pb-16">
+        <h2 id="good-to-know" className="font-display text-3xl font-semibold">Good to know</h2>
+        <ul className="mt-6 grid gap-4 text-sm text-muted-foreground md:grid-cols-2">
+          {["This is a portfolio demo. Please don't upload confidential or personal data.", "The guest demo uses synthetic data from an invented store.", "Questions are limited each day to keep the demo free.", "Guest chats and saved insights are deleted after about 48 hours.", "Answers cover past sales. The app doesn't make forecasts."].map(text => <li key={text} className="rounded-xl border border-border bg-card p-4">{text}</li>)}
+        </ul>
       </section>
 
       {/* CTA */}

@@ -67,7 +67,8 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
   if (conversationId && !conversation.data) return <EmptyState icon={MessageSquare} title="Conversation not found" message="This conversation may have been removed or belongs to another account." action={<Button asChild variant="outline"><Link to="/analyst">Back to AI Analyst</Link></Button>} />;
 
   const list = currentDataset ? <ConversationList userId={id} datasetId={currentDataset.id} conversationId={conversationId} onNavigate={() => setListOpen(false)} /> : null;
-  const send = (text: string) => { if (currentDataset) controller.send(text, currentDataset.id, conversationId); };
+  const exhausted = !!me.data && me.data.usage.questions_used >= me.data.usage.questions_limit;
+  const send = (text: string) => { if (currentDataset && !exhausted) controller.send(text, currentDataset.id, conversationId); };
   const empty = savedMessages.length === 0 && !run;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -79,7 +80,7 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
             <div className="mx-auto w-full max-w-[900px]">
               {messagesPending ? <LoadingState label="Loading messages…" /> : null}
               {messagesFailed ? <ErrorState message={messages.error?.message ?? "We couldn't load the conversation messages. Please try again."} onRetry={() => void messages.refetch()} /> : null}
-              {!messagesPending && !messagesFailed && empty ? <StarterQuestions disabled={controller.sending || !currentDataset} onSelect={send} /> : null}
+              {!messagesPending && !messagesFailed && empty ? <StarterQuestions disabled={exhausted || controller.sending || !currentDataset} onSelect={send} /> : null}
               {!messagesPending && !messagesFailed && !empty ? <SavedInsightsContext value={savedInsights}><AnswerRatingsContext value={ratings}><ChatTranscript messages={savedMessages} run={run} questionRef={autoScroll.questionRef} answerRef={autoScroll.answerRef} onRetrySaved={(message) => { if (conversationId && currentDataset) controller.retrySaved(currentDataset.id, conversationId, message); }} onOption={send} /></AnswerRatingsContext></SavedInsightsContext> : null}
               {run?.status === "error" ? <div className="mt-4"><AnalystErrorNotice run={run} questionsLimit={me.data?.usage.questions_limit ?? null} onRetry={controller.retry} onTryNow={controller.tryNow} /></div> : null}
             </div>

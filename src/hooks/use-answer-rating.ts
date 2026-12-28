@@ -1,5 +1,5 @@
+import { apiErrorToast } from "@/lib/api-error-toast";
 import { useContext, useState } from "react";
-import { toast } from "sonner";
 import { api } from "@/lib/api/client";
 import { friendlyApiError } from "@/lib/api/errors";
 import { AnswerRatingsContext, type AnswerRatingValue } from "@/hooks/use-answer-ratings";
@@ -34,7 +34,7 @@ export function useAnswerRating(runId: string) {
       return true;
     } catch (error) {
       setLocal(before);
-      toast.error(failure(friendlyApiError(error).message));
+      apiErrorToast(error, failure(friendlyApiError(error).message));
       return false;
     } finally {
       setBusy(false);

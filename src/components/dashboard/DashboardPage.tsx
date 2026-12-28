@@ -13,10 +13,10 @@ export function DashboardPage({ userId, isGuest = false }: { userId: string; isG
     <>
       <DashboardHeader isGuest={isGuest} userId={userId} />
       <GettingStarted isGuest={isGuest} userId={userId} />
-      <DataStory userId={userId} locale={locale} />
+      <DataStory userId={userId} locale={locale} isGuest={isGuest} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
         <BusinessProfileCard isGuest={isGuest} userId={userId} />
-        <DatasetsCard userId={userId} locale={locale} />
+        <DatasetsCard userId={userId} locale={locale} isGuest={isGuest} />
         <div className="min-w-0 lg:col-span-2"><RecentConversations userId={userId} locale={locale} /></div>
       </div>
     </>

@@ -33,6 +33,7 @@ vi.mock("@/lib/supabase", () => ({ supabase: {
   },
 } }));
 
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardPage } from "@/components/dashboard/DashboardPage";
 import { ActiveDatasetProvider } from "@/hooks/use-active-dataset";
 
@@ -45,9 +46,9 @@ const demo = dataset(9, { id: "demo", name: "Sample store", is_demo: true, user_
 const conversation = (n: number) => ({ id: `c${n}`, user_id: "u", title: `Question ${n}`, updated_at: `2026-12-0${n}T12:00:00Z`, dataset: { name: `Sales ${n}` } });
 const insight = (n: number, pinned = false) => ({ id: `i${n}`, user_id: "u", title: `Insight ${n}`, pinned, created_at: `2026-12-0${n}T12:00:00Z` });
 
-async function show() {
+async function show(guest = false) {
   const client = new QueryClient();
-  const root = createRootRoute({ component: () => <QueryClientProvider client={client}><ActiveDatasetProvider userId="u"><DashboardPage userId="u" /></ActiveDatasetProvider></QueryClientProvider>, notFoundComponent: () => null });
+  const root = createRootRoute({ component: () => <QueryClientProvider client={client}><ActiveDatasetProvider userId="u"><DashboardPage userId="u" isGuest={guest} /></ActiveDatasetProvider></QueryClientProvider>, notFoundComponent: () => null });
   const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ["/"] }) });
   await router.load();
   render(<RouterProvider router={router} />);
@@ -141,4 +142,40 @@ it("reads twenty dataset-scoped light insight rows and never the whole saved ans
   const columns = (reads[0]?.select ?? "").split(",").map((column) => column.trim());
   expect(columns).toContain("title");
   expect(columns.filter((column) => column.includes("answer_json") && !column.includes("->"))).toEqual([]);
+});
+
+it("guest dashboard has only sample exploration and question steps, no uploads", async () => {
+  db.tables = { business_profiles: [{ ...profile, id: "demo-profile", user_id: "owner" }], datasets: [{ ...demo, business_profile_id: "demo-profile" }] };
+  await show(true);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Welcome to the demo");
+  expect(screen.queryByRole("button", { name: "Upload dataset" })).not.toBeInTheDocument();
+  const steps = within(screen.getByRole("region", { name: "Getting started" }));
+  expect(steps.getAllByRole("listitem")).toHaveLength(2);
+  expect(steps.getByRole("link", { name: /Explore the sample dataset/ })).toHaveAttribute("href", "/data/demo?tab=overview");
+  expect(steps.queryByText(/Upload a dataset/)).not.toBeInTheDocument();
+  expect(screen.getByText("You're exploring the sample dataset.")).toBeInTheDocument();
+  expect(screen.queryByText("You have no datasets of your own yet.")).not.toBeInTheDocument();
+});
+it("guest empty story never asks for an upload", async () => {
+  await show(true);
+  expect(section("Your data story").getByText("The demo isn't available right now. Please try again later.")).toBeInTheDocument();
+  expect(section("Your data story").queryByText(/upload one/)).not.toBeInTheDocument();
+});
+
+it("dashboard header never flashes an upload control before guest status is known", async () => {
+  const client = new QueryClient();
+  const root = createRootRoute({ component: () => <QueryClientProvider client={client}><DashboardHeader userId="u" /></QueryClientProvider> });
+  const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ["/"] }) });
+  await router.load(); render(<RouterProvider router={router} />);
+  expect(screen.queryByRole("button", { name: "Upload dataset" })).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText("Checking your datasets…")).not.toBeInTheDocument());
+  expect(screen.queryByRole("button", { name: "Upload dataset" })).not.toBeInTheDocument();
+});
+
+it("guest exploration step is done only after opening a dataset page", async () => {
+  localStorage.setItem("retailinsight:guest-session", "session-token");
+  localStorage.setItem("retailinsight:guest-dataset-opened", "session-token");
+  db.tables = { business_profiles: [{ ...profile, id: "demo-profile" }], datasets: [{ ...demo, business_profile_id: "demo-profile" }] };
+  await show(true);
+  expect(screen.getByRole("region", { name: "Getting started" })).toHaveTextContent("Explore the sample dataset (done)");
 });

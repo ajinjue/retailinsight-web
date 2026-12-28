@@ -7,6 +7,7 @@ import { AnalystControllerProvider } from "@/hooks/use-analyst-controller";
 import { AnalystWorkspace } from "@/components/analyst/AnalystWorkspace";
 
 const db = vi.hoisted(() => ({
+  used: 0,
   conversations: [{ id: "c1", dataset_id: "d1", title: "Open conversation", created_at: "2026-01-01", updated_at: "2026-01-01" }],
 }));
 const dataset = vi.hoisted(() => ({
@@ -44,10 +45,11 @@ vi.mock("@/hooks/use-active-dataset", () => ({
     retry: () => undefined, selectDataset: () => undefined,
   }),
 }));
-vi.mock("@/hooks/use-api-me", () => ({ useApiMe: () => ({ data: { usage: { questions_used: 0, questions_limit: 30 } } }) }));
+vi.mock("@/hooks/use-api-me", () => ({ useApiMe: () => ({ data: { usage: { questions_used: db.used, questions_limit: 30 } } }) }));
 vi.mock("@/components/data/DatasetVersionBadge", () => ({ DatasetVersionBadge: () => null }));
 
 beforeEach(() => {
+  db.used = 0;
   db.conversations = [{ id: "c1", dataset_id: "d1", title: "Open conversation", created_at: "2026-01-01", updated_at: "2026-01-01" }];
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -94,4 +96,16 @@ describe("deleting the open conversation", () => {
     expect(notFoundSeen).not.toHaveBeenCalled();
     observer.disconnect();
   });
+});
+
+it("exhausted quota disables workspace starters and Send while leaving history available", async () => {
+  db.used = 30;
+  const router = await renderOpenConversation();
+  expect(await screen.findByText("You've reached today's question limit (30)")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Send/ })).toBeDisabled();
+  await router.navigate({ to: "/analyst" });
+  expect(await screen.findByText("What would you like to know?")).toBeInTheDocument();
+  const starters = screen.getAllByRole("button").filter(button => button.className.includes("rounded-full"));
+  expect(starters.length).toBeGreaterThan(0);
+  starters.forEach(button => expect(button).toBeDisabled());
 });

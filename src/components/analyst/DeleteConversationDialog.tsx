@@ -1,3 +1,4 @@
+import { GuestForbiddenNotice } from "@/components/states/GuestForbiddenNotice";
 import { useInsightCount } from "@/hooks/use-insight-count";
 import { insightCountText } from "@/lib/insights";
 import {
@@ -11,11 +12,12 @@ interface Props {
   title: string;
   deleting: boolean;
   error: string | null;
+  apiError?: unknown;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }
 
-export function DeleteConversationDialog({ open, conversationId = "", title, deleting, error, onOpenChange, onConfirm }: Props) {
+export function DeleteConversationDialog({ open, conversationId = "", title, deleting, error, apiError, onOpenChange, onConfirm }: Props) {
   const count = useInsightCount("conversation", conversationId, open);
   const notice = insightCountText("conversation", count.isError ? null : count.data ?? 0);
   return (
@@ -27,6 +29,7 @@ export function DeleteConversationDialog({ open, conversationId = "", title, del
             This permanently deletes "{title}" with its questions, answers and ratings. This can't be undone. {notice}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <GuestForbiddenNotice error={apiError} />
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>

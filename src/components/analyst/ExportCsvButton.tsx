@@ -1,3 +1,4 @@
+import { apiErrorToast } from "@/lib/api-error-toast";
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -22,7 +23,7 @@ export function ExportCsvButton({ runId, enabled }: { runId: string; enabled: bo
       const message = error instanceof ApiError && error.code === "service_unavailable"
         ? error.message
         : friendlyApiError(error).message;
-      toast.error(message);
+      apiErrorToast(error, message);
     } finally {
       setLoading(false);
     }

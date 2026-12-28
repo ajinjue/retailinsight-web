@@ -8,7 +8,7 @@ import { ApiErrorNotice } from "./ApiErrorNotice";
 import { ColumnCard } from "./ColumnCard";
 import { TabError } from "./TabError";
 
-export function ColumnsTab({ datasetId, readOnly }: { datasetId: string; readOnly: boolean }) {
+export function ColumnsTab({ datasetId, readOnly, isGuest = false }: { datasetId: string; readOnly: boolean; isGuest?: boolean }) {
   const q = useDatasetProfile(datasetId);
   const save = useSaveColumns(datasetId);
   const [drafts, setDrafts] = useState<Record<string, ColumnDraft>>({});
@@ -29,6 +29,7 @@ export function ColumnsTab({ datasetId, readOnly }: { datasetId: string; readOnl
 
   return (
     <div className="space-y-4">
+      {isGuest ? <p className="text-sm text-muted-foreground">Guests can view these columns but can't change them.</p> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {pending > 0 ? <span className="font-medium text-amber-700">{pending} columns need your confirmation</span> : "All columns are confirmed."}

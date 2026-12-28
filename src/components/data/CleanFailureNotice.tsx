@@ -1,3 +1,4 @@
+import { GuestForbiddenNotice } from "@/components/states/GuestForbiddenNotice";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ActiveFailure } from "@/hooks/use-clean-data";
@@ -18,6 +19,7 @@ export function CleanFailureNotice({ failure, disabled, onRetry, onPreviewAgain 
       <div className="flex gap-2">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
         <div className="min-w-0">
+          <GuestForbiddenNotice error={failure.error} />
           <p className="break-words text-foreground">{failure.message}</p>
           {failure.action === "retry" ? (
             <Button variant="outline" size="sm" className="mt-2" disabled={disabled || seconds > 0} onClick={onRetry}>

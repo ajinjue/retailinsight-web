@@ -15,5 +15,5 @@ export function SaveInsightDialog({ runId, headline, onClose, onSaved }: { runId
     },
   });
   const error = save.error ? save.error instanceof ApiError && save.error.status === 404 ? "This answer can no longer be saved." : friendlyApiError(save.error).message : null;
-  return <InsightDialog title={headline} note={null} busy={save.isPending} error={error} onClose={onClose} onSave={(title, note) => save.mutate({ title, note })} />;
+  return <InsightDialog title={headline} note={null} busy={save.isPending} error={error} apiError={save.error} onClose={onClose} onSave={(title, note) => save.mutate({ title, note })} />;
 }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { businessProfileQuery } from "@/hooks/use-business-profile";
 import { useDatasets } from "@/hooks/use-datasets";
 
-export function DashboardHeader({ userId, isGuest = false }: { userId: string; isGuest?: boolean }) {
+export function DashboardHeader({ userId, isGuest }: { userId: string; isGuest?: boolean }) {
   const profile = useQuery(businessProfileQuery(userId, isGuest));
   const datasets = useDatasets();
   const name = profile.data?.business_name;
@@ -17,7 +17,7 @@ export function DashboardHeader({ userId, isGuest = false }: { userId: string; i
   return (
     <div className="mb-6 flex flex-col gap-4 border-b border-border pb-4 lg:flex-row lg:items-start lg:justify-between">
       <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-foreground [overflow-wrap:anywhere]">
-        Welcome back{name ? `, ${name}` : ""}
+        {isGuest ? "Welcome to the demo" : `Welcome back${name ? `, ${name}` : ""}`}
       </h1>
       <div className="shrink-0">
         <div className="flex flex-wrap gap-3">
@@ -28,7 +28,7 @@ export function DashboardHeader({ userId, isGuest = false }: { userId: string; i
           ) : (
             <Button disabled aria-describedby="ask-question-reason" className="bg-navy text-navy-foreground"><MessageSquare aria-hidden />Ask a question</Button>
           )}
-          <UploadDialog />
+          {isGuest === false ? <UploadDialog /> : null}
         </div>
         {ready ? null : <p id="ask-question-reason" className="mt-2 text-sm text-muted-foreground">{reason}</p>}
       </div>

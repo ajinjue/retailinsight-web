@@ -1,7 +1,7 @@
+import { apiErrorToast } from "@/lib/api-error-toast";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -45,7 +45,7 @@ export function ConversationRow({ conversation, userId, datasetId, active, onNav
     setShownTitle(next);
     rename.mutate({ id: conversation.id, title: next }, {
       onSettled: () => setShownTitle(null),
-      onError: (error) => toast.error(`We couldn't rename this conversation. ${friendlyApiError(error).message}`),
+      onError: (error) => apiErrorToast(error, `We couldn't rename this conversation. ${friendlyApiError(error).message}`),
     });
   };
 
@@ -98,7 +98,7 @@ export function ConversationRow({ conversation, userId, datasetId, active, onNav
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <DeleteConversationDialog conversationId={conversation.id} open={confirmOpen} title={title} deleting={remove.isPending} error={deleteError} onOpenChange={setConfirmOpen} onConfirm={confirmDelete} />
+      <DeleteConversationDialog conversationId={conversation.id} open={confirmOpen} title={title} deleting={remove.isPending} error={deleteError} apiError={remove.error} onOpenChange={setConfirmOpen} onConfirm={confirmDelete} />
     </li>
   );
 }
