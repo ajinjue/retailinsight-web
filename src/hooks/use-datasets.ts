@@ -58,7 +58,7 @@ export function useDatasetVersions(datasetId: string, enabled = true) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("dataset_versions")
-        .select("id, version_no, kind, status, row_count, created_at")
+        .select("id, version_no, kind, status, row_count, column_count, created_at")
         .eq("dataset_id", datasetId)
         .order("version_no", { ascending: false });
       if (error) throw new Error("We couldn't load the versions. Please try again.");
