@@ -39,7 +39,7 @@ export function useReloadDataset(datasetId: string) {
   }, [qc, datasetId]);
 }
 
-const prepareMutationKey = (datasetId: string) => ["prepare-request", datasetId];
+export const prepareMutationKey = (datasetId: string) => ["prepare-request", datasetId];
 
 /** Both preparation tabs share the API's one-request-at-a-time limit. */
 export const usePrepareBusy = (datasetId: string) => useIsMutating({ mutationKey: prepareMutationKey(datasetId) }) > 0;

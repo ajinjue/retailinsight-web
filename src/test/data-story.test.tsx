@@ -85,7 +85,7 @@ it("keeps pinned first, selects four numbers and six charts, and loads only thei
 });
 it("reads versions once for all cards and labels old and unavailable versions honestly", async () => {
   db.insights = [insight("old"), insight("gone", "kpi", { version_id: "gone", answer_json: null })];
-  await show(); expect(screen.getByText("From an older version")).toBeInTheDocument();
+  await show(); expect(screen.getByText("From another version")).toBeInTheDocument();
   expect(screen.getByText("Version no longer available", { exact: false })).toBeInTheDocument();
   expect(db.reads.filter(r => r.table === "dataset_versions")).toHaveLength(1);
   expect(screen.getByText("Change: +$2 saved")).toBeInTheDocument(); expect(screen.getByText("December saved")).toBeInTheDocument();
@@ -110,7 +110,7 @@ it("shows an old one-bar answer as text, without a chart, an error or a retry", 
   result.display = { ...result.display, point_labels: ["$12.00"], table: { columns: ["key", "value"], rows: [["Tent", "$12.00"]] } };
   db.insights = [row]; await show();
   const card = screen.getByRole("article");
-  expect(card.textContent).toMatch(/Title one-bar.*Takeaway one-bar.*Saved date range.*Currency: CAD.*Version 1 · Saved on.*From an older version.*My saved note/);
+  expect(card.textContent).toMatch(/Title one-bar.*Takeaway one-bar.*Saved date range.*Currency: CAD.*Version 1 · Saved on.*From another version.*My saved note/);
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
   expect(screen.queryByText(/can't be drawn/)).not.toBeInTheDocument();
@@ -133,7 +133,7 @@ it("shows a table-only saved insight as a text card without loading its full ans
   expect(screen.getByText("Takeaway table")).toBeInTheDocument();
   expect(screen.getByText("My saved note")).toBeInTheDocument();
   expect(screen.getByText(/Version 1 · Saved on/)).toBeInTheDocument();
-  expect(screen.getByText("From an older version")).toBeInTheDocument();
+  expect(screen.getByText("From another version")).toBeInTheDocument();
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(fullReads()).toHaveLength(0);
 });

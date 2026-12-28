@@ -31,7 +31,7 @@ export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; ta
   if (!q.data) return <DatasetNotFound />;
   const d = q.data;
   const readOnly = isGuest || d.is_demo;
-  const access = !ready ? "pending" : isGuest ? "guest" : d.is_demo ? "demo" : "owner";
+  const access = !ready || (!isGuest && !d.is_demo && d.user_id !== userId) ? "pending" : isGuest ? "guest" : d.is_demo ? "demo" : "owner";
   return (
     <>
       <Link to="/data" className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-teal hover:underline">
@@ -50,7 +50,7 @@ export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; ta
         <TabsContent value="overview"><OverviewTab datasetId={datasetId} datasetName={d.name} access={access} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
         <TabsContent value="preview"><PreviewTab datasetId={datasetId} /></TabsContent>
         <TabsContent value="columns"><ColumnsTab datasetId={datasetId} readOnly={readOnly} isGuest={isGuest} /></TabsContent>
-        <TabsContent value="versions"><VersionsTab datasetId={datasetId} currentVersionNo={d.version?.version_no ?? null} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
+        <TabsContent value="versions"><VersionsTab datasetId={datasetId} currentVersionId={d.current_version_id ?? null} currentVersionNo={d.version?.version_no ?? null} access={access} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
       </Tabs>
     </>
   );

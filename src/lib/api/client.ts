@@ -11,6 +11,7 @@ export type ColumnsUpdateRequest = Schemas["ColumnsUpdateRequest"];
 export type ColumnsUpdateResponse = Schemas["ColumnsUpdateResponse"];
 export type PreviewResponse = Schemas["PreviewResponse"];
 export type ProfileResponse = Schemas["ProfileResponse"];
+export type SwitchVersionRequest = Schemas["SwitchVersionRequest"];
 export type DatasetColumn = Schemas["DatasetColumn"];
 export type ColumnProfile = Schemas["ColumnProfile"];
 export type ColumnUpdate = Schemas["ColumnUpdate"];
@@ -381,6 +382,10 @@ export const api = {
   },
   deleteDataset: (datasetId: string) =>
     apiRequest<void>(`/api/datasets/${encodeURIComponent(datasetId)}`, { method: "DELETE" }),
+  switchVersion: (datasetId: string, request: SwitchVersionRequest) =>
+    apiRequest<ProfileResponse>(`/api/datasets/${encodeURIComponent(datasetId)}`, {
+      method: "PATCH", body: JSON.stringify(request),
+    }),
   updateColumns: (datasetId: string, update: ColumnsUpdateRequest) =>
     apiRequest<ColumnsUpdateResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/columns`, {
       method: "PATCH",

@@ -26,7 +26,7 @@ vi.mock("@/hooks/use-dataset-api", () => ({
     isError: false,
   }),
 }));
-vi.mock("@/hooks/use-prepare", () => ({ usePrepareSuggestions: () => ({ data: { steps: [] } }) }));
+vi.mock("@/hooks/use-prepare", () => ({ usePrepareSuggestions: () => ({ data: { steps: [] } }), usePrepareBusy: () => false }));
 vi.mock("@/components/data/CleanDataCard", () => ({ CleanDataCard: () => null }));
 vi.mock("@/hooks/use-datasets", () => ({
   useDatasetVersions: () => ({
@@ -35,6 +35,8 @@ vi.mock("@/hooks/use-datasets", () => ({
     isError: false,
   }),
 }));
+
+vi.mock("@/hooks/use-switch-version", () => ({ useSwitchVersion: () => ({ isPending: false, isError: false }) }));
 
 beforeEach(() => { versionState.data = initialVersions; });
 afterEach(cleanup);

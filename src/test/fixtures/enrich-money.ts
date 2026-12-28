@@ -24,7 +24,7 @@ export const moneySuggestions: SuggestionsResponse = {
 };
 const effect = { cells_changed: 19883, rows_changed: 19883, rows_removed: 0, failed_values: 0, other_currency: 0 };
 export const moneyPreview: PreparePreviewResponse = {
-  base_version_id: "v1", base_version_no: 1, dataset_id: "d", failed_values: 0, rows_before: 19883, rows_after: 19883,
+  base_version_id: "v1", base_version_no: 1, next_version_no: 2, dataset_id: "d", failed_values: 0, rows_before: 19883, rows_after: 19883,
   warnings_before: 0, warnings_after: 0, type_changes: [], warnings: [], steps: [
     { ...effect, operation: "add_net_sales", columns: ["sales_amount"], money: money("Preview net sales formula"), example_columns: ["net_sales"], examples: [{ row_number: 1, before: [null], after: [100] }] },
     { ...effect, operation: "add_gross_margin", columns: ["sales_amount"], money: money("Preview gross profit formula") },

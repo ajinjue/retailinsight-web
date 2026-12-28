@@ -104,7 +104,12 @@ export interface paths {
         delete: operations["remove_dataset_api_datasets__dataset_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Switch Version
+         * @description Make another ready version of the user's own dataset current (TD-077) and return its
+         *     profile, as GET profile does. Nothing is copied or deleted, and it is not an upload.
+         */
+        patch: operations["switch_version_api_datasets__dataset_id__patch"];
         trace?: never;
     };
     "/api/datasets/{dataset_id}/analyze": {
@@ -827,7 +832,8 @@ export interface components {
         };
         /**
          * DatasetColumn
-         * @description A column of the current version with its suggested and confirmed role.
+         * @description A column of a version (the current one, unless said otherwise) with its suggested and
+         *     confirmed role; roles, descriptions and units belong to each version (TD-077).
          */
         DatasetColumn: {
             /** Column Name */
@@ -1443,6 +1449,8 @@ export interface components {
             derived?: components["schemas"]["DerivedRefresh"] | null;
             /** Failed Values */
             failed_values: number;
+            /** Next Version No */
+            next_version_no: number;
             /** Rows After */
             rows_after: number;
             /** Rows Before */
@@ -1958,6 +1966,22 @@ export interface components {
             version_id: string;
             /** Version No */
             version_no: number;
+        };
+        /**
+         * SwitchVersionRequest
+         * @description Make an earlier (or later) ready version of the dataset its current version (TD-077).
+         */
+        SwitchVersionRequest: {
+            /**
+             * Current Version Id
+             * Format: uuid
+             */
+            current_version_id: string;
+            /**
+             * Expected Version Id
+             * Format: uuid
+             */
+            expected_version_id: string;
         };
         /** ToolWarning */
         ToolWarning: {
@@ -2605,6 +2629,95 @@ export interface operations {
             };
             /** @description Missing, or not the user's dataset */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected failure */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A dependency is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    switch_version_api_datasets__dataset_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Guests may not change datasets */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, or not the user's dataset */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The current version is no longer expected_version_id */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -36,7 +36,7 @@ const suggestions: SuggestionsResponse = { dataset_id: "d", version_id: "v1", ve
 ] };
 const effect = { cells_changed: 0, rows_changed: 0, rows_removed: 0, failed_values: 0, other_currency: 0 };
 const preview: PreparePreviewResponse = {
-  base_version_id: "v1", base_version_no: 1, dataset_id: "d", failed_values: 0, rows_before: 100, rows_after: 95, warnings_before: 3, warnings_after: 1, type_changes: [], warnings: [],
+  base_version_id: "v1", base_version_no: 1, next_version_no: 2, dataset_id: "d", failed_values: 0, rows_before: 100, rows_after: 95, warnings_before: 3, warnings_after: 1, type_changes: [], warnings: [],
   steps: [
     { ...effect, operation: "fill_missing", columns: ["category"], rows_changed: 17, fill: counts({ filled_values: 17, invented_values: 17, fill_display: "Shoes" }) },
     { ...effect, operation: "drop_rows_with_missing", columns: ["price", "quantity"], rows_removed: 5, drop: suggestions.steps[2]!.drop!,

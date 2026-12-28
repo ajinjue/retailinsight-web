@@ -30,7 +30,7 @@ const suggestions: SuggestionsResponse = { dataset_id: "d", version_id: "v1", ve
 ] };
 const effect = { cells_changed: 0, rows_changed: 0, rows_removed: 0, failed_values: 0, other_currency: 0 };
 const previewOf = (failed: number): PreparePreviewResponse => ({
-  base_version_id: "v1", base_version_no: 1, dataset_id: "d", failed_values: failed, rows_before: 100, rows_after: 94, warnings_before: 3, warnings_after: 1,
+  base_version_id: "v1", base_version_no: 1, next_version_no: 2, dataset_id: "d", failed_values: failed, rows_before: 100, rows_after: 94, warnings_before: 3, warnings_after: 1,
   type_changes: [{ column: "price", before: "text", after: "decimal" }],
   warnings: [{ code: "high_missing", message: "Price has many empty values.", severity: "info", values: [] }],
   steps: [
@@ -174,6 +174,14 @@ describe("Clean data card", () => {
     expect(await screen.findByText("19,883 rows → 19,883 rows")).toBeInTheDocument();
     expect(screen.getByText("12,345 rows changed")).toBeInTheDocument();
     expect(screen.getByText("Convert price to numbers (12,345 rows)")).toBeInTheDocument();
+  });
+  it("uses next version 3 after returning to base version 1", async () => {
+    vi.spyOn(api, "preparePreview").mockResolvedValue({ ...previewOf(0), next_version_no: 3 });
+    setup();
+    fireEvent.click(await screen.findByRole("button", { name: "Preview changes" }));
+    const apply = await screen.findByRole("button", { name: "Apply and create version 3" });
+    fireEvent.click(apply);
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent("Version 1 and your original file are kept unchanged.");
   });
   it("needs the empty-values box ticked before applying", async () => {
     await previewed(3);

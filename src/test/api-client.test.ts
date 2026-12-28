@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("@/lib/supabase", () => ({
   supabase: { auth: { getSession: vi.fn(async () => ({ data: { session: { access_token: "tok" } } })) } },
 }));
-import { apiRequest, ApiError } from "@/lib/api/client";
+import { api, apiRequest, ApiError } from "@/lib/api/client";
 import { friendlyApiError } from "@/lib/api/errors";
 
 describe("api client", () => {
@@ -21,6 +21,17 @@ describe("api client", () => {
     const err = await apiRequest("/api/me").catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).code).toBe("network_error");
+  });
+  it("switches a version through the authenticated dataset PATCH and returns its profile", async () => {
+    const profile = { dataset_id: "d", version_id: "v1", version_no: 1 };
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(profile)));
+    const request = { current_version_id: "v1", expected_version_id: "v2" };
+    expect(await api.switchVersion("data/id", request)).toEqual(profile);
+    const [url, options] = fetch.mock.calls[0]!;
+    expect(url).toBe("https://retailinsight-api.onrender.com/api/datasets/data%2Fid");
+    expect(options?.method).toBe("PATCH");
+    expect(JSON.parse(String(options?.body))).toEqual(request);
+    expect((options?.headers as Headers).get("Authorization")).toBe("Bearer tok");
   });
   it("maps unauthorized and unknown codes", () => {
     expect(friendlyApiError(new ApiError("unauthorized", "", 401)).signInAgain).toBe(true);

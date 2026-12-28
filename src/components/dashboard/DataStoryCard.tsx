@@ -40,7 +40,7 @@ export function DataStoryCard({ userId, datasetId, item, locale, versions, curre
     {kpi?.period ?? period ? <p>{kpi?.period ?? period}</p> : null}
     {unit && !(kpi?.value.includes("%") && unit === "Unit: %") ? <p>{unit}</p> : null}
     <p>{versionText} · Saved on {savedDate(saved?.created_at ?? item.created_at, locale)}</p>
-    {version && currentVersionId && version.id !== currentVersionId ? <p>From an older version</p> : null}
+    {version && currentVersionId && version.id !== currentVersionId ? <p>From another version</p> : null}
   </div>;
   const fallback = <div className="space-y-2"><p className="text-sm text-muted-foreground">This saved answer can't be drawn. Its saved takeaway is shown above.</p>
     <Button variant="outline" size="sm" onClick={() => void query.refetch()}>Retry saved answer</Button></div>;
@@ -49,7 +49,7 @@ export function DataStoryCard({ userId, datasetId, item, locale, versions, curre
     {kpi ? <StoryResultBoundary key={query.dataUpdatedAt} fallback={fallback}><StoryKpi kpi={kpi} /></StoryResultBoundary> : null}
     {headline ? <p className="whitespace-pre-wrap break-words text-sm text-foreground">{headline}</p> : null}
     {kpi || singleRow ? metadata : <><p className="text-xs text-muted-foreground">{versionText} · Saved on {savedDate(saved?.created_at ?? item.created_at, locale)}</p>
-      {version && currentVersionId && version.id !== currentVersionId ? <p className="text-xs text-muted-foreground">From an older version</p> : null}</>}
+      {version && currentVersionId && version.id !== currentVersionId ? <p className="text-xs text-muted-foreground">From another version</p> : null}</>}
     {query.isPending ? <LoadingState label="Loading saved answer…" /> : query.isError ? <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />
       : drawable && answer && result ? !kpi ? <StoryResultBoundary key={query.dataUpdatedAt} fallback={fallback}>
         <ResultChart response={answer} />

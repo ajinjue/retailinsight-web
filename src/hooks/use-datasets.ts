@@ -9,11 +9,12 @@ export interface DatasetListItem {
   created_at: string;
   is_demo: boolean;
   user_id: string;
+  current_version_id?: string | null;
   version: { version_no: number; row_count: number | null; column_count: number | null; status: string } | null;
 }
 
 const SELECT =
-  "id, name, status, created_at, is_demo, user_id, current_version:dataset_versions!datasets_current_version_fk(version_no, row_count, column_count, status)";
+  "id, name, status, created_at, is_demo, user_id, current_version_id, current_version:dataset_versions!datasets_current_version_fk(version_no, row_count, column_count, status)";
 
 function toItem(row: Record<string, unknown>): DatasetListItem {
   const v = row["current_version"];

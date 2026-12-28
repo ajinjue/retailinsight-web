@@ -44,7 +44,7 @@ const suggestions: SuggestionsResponse = { dataset_id: "d", version_id: "v1", ve
 ] };
 const effect = { cells_changed: 0, rows_changed: 19883, rows_removed: 0, failed_values: 0, other_currency: 0 };
 const preview: PreparePreviewResponse = {
-  base_version_id: "v1", base_version_no: 1, dataset_id: "d", failed_values: 0, rows_before: 19883, rows_after: 19883,
+  base_version_id: "v1", base_version_no: 1, next_version_no: 2, dataset_id: "d", failed_values: 0, rows_before: 19883, rows_after: 19883,
   warnings_before: 0, warnings_after: 0, type_changes: [], warnings: [], derived: { rows_changed: 1, notes: ["One derived holiday value changed."] },
   steps: [
     { ...effect, operation: "add_date_parts", columns: ["order_date"], example_columns: ["order_date", "order_year"],
@@ -107,6 +107,13 @@ describe("Enrich data", () => {
     expect(screen.getByText("— → 2026")).toBeInTheDocument();
     expect(screen.getAllByText("Aug 3, 2026").length).toBeGreaterThan(1);
     expect(screen.getByText("One derived holiday value changed.")).toBeInTheDocument();
+  });
+
+  it("uses API next version 3 in the enrich panel from base version 1", async () => {
+    vi.spyOn(api, "preparePreview").mockResolvedValue({ ...preview, next_version_no: 3 });
+    setup(); await openEnrich();
+    fireEvent.click(screen.getByRole("button", { name: "Preview changes" }));
+    expect(await screen.findByRole("button", { name: "Apply and create version 3" })).toBeInTheDocument();
   });
 
   it("keeps a 422 message and the ticks", async () => {

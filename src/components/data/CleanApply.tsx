@@ -20,7 +20,7 @@ interface Props {
 
 export function CleanApply({ preview, datasetName, acknowledged, onAcknowledge, disabled, applying, onApply, locale }: Props) {
   const [open, setOpen] = useState(false);
-  const next = preview.base_version_no + 1;
+  const next = preview.next_version_no;
   const consents = previewConsents(preview, locale);
   const agreed = consents.every((c) => acknowledged.includes(c.key));
   return (

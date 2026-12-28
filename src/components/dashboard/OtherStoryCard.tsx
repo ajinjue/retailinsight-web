@@ -18,7 +18,7 @@ export function OtherStoryCard({ item, locale, versions, currentVersionId, versi
     {item.note ? <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{item.note}</p> : null}
     <div className="space-y-1 text-xs text-muted-foreground">
       <p>{versionText} · Saved on {savedDate(item.created_at, locale)}</p>
-      {version && currentVersionId && version.id !== currentVersionId ? <p>From an older version</p> : null}
+      {version && currentVersionId && version.id !== currentVersionId ? <p>From another version</p> : null}
     </div>
   </article>;
 }

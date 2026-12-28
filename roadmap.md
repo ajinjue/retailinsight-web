@@ -100,3 +100,10 @@
 # No one-bar charts
 - [x] One shared two-row rule for bar, donut, line and unusual-value charts; one-row answers show their table, or text only in the dashboard story.
 - [x] All 442 tests, type check and production build pass; Insight and dashboard checked in a guest demo at 1280 and 375 px with sample saved answers, no questions sent.
+
+# Make an earlier dataset version current
+- [x] Owner-only confirmation, API switch and shared preparation lock with refresh-safe buttons.
+- [x] API next version number and dashboard source-version wording.
+- [x] All 461 tests and isolated 360 px Versions switching pass; exact generated file verified.
+- [x] Production build and the final platform type check pass; no publishing.
+- [ ] Live registered-owner version switching: manual check required; browser verification used isolated responses with no live writes.
