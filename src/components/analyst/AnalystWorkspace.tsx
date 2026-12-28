@@ -32,7 +32,7 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
   const [listOpen, setListOpen] = useState(false);
   const id = userId ?? "";
   const listVisibility = useConversationListVisibility(id);
-  const profile = useQuery({ ...businessProfileQuery(id), enabled: !!userId });
+  const profile = useQuery({ ...businessProfileQuery(id, isGuest), enabled: !!userId });
   const conversation = useConversation(id, conversationId);
   const messages = useMessages(id, conversationId);
   const me = useApiMe(userId ?? undefined);

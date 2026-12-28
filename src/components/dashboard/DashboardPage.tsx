@@ -7,15 +7,15 @@ import { GettingStarted } from "./GettingStarted";
 import { RecentConversations } from "./RecentConversations";
 import { DataStory } from "./DataStory";
 
-export function DashboardPage({ userId }: { userId: string }) {
-  const locale = useQuery(businessProfileQuery(userId)).data?.locale ?? "en-CA";
+export function DashboardPage({ userId, isGuest = false }: { userId: string; isGuest?: boolean }) {
+  const locale = useQuery(businessProfileQuery(userId, isGuest)).data?.locale ?? "en-CA";
   return (
     <>
-      <DashboardHeader userId={userId} />
-      <GettingStarted userId={userId} />
+      <DashboardHeader isGuest={isGuest} userId={userId} />
+      <GettingStarted isGuest={isGuest} userId={userId} />
       <DataStory userId={userId} locale={locale} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-        <BusinessProfileCard userId={userId} />
+        <BusinessProfileCard isGuest={isGuest} userId={userId} />
         <DatasetsCard userId={userId} locale={locale} />
         <div className="min-w-0 lg:col-span-2"><RecentConversations userId={userId} locale={locale} /></div>
       </div>

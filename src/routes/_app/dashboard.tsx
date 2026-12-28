@@ -8,6 +8,6 @@ export const Route = createFileRoute("/_app/dashboard")({
 });
 
 function Page() {
-  const { profileUserId } = Route.useRouteContext();
-  return <DashboardPage userId={profileUserId} />;
+  const { profileUserId, isGuest } = Route.useRouteContext();
+  return <DashboardPage userId={profileUserId} isGuest={isGuest} />;
 }

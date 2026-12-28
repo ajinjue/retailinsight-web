@@ -17,9 +17,9 @@ const storageKey = (userId: string) => `retailinsight.active-dataset.${userId}`;
 export function ActiveDatasetProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const query = useDatasets();
   const [choice, setChoice] = useState<{ userId: string; id: string } | null>(null);
-  const datasets = useMemo(() => query.data ?? [], [query.data]);
+  const datasets = useMemo(() => [...(query.data ?? [])].sort((a, b) => Number(a.is_demo) - Number(b.is_demo)), [query.data]);
   const readyDatasets = useMemo(
-    () => datasets.filter((dataset) => dataset.status === "ready").sort((a, b) => b.created_at.localeCompare(a.created_at)),
+    () => datasets.filter((dataset) => dataset.status === "ready").sort((a, b) => Number(a.is_demo) - Number(b.is_demo) || b.created_at.localeCompare(a.created_at)),
     [datasets],
   );
 

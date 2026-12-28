@@ -8,6 +8,6 @@ export const Route = createFileRoute("/_app/business-profile")({
 });
 
 function Page() {
-  const { profileUserId } = Route.useRouteContext();
-  return <BusinessProfilePage userId={profileUserId} />;
+  const { profileUserId, isGuest } = Route.useRouteContext();
+  return <BusinessProfilePage userId={profileUserId} isGuest={isGuest} />;
 }

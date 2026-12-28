@@ -1,4 +1,5 @@
 // The only place that calls the backend API.
+import { SESSION_UNAUTHORIZED_EVENT } from "@/lib/guest-session";
 import { API_BASE_URL } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 import type { components } from "@/lib/api/types";
@@ -87,6 +88,7 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = "ApiError";
+    if (code === "unauthorized" && typeof window !== "undefined") window.dispatchEvent(new Event(SESSION_UNAUTHORIZED_EVENT));
   }
 }
 

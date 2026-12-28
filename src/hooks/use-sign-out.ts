@@ -1,14 +1,19 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { setIntentionalSignOut } from "@/lib/guest-session";
 import { supabase } from "@/lib/supabase";
 
 export function useSignOut() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   return async () => {
+    const { data } = await supabase.auth.getSession();
+    setIntentionalSignOut(true);
+    try {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/sign-in", replace: true });
+    await navigate({ to: data.session?.user.is_anonymous ? "/" : "/sign-in", replace: true });
+    } finally { setIntentionalSignOut(false); }
   };
 }

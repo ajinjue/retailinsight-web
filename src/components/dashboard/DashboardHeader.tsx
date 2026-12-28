@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { businessProfileQuery } from "@/hooks/use-business-profile";
 import { useDatasets } from "@/hooks/use-datasets";
 
-export function DashboardHeader({ userId }: { userId: string }) {
-  const profile = useQuery(businessProfileQuery(userId));
+export function DashboardHeader({ userId, isGuest = false }: { userId: string; isGuest?: boolean }) {
+  const profile = useQuery(businessProfileQuery(userId, isGuest));
   const datasets = useDatasets();
   const name = profile.data?.business_name;
   const ready = datasets.data?.some((dataset) => dataset.status === "ready") ?? false;

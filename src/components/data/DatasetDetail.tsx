@@ -22,7 +22,7 @@ export type DatasetTab = (typeof DATASET_TABS)[number];
 export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; tab: DatasetTab; onTab: (t: DatasetTab) => void }) {
   const q = useDatasetRow(datasetId);
   const { isGuest, ready, userId } = useViewer();
-  const profile = useQuery({ ...businessProfileQuery(userId ?? ""), enabled: !!userId });
+  const profile = useQuery({ ...businessProfileQuery(userId ?? "", isGuest), enabled: !!userId });
   if (q.isPending) return <LoadingState label="Loading dataset…" />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;
   if (!q.data) return <DatasetNotFound />;

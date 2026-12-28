@@ -18,10 +18,13 @@ import {
   Terminal,
   Wand2,
 } from "lucide-react";
+import { TryDemoButton } from "@/components/landing/TryDemoButton";
+import { DEMO_ENDED_MESSAGE } from "@/lib/guest-session";
 import { LandingAuthEntry } from "@/components/landing/LandingAuthEntry";
 import { LandingCtaAuth } from "@/components/landing/LandingCtaAuth";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { demoEnded?: boolean } => search["demoEnded"] === true || search["demoEnded"] === "true" ? { demoEnded: true } : {},
   head: () => ({
     meta: [
       { title: "RetailInsight AI — Analytics for small & medium retailers" },
@@ -102,6 +105,7 @@ const collaborators = [
 const bars = [62, 48, 70, 55, 78, 92, 66];
 
 function Index() {
+  const { demoEnded } = Route.useSearch();
   useEffect(() => api.wake(), []);
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
@@ -120,12 +124,7 @@ function Index() {
             <a href="#stack" className="hover:text-ink-foreground">Built with</a>
           </nav>
           <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 lg:ml-0">
-            <a
-              href="#cta"
-              className="rounded-full border border-ink-border px-4 py-2 text-sm text-ink-foreground hover:bg-ink-foreground/10"
-            >
-              Try the demo
-            </a>
+            <TryDemoButton compact className="rounded-full border border-ink-border px-4 py-2 text-sm text-ink-foreground hover:bg-ink-foreground/10" />
             <LandingAuthEntry />
           </div>
         </div>
@@ -136,6 +135,7 @@ function Index() {
         <div className="grid-lines absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" />
         <div className="relative mx-auto grid max-w-7xl gap-14 px-6 pb-24 pt-36 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
+            {demoEnded ? <p role="status" className="mb-4 rounded-lg border border-ink-border p-3 text-sm">{DEMO_ENDED_MESSAGE}</p> : null}
             <p className="inline-flex items-center gap-2 rounded-full border border-ink-border px-3 py-1 font-mono text-xs uppercase tracking-widest text-accent">
               <Sparkles className="size-3.5" /> For small & medium retailers
             </p>
@@ -150,12 +150,7 @@ function Index() {
               tested function, not a guess.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a
-                href="#cta"
-                className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-accent-foreground transition-transform hover:-translate-y-0.5"
-              >
-                Explore the guest demo <ArrowRight className="size-4" />
-              </a>
+              <TryDemoButton className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-accent-foreground transition-transform hover:-translate-y-0.5" />
               <a
                 href="#stack"
                 className="inline-flex items-center gap-2 rounded-full border border-ink-border px-6 py-3 font-medium hover:bg-ink-foreground/10"
@@ -352,9 +347,7 @@ function Index() {
               Jump into the guest demo with a preloaded retail dataset — or create an account to upload your own.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-accent-foreground">
-                Guest demo — coming soon <ArrowRight className="size-4" />
-              </span>
+              <TryDemoButton className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-accent-foreground" />
               <LandingCtaAuth />
             </div>
           </div>

@@ -83,3 +83,9 @@
 - [x] Shared metric/unit labels for axes, tooltips and View data, without changing CSV or numbers.
 - [x] Requested regression cases: all 370 tests pass, platform type check and production build clean; isolated real-renderer Chromium checks at 360/768/1280 px pass.
 - [ ] Real signed-in Analyst, Insight and dashboard checks: user-managed sign-in cannot be supplied by the checker; manual verification required.
+
+# Guest demo, part 1
+- [x] Click-only shared demo entry, guest access and read-only demo profile.
+- [x] Shared ended-session handling and identity cache hygiene; own dataset priority.
+- [x] All 400 tests, platform type check and production build pass; live guest entry, reuse, dashboard/profile and phone sign-out verified. Simulated API expiry and restart verified in the browser.
+- [ ] Actual scheduled 48-hour deletion/refresh expiry and live guest-to-registered sign-in: manual checks required; tested with isolated session events, not a real registered account.

@@ -6,8 +6,8 @@ import { businessProfileQuery } from "@/hooks/use-business-profile";
 import { ownDatasets, useDatasets } from "@/hooks/use-datasets";
 import { questionAskedQuery } from "@/hooks/use-question-asked";
 
-export function GettingStarted({ userId }: { userId: string }) {
-  const profile = useQuery(businessProfileQuery(userId));
+export function GettingStarted({ userId, isGuest = false }: { userId: string; isGuest?: boolean }) {
+  const profile = useQuery(businessProfileQuery(userId, isGuest));
   const datasets = useDatasets();
   const asked = useQuery(questionAskedQuery(userId));
   const missing = [profile, datasets, asked].filter((query) => query.data === undefined);

@@ -4,11 +4,11 @@ import { businessProfileQuery } from "@/hooks/use-business-profile";
 import { DashboardEmpty } from "./DashboardEmpty";
 import { DashboardSection } from "./DashboardSection";
 
-export function BusinessProfileCard({ userId }: { userId: string }) {
-  const query = useQuery(businessProfileQuery(userId));
+export function BusinessProfileCard({ userId, isGuest = false }: { userId: string; isGuest?: boolean }) {
+  const query = useQuery(businessProfileQuery(userId, isGuest));
   return (
     <DashboardSection title="Business profile" loadingLabel="Loading business profile…" query={query}
-      action={query.data ? <Link to="/business-profile" aria-label="Edit business profile" className="text-sm font-medium text-teal hover:underline">Edit</Link> : null}>
+      action={query.data && !isGuest ? <Link to="/business-profile" aria-label="Edit business profile" className="text-sm font-medium text-teal hover:underline">Edit</Link> : null}>
       {(profile) => {
         if (!profile) return <DashboardEmpty message="Your business details set your region, currency and date format." link={<Link to="/business-profile">Add your business details</Link>} />;
         const details = [
