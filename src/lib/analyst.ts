@@ -60,14 +60,6 @@ export function answerForClientMessage(messages: ConversationMessage[], clientId
   return null;
 }
 
-export function latestAnchorDate(messages: ConversationMessage[], liveAnswer: QuestionResponse | null): string | null {
-  for (const message of [...messages].reverse()) {
-    const date = savedAnswer(message)?.result?.anchor_date;
-    if (date) return date;
-  }
-  return liveAnswer?.result?.anchor_date ?? null;
-}
-
 /** Streaming first; a connection failure before any response uses the same id and text once. */
 export async function requestAnswer(
   conversationId: string,

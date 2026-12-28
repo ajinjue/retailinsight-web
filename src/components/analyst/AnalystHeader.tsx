@@ -6,13 +6,12 @@ import type { DatasetListItem } from "@/hooks/use-datasets";
 interface Props {
   businessName: string | null;
   dataset: DatasetListItem | null;
-  anchorDate: string | null;
   listVisible: boolean;
   onToggleList: () => void;
   onOpenConversations: () => void;
 }
 
-export function AnalystHeader({ businessName, dataset, anchorDate, listVisible, onToggleList, onOpenConversations }: Props) {
+export function AnalystHeader({ businessName, dataset, listVisible, onToggleList, onOpenConversations }: Props) {
   return (
     <div className="border-b border-border bg-card p-2 sm:p-3">
       <div className="flex items-center gap-2">
@@ -24,7 +23,7 @@ export function AnalystHeader({ businessName, dataset, anchorDate, listVisible, 
           <p className="max-w-full truncate text-sm font-semibold text-foreground">{businessName ?? "Your business"}</p>
           <p className="min-w-0 truncate text-sm text-muted-foreground">{dataset?.name ?? "No dataset selected"}</p>
           {dataset ? <DatasetVersionBadge datasetId={dataset.id} /> : null}
-          {anchorDate ? <p className="text-xs text-muted-foreground">Relative dates are measured from {anchorDate}</p> : null}
+          <p className="text-xs text-muted-foreground">Dates like &quot;this month&quot; follow today's calendar</p>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { QuestionComposer } from "@/components/analyst/QuestionComposer";
+import { AnalystHeader } from "@/components/analyst/AnalystHeader";
 import { useConversationListVisibility } from "@/hooks/use-conversation-list-visibility";
 import { useAnalystAutoScroll } from "@/hooks/use-analyst-auto-scroll";
 import { ChatTranscript } from "@/components/analyst/ChatTranscript";
@@ -31,6 +32,12 @@ function ScrollHarness({ current, messages }: { current: AnalystRun | null; mess
 }
 
 describe("Analyst layout controls", () => {
+  it("shows calendar-relative date guidance before any messages", () => {
+    render(<AnalystHeader businessName={null} dataset={null} listVisible={false} onToggleList={vi.fn()} onOpenConversations={vi.fn()} />);
+    expect(screen.getByText("Dates like \"this month\" follow today's calendar")).toBeInTheDocument();
+    expect(screen.queryByText(/Relative dates are measured from/)).not.toBeInTheDocument();
+  });
+
   it("grows the question box with its draft up to five lines", () => {
     const { rerender } = render(<QuestionComposer userId="user" draft="" setDraft={vi.fn()} sending={false} disabled={false} onSend={vi.fn()} />);
     const textarea = screen.getByRole("textbox", { name: "Ask a question about your sales data" });

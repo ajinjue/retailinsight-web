@@ -17,7 +17,7 @@ import { useApiMe } from "@/hooks/use-api-me";
 import { useConversationListVisibility } from "@/hooks/use-conversation-list-visibility";
 import { useAnalystAutoScroll } from "@/hooks/use-analyst-auto-scroll";
 import { AnswerRatingsContext, useAnswerRatings } from "@/hooks/use-answer-ratings";
-import { answerRunIds, latestAnchorDate } from "@/lib/analyst";
+import { answerRunIds } from "@/lib/analyst";
 import { AnalystHeader } from "./AnalystHeader";
 import { ChatTranscript } from "./ChatTranscript";
 import { ConversationList } from "./ConversationList";
@@ -44,7 +44,6 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
   const savedMessages = messages.data ?? [];
   const messagesPending = conversationId ? messages.isPending : false;
   const messagesFailed = conversationId ? messages.isError : false;
-  const anchorDate = latestAnchorDate(savedMessages, run?.answer ?? null);
   const autoScroll = useAnalystAutoScroll(run, savedMessages);
   const liveAnswer = run?.answer ?? null;
   const runIds = useMemo(() => answerRunIds(messages.data ?? [], liveAnswer), [messages.data, liveAnswer]);
@@ -75,7 +74,7 @@ export function AnalystWorkspace({ conversationId }: { conversationId: string | 
       <section aria-label="AI Analyst workspace" className={`grid min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-background ${listVisibility.visible ? "lg:grid-cols-[15rem_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)]"}`}>
         {listVisibility.visible ? <aside className="hidden min-h-0 border-r border-border lg:block">{list}</aside> : null}
         <div className="flex min-h-0 min-w-0 flex-col">
-          <AnalystHeader businessName={profile.data?.business_name ?? null} dataset={currentDataset} anchorDate={anchorDate} listVisible={listVisibility.visible} onToggleList={listVisibility.toggle} onOpenConversations={() => setListOpen(true)} />
+          <AnalystHeader businessName={profile.data?.business_name ?? null} dataset={currentDataset} listVisible={listVisibility.visible} onToggleList={listVisibility.toggle} onOpenConversations={() => setListOpen(true)} />
           <div ref={autoScroll.containerRef} onScroll={autoScroll.onScroll} data-testid="analyst-messages" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
             <div className="mx-auto w-full max-w-[900px]">
               {messagesPending ? <LoadingState label="Loading messages…" /> : null}
