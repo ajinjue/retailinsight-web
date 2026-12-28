@@ -1,6 +1,7 @@
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { AnswerCard } from "@/components/analyst/AnswerCard";
 import { AnswerResult } from "@/components/analyst/AnswerResult";
 import type { QuestionResponse } from "@/lib/api/client";
 import { hasDrawableChart, type PresentedResult } from "@/lib/analyst-result";
@@ -21,7 +22,7 @@ function answer(type: ChartType, count: number, over: Partial<PresentedResult> =
   return {
     analysis_run_id: "run", conversation_id: "conversation", data_lists_truncated: [], kind: "answer", message_id: "assistant",
     schema_version: 1, user_message_id: "user", table_rows_total: count,
-    answer: { headline: "Headline", details: [], caveats: [], explanation_source: "ai" },
+    answer: { headline: "Headline", details: ["Short explanation."], caveats: [], explanation_source: "ai" },
     result: {
       chart_spec: { type, x: "key", y: "value", locale: "en-CA", currency: "CAD", unit: "currency", sorted: false },
       dataset_id: "d", dataset_version_id: "v", duration_ms: 1, executed_at: "2026-12-24T00:00:00Z", filters: [], warnings: [],
@@ -35,18 +36,25 @@ function answer(type: ChartType, count: number, over: Partial<PresentedResult> =
 }
 const cells = () => within(screen.getByRole("table")).getAllByRole("cell").map((cell) => cell.textContent);
 
-function expectTableOnly(container: HTMLElement) {
+function expectCollapsedTable(container: HTMLElement) {
   expect(container.querySelector("[data-chart]")).toBeNull();
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  expect(screen.queryByText("No result rows are available.")).not.toBeInTheDocument();
+  const toggle = screen.getByRole("button", { name: "View data" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
   expect(screen.getAllByRole("table")).toHaveLength(1);
-  expect(screen.queryByRole("button", { name: "View data" })).not.toBeInTheDocument();
 }
 
 describe("one-row results are never drawn", () => {
-  it.each(["bar", "donut", "line"] as const)("shows one %s row as the result table, keeping its buttons", (type) => {
+  it.each(["bar", "donut", "line"] as const)("keeps one %s row behind closed View data, with its explanation and buttons", (type) => {
     const response = answer(type, 1);
     expect(hasDrawableChart(response.result!)).toBe(false);
-    const { container } = render(<AnswerResult response={response} />);
-    expectTableOnly(container);
+    const { container } = render(<AnswerCard response={response} onOption={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Headline" })).toBeInTheDocument();
+    expect(screen.getByText("Short explanation.")).toBeInTheDocument();
+    expectCollapsedTable(container);
     expect(cells()).toEqual(["Jan 2026", "CA$20.00"]);
     for (const name of ["Export CSV", "Save as insight", "Helpful"]) expect(screen.getByRole("button", { name })).toBeEnabled();
   });
@@ -59,32 +67,47 @@ describe("one-row results are never drawn", () => {
   });
 });
 
+describe("one-row API tables", () => {
+  it("keeps one table row behind closed View data", () => {
+    const { container } = render(<AnswerResult response={answer("table", 1)} />);
+    expectCollapsedTable(container);
+    expect(cells()).toEqual(["Jan 2026", "CA$20.00"]);
+  });
+
+  it("keeps a table with two rows as the primary result", () => {
+    const { container } = render(<AnswerResult response={answer("table", 2)} />);
+    expect(container.querySelector("[data-chart]")).toBeNull();
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "View data" })).not.toBeInTheDocument();
+  });
+});
+
 describe("one-row unusual values results", () => {
   const point = POINTS.slice(0, 1);
   const base = answer("line", 1).result!.display;
 
-  it.each(["line", "bar"] as const)("shows a flagged %s value as one table", (type) => {
+  it.each(["line", "bar"] as const)("keeps a flagged %s value behind closed View data", (type) => {
     const { container } = render(<AnswerResult response={answer(type, 1, {
       tool_name: "outlier_check", data: { values: point, flagged: [{ ...point[0], direction: "high" }], bounds: { lower: 0, upper: 15 } },
     })} />);
-    expectTableOnly(container);
+    expectCollapsedTable(container);
     expect(cells()).toEqual(["Jan 2026", "CA$20.00", "High"]);
   });
 
-  it.each([null, { columns: ["key", "value"], rows: [] }])("still shows an unflagged value the API table leaves out (%j)", (table) => {
+  it.each([null, { columns: ["key", "value"], rows: [] }])("keeps an unflagged value the API table leaves out behind View data (%j)", (table) => {
     const { container } = render(<AnswerResult response={answer("line", 1, {
       tool_name: "outlier_check", data: { values: point, flagged: [], bounds: null }, display: { ...base, table },
     })} />);
-    expectTableOnly(container);
+    expectCollapsedTable(container);
     expect(cells()).toEqual(["Jan 2026", "CA$20.00", "Not checked"]);
   });
 
-  it("shows a single asked period once", () => {
+  it("keeps a single asked period behind View data once", () => {
     const { container } = render(<AnswerResult response={answer("line", 1, {
       tool_name: "outlier_check", display: { ...base, table: null },
       data: { values: point, flagged: [], bounds: { lower: 0, upper: 50 }, focus: { start: "2026-01-01", end: "2026-01-31" } },
     })} />);
-    expectTableOnly(container);
+    expectCollapsedTable(container);
     expect(cells()).toEqual(["Jan 2026", "CA$20.00", "No"]);
   });
 });

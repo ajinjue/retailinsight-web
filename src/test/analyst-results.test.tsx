@@ -115,10 +115,12 @@ describe("Analyst result charts", () => {
     expect(screen.getByText("0,82")).toBeInTheDocument();
   });
 
-  it("shows a table result with readable headings and formatted cells", () => {
+  it("keeps a one-row table result readable under View data", () => {
     renderResult({ chart_spec: spec("table"), display: { ...baseResult.display, table: {
       columns: ["key", "pct_change"], rows: [["Online", "+8,8 %"]],
     } } });
+    expect(screen.queryByRole("columnheader", { name: "Category" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "View data" }));
     expect(screen.getByRole("columnheader", { name: "Category" })).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Change %" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "+8,8 %" })).toBeInTheDocument();
@@ -130,9 +132,11 @@ describe("Analyst result charts", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
-  it("falls back to the formatted table when a chart key is missing", () => {
+  it("keeps the formatted table available when a chart key is missing", () => {
     renderResult({ chart_spec: spec("bar"), data: { rows: [{ key: "Online" }] },
       display: { ...baseResult.display, table: { columns: ["key", "value"], rows: [["Online", "CA$10.00"]] } } });
+    expect(screen.queryByRole("cell", { name: "CA$10.00" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "View data" }));
     expect(screen.getByRole("cell", { name: "CA$10.00" })).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });

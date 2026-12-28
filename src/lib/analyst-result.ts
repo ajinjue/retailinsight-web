@@ -68,6 +68,18 @@ export function hasSingleChartRow(result: PresentedResult): boolean {
   return chartSource(result)?.length === 1;
 }
 
+/** One result row that answer pages keep behind View data; story cards use hasSingleChartRow instead. */
+export function hasSingleAnswerRow(result: PresentedResult): boolean {
+  const type = result.chart_spec.type;
+  if (type === "kpi" || type === "scatter") return false;
+  if (result.tool_name === "outlier_check") {
+    const values = record(result.data)?.["values"];
+    return Array.isArray(values) && values.length === 1;
+  }
+  if (hasSingleChartRow(result)) return true;
+  return type === "table" && result.display.table?.rows.length === 1;
+}
+
 /** Returns null unless every supplied row can be drawn without inventing values. */
 export function getChartRows(result: PresentedResult): ChartRow[] | null {
   const { x, y, type } = result.chart_spec;

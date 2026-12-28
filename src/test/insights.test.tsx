@@ -118,10 +118,13 @@ describe("insight reads", () => {
       display: { locale: "en-CA", currency: "CAD", derived_notes: [], values: {}, point_labels: ["CA$900.00"], table: { columns: ["key", "value"], rows: [["Tent", "CA$900.00"]] } },
     } } }];
     setup(<InsightPage insightId="insight" />);
+    const toggle = await screen.findByRole("button", { name: "View data" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(document.querySelector("[data-chart]")).toBeNull();
+    fireEvent.click(toggle);
     expect(await screen.findByRole("cell", { name: "CA$900.00" })).toBeInTheDocument();
     expect(screen.getAllByRole("table")).toHaveLength(1);
-    expect(document.querySelector("[data-chart]")).toBeNull();
-    expect(screen.queryByRole("button", { name: "View data" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Export CSV" })).toBeEnabled();
   });
   it("handles an unreadable saved copy", async () => {
