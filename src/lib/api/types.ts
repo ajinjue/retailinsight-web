@@ -352,6 +352,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health/purge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health Purge */
+        get: operations["health_purge_health_purge_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1034,7 +1051,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "invalid_file" | "file_too_large" | "unauthorized" | "guest_not_allowed" | "not_found" | "invalid_parameters" | "daily_limit" | "global_limit" | "question_in_progress" | "export_changed" | "dataset_changed" | "llm_busy" | "llm_unavailable" | "service_unavailable" | "internal_error";
+            code: "invalid_file" | "file_too_large" | "unauthorized" | "guest_not_allowed" | "not_found" | "invalid_parameters" | "daily_limit" | "global_limit" | "rate_limited" | "question_in_progress" | "export_changed" | "dataset_changed" | "llm_busy" | "llm_unavailable" | "service_unavailable" | "internal_error";
             /** Message */
             message: string;
             /** Request Id */
@@ -1599,6 +1616,21 @@ export interface components {
             version_id: string;
             /** Version No */
             version_no: number;
+        };
+        /** PurgeHealthResponse */
+        PurgeHealthResponse: {
+            /**
+             * Purge
+             * @default ok
+             * @constant
+             */
+            purge: "ok";
+            /**
+             * Status
+             * @default ok
+             * @constant
+             */
+            status: "ok";
         };
         /** QualityWarning */
         QualityWarning: {
@@ -3823,6 +3855,35 @@ export interface operations {
                 };
             };
             /** @description Database unavailable or slow */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    health_purge_health_purge_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurgeHealthResponse"];
+                };
+            };
+            /** @description Guest purge failing or overdue */
             503: {
                 headers: {
                     [name: string]: unknown;

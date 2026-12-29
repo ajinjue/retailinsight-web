@@ -24,7 +24,7 @@ export function AnalystErrorNotice({ run, questionsLimit, onRetry, onTryNow }: P
   }, [initial, run.clientId]);
   const code = run.error instanceof ApiError ? run.error.code : "";
   const copy = analystErrorCopy(run.error, questionsLimit, run.busyRepeated, seconds);
-  const coolingDown = code === "service_unavailable" && (seconds ?? 0) > 0;
+  const coolingDown = (code === "service_unavailable" || (code === "rate_limited" && (initial ?? 0) <= 3600)) && (seconds ?? 0) > 0;
   return (
     <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
       <div className="flex gap-3"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden /><div className="min-w-0">

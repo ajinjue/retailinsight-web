@@ -29,6 +29,14 @@ describe("Analyst stream parsing", () => {
 });
 
 describe("Analyst JSON fallback", () => {
+  it("does not fall back or resend a rate-limited request", async () => {
+    const stream = vi.spyOn(api, "askQuestionStream").mockRejectedValue(new ApiError("rate_limited", "Please wait.", 429, null, 5));
+    const fallback = vi.spyOn(api, "askQuestion");
+    await expect(requestAnswer("conversation", request, vi.fn())).rejects.toMatchObject({ code: "rate_limited", retryAfter: 5 });
+    expect(stream).toHaveBeenCalledOnce();
+    expect(fallback).not.toHaveBeenCalled();
+  });
+
   it("reuses exactly the same id and text after a pre-start network failure", async () => {
     vi.spyOn(api, "askQuestionStream").mockRejectedValue(new ApiError("network_error", "Offline", 0));
     const fallback = vi.spyOn(api, "askQuestion").mockResolvedValue(response);

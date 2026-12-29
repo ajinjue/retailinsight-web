@@ -36,7 +36,7 @@ interface ControllerValue {
 
 const ControllerContext = createContext<ControllerValue | null>(null);
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-const preservedErrors = new Set(["daily_limit", "global_limit", "service_unavailable"]);
+const preservedErrors = new Set(["daily_limit", "global_limit", "service_unavailable", "rate_limited"]);
 
 export function AnalystControllerProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const qc = useQueryClient();

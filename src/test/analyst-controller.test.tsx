@@ -27,6 +27,38 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); mocks.request.mockReset(); mocks.navigate.mockReset(); vi.useRealTimers(); });
 
 describe("Analyst question identity and retry", () => {
+  it.each([5, 7200])("preserves the typed question and never automatically retries a rate limit (%s seconds)", async (retryAfter) => {
+    vi.useFakeTimers();
+    mocks.request.mockRejectedValue(new ApiError("rate_limited", "Wait for the limit to reset.", 429, null, retryAfter));
+    const { result } = setup();
+    act(() => result.current.send("My exact typed question", "dataset", "conversation"));
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); });
+    expect(result.current.run?.status).toBe("error");
+    expect(result.current.run?.preserveText).toBe(true);
+    expect(result.current.draftFor("conversation")).toBe("My exact typed question");
+    expect(result.current.run?.text).toBe("My exact typed question");
+    await act(async () => { await vi.advanceTimersByTimeAsync((retryAfter + 1) * 1000); });
+    expect(mocks.request).toHaveBeenCalledOnce();
+    expect(result.current.run?.autoRetryUsed).toBe(false);
+    const originalRequest = mocks.request.mock.calls[0]?.[1];
+    mocks.request.mockResolvedValueOnce(answer);
+    await act(async () => { result.current.retry(); });
+    expect(result.current.run?.status).toBe("done");
+    expect(mocks.request).toHaveBeenCalledTimes(2);
+    expect(mocks.request.mock.calls[1]?.[1]).toEqual(originalRequest);
+  });
+
+  it("keeps the typed question when starting a conversation is rate limited", async () => {
+    const create = vi.spyOn(api, "createConversation").mockRejectedValue(new ApiError("rate_limited", "New conversations reset at midnight UTC.", 429, null, 7200));
+    const { result } = setup();
+    act(() => result.current.send("My new conversation question", "dataset", null));
+    await waitFor(() => expect(result.current.run?.status).toBe("error"));
+    expect(result.current.draftFor(null)).toBe("My new conversation question");
+    expect(result.current.run?.preserveText).toBe(true);
+    expect(create).toHaveBeenCalledOnce();
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
+
   it("reuses the same client_message_id and text on a manual retry", async () => {
     mocks.request.mockRejectedValueOnce(new ApiError("service_unavailable", "Unavailable", 503, null, 0)).mockResolvedValueOnce(answer);
     const { result } = setup();

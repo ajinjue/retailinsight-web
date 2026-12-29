@@ -1,3 +1,7 @@
+# API rate-limit handling
+- [x] Exact generated types, server messages, short countdowns and preserved typed questions; no automatic rate-limit retry.
+- [x] All 470 tests pass across 52 files; the platform type/build check is clean.
+
 # Business onboarding
 - [x] Shared profile read/write hook and validation, with tests.
 - [x] Two-step first-sign-in onboarding and editable Business Profile page.

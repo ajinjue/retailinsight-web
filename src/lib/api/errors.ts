@@ -13,6 +13,8 @@ export function friendlyApiError(err: unknown): FriendlyError {
   switch (e.code) {
     case "guest_not_allowed":
       return { ...base, title: "Not available in the guest demo", message: "Guests can explore the sample dataset. Create a free account to upload, clean and enrich your own data." };
+    case "rate_limited":
+      return { ...base, title: "Slow down a little", message: e.message };
     case "unauthorized":
       return { ...base, message: "Your session has ended. Please sign in again.", signInAgain: true };
     case "service_unavailable":
@@ -46,6 +48,12 @@ export function analystErrorCopy(
   const e = err instanceof ApiError ? err : new ApiError("internal_error", "Something went wrong. Please try again.", 0);
   const wait = seconds ?? e.retryAfter ?? 0;
   switch (e.code) {
+    case "rate_limited":
+      return {
+        title: "Slow down a little",
+        message: (e.retryAfter ?? 0) <= 3600 && wait > 0 ? `${e.message} Retry in ${wait} seconds.` : e.message,
+        showRetry: true,
+      };
     case "llm_busy":
       return repeatedBusy ? {
         title: "We couldn't get an answer this time",
