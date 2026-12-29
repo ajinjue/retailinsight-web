@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { FormMessage } from "./FormMessage";
 import { friendlyAuthError } from "./auth-error-message";
+import { safeSignInRedirect } from "@/lib/sign-in-redirect";
 
 export function SignInForm({ redirectTo }: { redirectTo: string }) {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export function SignInForm({ redirectTo }: { redirectTo: string }) {
       setError(friendlyAuthError(err, "sign-in"));
       return;
     }
-    navigate({ to: redirectTo, replace: true });
+    navigate({ to: safeSignInRedirect(redirectTo, window.location.origin), replace: true });
   }
 
   return (

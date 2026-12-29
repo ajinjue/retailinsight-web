@@ -3,12 +3,12 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { SignInForm } from "@/components/auth/SignInForm";
 import { supabase } from "@/lib/supabase";
+import { safeSignInRedirect } from "@/lib/sign-in-redirect";
 
 export const Route = createFileRoute("/sign-in")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { redirect?: string } => {
-    const r = s["redirect"];
-    return typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? { redirect: r } : {};
+    return { redirect: safeSignInRedirect(s["redirect"], typeof window === "undefined" ? "https://retailinsight-web.lovable.app" : window.location.origin) };
   },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();

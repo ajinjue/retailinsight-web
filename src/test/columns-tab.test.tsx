@@ -28,6 +28,12 @@ beforeAll(() => {
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 
 describe("column confirmation", () => {
+  it("renders HTML in a column name as plain text", () => {
+    setup(true, [{ ...column, column_name: "<img src=x onerror=alert(1)>" }]);
+    expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
+    expect(document.querySelector("img")).toBeNull();
+  });
+
   it("individual confirmation enables saving the displayed suggestion", async () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: /^Confirm$/ }));

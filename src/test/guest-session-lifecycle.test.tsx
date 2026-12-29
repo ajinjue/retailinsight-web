@@ -13,7 +13,7 @@ import { useSignOut } from "@/hooks/use-sign-out";
 import { Route as AppRoute } from "@/routes/_app";
 import { clearEndedGuest, DEMO_ENDED_MESSAGE, SESSION_UNAUTHORIZED_EVENT } from "@/lib/guest-session";
 const session = (id: string, guest: boolean) => ({ user: { id, is_anonymous: guest } as User } as Session);
-beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); auth.getUser.mockResolvedValue({ data: { user: null }, error: { code: "user_not_found" } }); auth.listener = null; auth.signOut.mockImplementation(async () => { auth.listener?.("SIGNED_OUT", null); return { error: null }; }); });
+beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); auth.getSession.mockResolvedValue({ data: { session: null }, error: null }); auth.getUser.mockResolvedValue({ data: { user: null }, error: { code: "user_not_found" } }); auth.listener = null; auth.signOut.mockImplementation(async () => { auth.getSession.mockResolvedValue({ data: { session: null }, error: null }); auth.listener?.("SIGNED_OUT", null); return { error: null }; }); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 async function show(guest = true) {
   const initial = session("first", guest);

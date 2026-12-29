@@ -4,6 +4,8 @@ import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/lib/supabase";
 import { clearEndedGuest, isIntentionalSignOut, SESSION_UNAUTHORIZED_EVENT, isMissingSession, rememberGuest, forgetGuest } from "@/lib/guest-session";
 import type { User } from "@supabase/supabase-js";
+import { toast } from "sonner";
+import { SIGN_OUT_ERROR } from "@/lib/sign-out";
 
 /** One identity listener owns cache teardown and involuntary session endings. */
 export function useSessionLifecycle() {
@@ -29,11 +31,12 @@ export function useSessionLifecycle() {
         } else {
           if (active) await router.navigate({ to: "/sign-in", replace: true });
         }
-      })();
+      })().catch(() => { ending = false; if (active) toast.error(SIGN_OUT_ERROR); });
     };
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "INITIAL_SESSION") { if (!known) { current = session?.user ?? null; track(current); known = true; } return; }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (isIntentionalSignOut()) return;
       const next = session?.user ?? null;
       if (event === "SIGNED_OUT" && current?.is_anonymous && !isIntentionalSignOut() && inApp()) { endSession(); return; }
       if (known && current?.id === next?.id) {

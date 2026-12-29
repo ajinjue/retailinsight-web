@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { friendlyAuthError, RATE_LIMIT_MESSAGE, GENERIC_AUTH_MESSAGE, UNCONFIRMED_MESSAGE, INVALID_CREDENTIALS_MESSAGE } from "@/components/auth/auth-error-message";
 
 describe("friendlyAuthError", () => {
+  it("explains weak passwords during password reset", () => {
+    expect(friendlyAuthError({ code: "weak_password", message: "private details" }, "reset-password")).toBe("Choose a stronger password with at least 8 characters, including uppercase and lowercase letters, a number and a symbol.");
+  });
+  it("explains reusing the old password during password reset", () => {
+    expect(friendlyAuthError({ code: "same_password", message: "private details" }, "reset-password")).toBe("Choose a new password that is different from your old password.");
+  });
+  it("uses the generic message for all other reset errors, including 429", () => {
+    expect(friendlyAuthError({ message: "private details", status: 500 }, "reset-password")).toBe(GENERIC_AUTH_MESSAGE);
+    expect(friendlyAuthError({ status: 429 }, "reset-password")).toBe(GENERIC_AUTH_MESSAGE);
+  });
+
   it("maps email rate limit text to the rate-limit message", () => {
     expect(friendlyAuthError({ message: "email rate limit exceeded" }, "sign-up")).toBe(RATE_LIMIT_MESSAGE);
   });

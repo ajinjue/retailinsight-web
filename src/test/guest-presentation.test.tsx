@@ -3,10 +3,10 @@ import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } fr
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-const state = vi.hoisted(() => ({ guest: true, me: vi.fn(), signOut: vi.fn(), signUp: vi.fn() }));
+const state = vi.hoisted(() => ({ guest: true, session: true, me: vi.fn(), signOut: vi.fn(), signUp: vi.fn() }));
 vi.mock("@/hooks/use-is-guest", () => ({ useViewer: () => ({ userId: "guest", isGuest: state.guest, ready: true }) }));
 vi.mock("@/lib/supabase", () => ({ supabase: { auth: {
-  getSession: async () => ({ data: { session: { user: { is_anonymous: state.guest } } } }),
+  getSession: async () => ({ data: { session: state.session ? { user: { is_anonymous: state.guest } } : null } }),
   signOut: state.signOut, signUp: state.signUp,
 } } }));
 vi.mock("@/lib/api/client", async (original) => {
@@ -23,7 +23,7 @@ import { ApiError } from "@/lib/api/client";
 import { rememberGuest } from "@/lib/guest-session";
 import { BackendConnectionCard } from "@/components/settings/BackendConnectionCard";
 
-beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); rememberGuest(); state.guest = true; state.me.mockResolvedValue({ is_anonymous: true, usage: { questions_used: 2, questions_limit: 7, uploads_used: 0, uploads_limit: 0 } }); state.signOut.mockResolvedValue({ error: null }); state.signUp.mockResolvedValue({ error: null }); });
+beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); rememberGuest(); state.guest = true; state.session = true; state.me.mockResolvedValue({ is_anonymous: true, usage: { questions_used: 2, questions_limit: 7, uploads_used: 0, uploads_limit: 0 } }); state.signOut.mockImplementation(async () => { state.session = false; return { error: null }; }); state.signUp.mockResolvedValue({ error: null }); });
 afterEach(cleanup);
 async function show(content: ReactNode, setup?: (client: QueryClient) => void) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); setup?.(client);
@@ -64,7 +64,7 @@ it("Leave demo requires confirmation and Stay keeps the session", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Leave demo" }));
   fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Leave demo" }));
   await waitFor(() => expect(state.signOut).toHaveBeenCalledOnce());
-  expect(localStorage.getItem("retailinsight:guest-session")).toBeNull();
+  await waitFor(() => expect(localStorage.getItem("retailinsight:guest-session")).toBeNull());
 });
 it("guest_not_allowed gets friendly title, copy and account link", async () => {
   await show(<ApiErrorNotice error={new ApiError("guest_not_allowed", "raw backend message", 403)} />);

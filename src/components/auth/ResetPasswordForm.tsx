@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { FormMessage } from "./FormMessage";
+import { friendlyAuthError } from "./auth-error-message";
 
 export function ResetPasswordForm() {
   const navigate = useNavigate();
@@ -33,13 +34,13 @@ export function ResetPasswordForm() {
     }
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (err) {
-      setError(err.message);
-      return;
-    }
-    navigate({ to: "/dashboard", replace: true });
+    try {
+      const { error: err } = await supabase.auth.updateUser({ password });
+      if (err) { setError(friendlyAuthError(err, "reset-password")); return; }
+      navigate({ to: "/dashboard", replace: true });
+    } catch {
+      setError(friendlyAuthError({}, "reset-password"));
+    } finally { setBusy(false); }
   }
 
   if (ready === false) {

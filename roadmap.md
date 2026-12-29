@@ -1,3 +1,11 @@
+# Security review fixes
+- [x] Verify session removal and app-only storage clean-up on all departure paths; failed and successful Leave demo checked in the browser.
+- [x] Harden sign-in redirects and password-reset messages.
+- [x] Pin CI actions/Bun and strengthen secret/import checks; safe and unsafe CI fixtures checked locally; .env unchanged.
+- [x] Published headers inspected; middleware forwarding cannot be confirmed, so src/start.ts stays unchanged. Extra .env names reported; omit name restriction.
+- [x] All 502 tests pass across 56 files, including the requested security cases; available browser flows pass.
+- [x] Production build passed and the final platform type/build check is clean; no publishing.
+
 # API rate-limit handling
 - [x] Exact generated types, server messages, short countdowns and preserved typed questions; no automatic rate-limit retry.
 - [x] All 470 tests pass across 52 files; the platform type/build check is clean.

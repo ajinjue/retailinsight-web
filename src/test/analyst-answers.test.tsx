@@ -12,6 +12,15 @@ const base: QuestionResponse = {
 };
 
 describe("Analyst answers", () => {
+  it("renders HTML in a clarification option as plain text", () => {
+    const option = "<img src=x onerror=alert(1)>";
+    const onOption = vi.fn();
+    const { container } = render(<AnswerCard response={{ ...base, kind: "clarification", answer: null, clarification: { question: "Which?", options: [option] } }} onOption={onOption} />);
+    fireEvent.click(screen.getByRole("button", { name: option }));
+    expect(onOption).toHaveBeenCalledWith(option);
+    expect(container.querySelector("img")).toBeNull();
+  });
+
   it("sends a clarification option as a new question", () => {
     const onOption = vi.fn();
     render(<AnswerCard response={{ ...base, kind: "clarification", answer: null, clarification: { question: "Which period?", options: ["This month", "Last month"] } }} onOption={onOption} />);

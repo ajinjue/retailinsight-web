@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import type { QueryClient } from "@tanstack/react-query";
+import { verifiedSignOut } from "@/lib/sign-out";
 
 export const DEMO_ENDED_MESSAGE = "Your demo session has ended and its data was deleted. Start a new demo to continue.";
 export const DEMO_UNAVAILABLE_MESSAGE = "The demo isn't available right now. Please try again later.";
@@ -19,10 +20,9 @@ export function clearEndedGuest(queryClient: QueryClient): Promise<void> {
   const existing = guestClearances.get(queryClient);
   if (existing) return existing;
   const pending = (async () => {
-    forgetGuest();
     await queryClient.cancelQueries();
+    await verifiedSignOut(true);
     queryClient.clear();
-    await supabase.auth.signOut({ scope: "local" });
   })().finally(() => guestClearances.delete(queryClient));
   guestClearances.set(queryClient, pending);
   return pending;
@@ -32,9 +32,7 @@ export async function startDemo(): Promise<"/analyst" | "/dashboard"> {
   const { data, error } = await supabase.auth.getUser();
   if (error && !isMissingSession(error)) throw error;
   if (data.user && !error) { if (data.user.is_anonymous) rememberGuest(); else forgetGuest(); return data.user.is_anonymous ? "/analyst" : "/dashboard"; }
-  forgetGuest();
-  const cleared = await supabase.auth.signOut({ scope: "local" });
-  if (cleared.error) throw cleared.error;
+  await verifiedSignOut(true);
   const created = await supabase.auth.signInAnonymously();
   if (created.error) throw created.error;
   if (!created.data.user) throw new Error("Demo session was not confirmed.");
