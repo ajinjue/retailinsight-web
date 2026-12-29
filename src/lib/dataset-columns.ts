@@ -5,6 +5,18 @@ export const COLUMN_ROLES = [
   "margin", "product", "category", "channel", "location", "attribute", "identifier", "other",
 ] as const satisfies readonly ColumnRole[];
 
+/** Match the API's role/type requirements without inspecting or converting values. */
+export function roleFitsType(role: ColumnRole, inferredType: string): boolean {
+  if (["revenue", "net_revenue", "quantity", "unit_price", "discount", "cost", "profit", "margin"].includes(role)) {
+    return inferredType === "integer" || inferredType === "decimal";
+  }
+  if (role === "date") return inferredType === "date" || inferredType === "datetime";
+  return true;
+}
+
+export const needsColumnCleaning = (c: DatasetColumn) =>
+  !c.is_derived && !c.confirmed_role && !!c.suggested_role && !roleFitsType(c.suggested_role, c.inferred_type);
+
 export const DESCRIPTION_MAX = 500;
 export const UNIT_MAX = 40;
 
@@ -21,7 +33,7 @@ export const emptyDraft = (c: DatasetColumn): ColumnDraft => ({ role: null, desc
 export function confirmSuggestions(columns: DatasetColumn[], drafts: Record<string, ColumnDraft>) {
   const next = { ...drafts };
   for (const c of columns) {
-    if (!c.is_derived && !c.confirmed_role && c.suggested_role) {
+    if (!c.is_derived && !c.confirmed_role && c.suggested_role && roleFitsType(c.suggested_role, c.inferred_type)) {
       next[c.column_name] = { ...(next[c.column_name] ?? emptyDraft(c)), role: c.suggested_role };
     }
   }
@@ -37,7 +49,7 @@ export function changedColumns(saved: DatasetColumn[], drafts: Record<string, Co
     const d = drafts[c.column_name];
     if (!d) continue;
     const u: ColumnUpdate = { column_name: c.column_name };
-    if (d.role !== null && d.role !== c.confirmed_role) u.confirmed_role = d.role;
+    if (d.role !== null && d.role !== c.confirmed_role && roleFitsType(d.role, c.inferred_type)) u.confirmed_role = d.role;
     if (norm(d.description) !== (c.description ?? null)) u.description = norm(d.description);
     if (norm(d.unit) !== (c.unit ?? null)) u.unit = norm(d.unit);
     if (Object.keys(u).length > 1) out.push(u);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedColumns, confirmSuggestions, draftsValid, emptyDraft } from "@/lib/dataset-columns";
+import { COLUMN_ROLES, roleFitsType, changedColumns, confirmSuggestions, draftsValid, emptyDraft } from "@/lib/dataset-columns";
 import type { DatasetColumn } from "@/lib/api/client";
 
 const col = (o: Partial<DatasetColumn>): DatasetColumn => ({
@@ -50,5 +50,21 @@ describe("changedColumns", () => {
     expect(draftsValid({ a: { role: null, description: "x".repeat(500), unit: "y".repeat(40) } })).toBe(true);
     expect(draftsValid({ a: { role: null, description: "x".repeat(501), unit: "" } })).toBe(false);
     expect(draftsValid({ a: { role: null, description: "", unit: "y".repeat(41) } })).toBe(false);
+  });
+});
+
+describe("role/type compatibility", () => {
+  const numberRoles = ["revenue", "net_revenue", "quantity", "unit_price", "discount", "cost", "profit", "margin"];
+  for (const role of COLUMN_ROLES) {
+    for (const type of ["string", "category", "boolean", "integer", "decimal", "date", "datetime"]) {
+      it(`${role} fits ${type} only when allowed by the API`, () => {
+        const expected = numberRoles.includes(role) ? ["integer", "decimal"].includes(type)
+          : role === "date" ? ["date", "datetime"].includes(type) : true;
+        expect(roleFitsType(role, type)).toBe(expected);
+      });
+    }
+  }
+  it("never submits a stale incompatible role draft", () => {
+    expect(changedColumns([col({ inferred_type: "string" })], { sales: { role: "revenue", description: "", unit: "" } })).toEqual([]);
   });
 });

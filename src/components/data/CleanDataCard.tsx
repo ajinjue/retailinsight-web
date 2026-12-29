@@ -20,6 +20,7 @@ interface Props {
   emptyColumns: string[];
   dateColumns: string[];
   locale: string;
+  focusRequest?: number;
 }
 
 function Loading({ slow }: { slow: boolean }) {
@@ -32,7 +33,7 @@ function Loading({ slow }: { slow: boolean }) {
   );
 }
 
-export function CleanDataCard({ datasetId, datasetName, versionId, access, highlight, emptyColumns, dateColumns, locale }: Props) {
+export function CleanDataCard({ datasetId, datasetName, versionId, access, highlight, emptyColumns, dateColumns, locale, focusRequest = 0 }: Props) {
   // Guests and the sample dataset never call the prepare endpoints.
   const q = usePrepareSuggestions(datasetId, versionId, access === "owner");
   const clean = useMemo(() => q.data ? { ...q.data, steps: q.data.steps.filter((step) => step.group === "clean") } : null, [q.data]);
@@ -45,8 +46,16 @@ export function CleanDataCard({ datasetId, datasetName, versionId, access, highl
   useEffect(() => {
     if (highlight !== null && tab === "clean") document.getElementById(`clean-step-${highlight}`)?.focus({ preventScroll: true });
   }, [highlight, tab]);
+  useEffect(() => {
+    if (focusRequest > 0 && !loading) {
+      const card = document.getElementById("clean-data");
+      card?.scrollIntoView?.({ block: "start" });
+      card?.focus({ preventScroll: true });
+      setTab("clean");
+    }
+  }, [focusRequest, loading]);
   return (
-    <section id="clean-data" aria-labelledby="clean-data-title" className="scroll-mt-20 rounded-lg border border-border bg-card p-4">
+    <section tabIndex={-1} id="clean-data" aria-labelledby="clean-data-title" className="scroll-mt-20 rounded-lg border border-border bg-card p-4">
       {locked || loading || !clean || !enrich ? <h2 id="clean-data-title" className="mb-3 text-sm font-semibold text-foreground">Clean data</h2> : null}
       {locked ? <CleanDataLocked guest={access === "guest"} />
         : loading ? <Loading slow={slow} />

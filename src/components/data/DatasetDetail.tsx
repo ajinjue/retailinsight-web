@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { setGuestPreference } from "@/lib/guest-session";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -22,6 +22,7 @@ export const DATASET_TABS = ["overview", "preview", "columns", "versions"] as co
 export type DatasetTab = (typeof DATASET_TABS)[number];
 
 export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; tab: DatasetTab; onTab: (t: DatasetTab) => void }) {
+  const [cleanFocus, setCleanFocus] = useState(0);
   const q = useDatasetRow(datasetId);
   const { isGuest, ready, userId } = useViewer();
   useEffect(() => { if (isGuest && q.data) setGuestPreference("dataset-opened"); }, [isGuest, q.data]);
@@ -40,16 +41,16 @@ export function DatasetDetail({ datasetId, tab, onTab }: { datasetId: string; ta
       <PageHeader title={d.name} description="Profile, preview, columns and versions."
         actions={<div className="flex flex-wrap gap-2">{d.is_demo ? <Badge className="bg-teal/10 text-teal hover:bg-teal/10">Sample</Badge> : null}
           <DatasetVersionBadge datasetId={datasetId} /></div>} />
-      <Tabs value={tab} onValueChange={(v) => onTab(v as DatasetTab)}>
+      <Tabs value={tab} onValueChange={(v) => { setCleanFocus(0); onTab(v as DatasetTab); }}>
         <TabsList className="mb-4 w-full justify-start overflow-x-auto sm:w-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="preview">Preview</TabsTrigger>
           <TabsTrigger value="columns">Columns</TabsTrigger>
           <TabsTrigger value="versions">Versions</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview"><OverviewTab datasetId={datasetId} datasetName={d.name} access={access} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
+        <TabsContent value="overview"><OverviewTab datasetId={datasetId} datasetName={d.name} access={access} locale={profile.data?.locale ?? "en-CA"} focusClean={cleanFocus} /></TabsContent>
         <TabsContent value="preview"><PreviewTab datasetId={datasetId} /></TabsContent>
-        <TabsContent value="columns"><ColumnsTab datasetId={datasetId} readOnly={readOnly} isGuest={isGuest} /></TabsContent>
+        <TabsContent value="columns"><ColumnsTab datasetId={datasetId} readOnly={readOnly || access !== "owner"} isGuest={isGuest} onClean={() => { setCleanFocus((n) => n + 1); onTab("overview"); }} /></TabsContent>
         <TabsContent value="versions"><VersionsTab datasetId={datasetId} currentVersionId={d.current_version_id ?? null} currentVersionNo={d.version?.version_no ?? null} access={access} locale={profile.data?.locale ?? "en-CA"} /></TabsContent>
       </Tabs>
     </>

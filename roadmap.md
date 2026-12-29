@@ -1,3 +1,10 @@
+# Columns role/type fix
+- [x] Shared compatibility rule, safe confirmation, saved counts and cleaning guidance.
+- [x] Compatibility/save/navigation regression tests and full suite; platform type check and production build pass.
+- [x] Full lint run completed: repository-wide formatting errors remain; unrelated files left unchanged.
+- [x] Isolated browser safe save, Overview/Clean focus and 360 px no-overflow checks.
+- [ ] Live registered-owner save: unavailable because this project manages its own sessions; isolated browser/API responses used.
+
 # Security review fixes
 - [x] Verify session removal and app-only storage clean-up on all departure paths; failed and successful Leave demo checked in the browser.
 - [x] Harden sign-in redirects and password-reset messages.
