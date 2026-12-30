@@ -176,16 +176,22 @@ function Index() {
                     <p className="font-display text-3xl font-semibold">Saturday · $86.3k</p>
                   </div>
                 </div>
-                <div className="mt-5 flex h-32 items-end gap-2" role="img" aria-label="Bar chart of net sales by weekday: Saturday is highest at $86.3k.">
-                  {bars.map((h, i) => (
-                    <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                      <div
-                        className={`w-full rounded-t-md ${i === 5 ? "bg-accent" : "bg-chart-2/50"}`}
-                        style={{ height: `${h}%` }}
-                      />
-                      <span className="font-mono text-[10px] text-ink-muted">{"MTWTFSS"[i]}</span>
-                    </div>
-                  ))}
+                <div className="mt-5 grid h-32 grid-rows-[minmax(0,1fr)_auto] gap-1.5" role="img" aria-label="Bar chart of net sales by weekday: Saturday is highest at $86.3k.">
+                  <div className="grid min-h-0 grid-cols-7 items-end gap-2">
+                    {bars.map((h, i) => (
+                      <div key={i} className="flex h-full min-w-0 items-end">
+                        <div
+                          className={`w-full shrink-0 rounded-t-md ${i === 5 ? "bg-accent" : "bg-chart-2/50"}`}
+                          style={{ height: `${h}%` }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-7 gap-2" aria-hidden="true">
+                    {bars.map((_, i) => (
+                      <span key={i} className="text-center font-mono text-[10px] text-ink-muted">{"MTWTFSS"[i]}</span>
+                    ))}
+                  </div>
                 </div>
               </div>
               <div className="mt-4 rounded-lg bg-ink-foreground/5 px-3 py-2 font-mono text-[11px] text-ink-muted">
