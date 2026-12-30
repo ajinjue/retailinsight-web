@@ -11,8 +11,8 @@ export function PreviewTab({ datasetId }: { datasetId: string }) {
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">Showing the first {Math.min(rows.length, 50)} of {row_count} rows</p>
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <Table>
+      <div className="rounded-lg border border-border bg-card">
+        <Table scrollLabel="Dataset preview table">
           <TableHeader>
             <TableRow>
               {columns.map((c) => (

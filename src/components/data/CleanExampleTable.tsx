@@ -14,8 +14,8 @@ export function CleanExampleTable({ caption, columns, examples, removedNote, emp
   if (examples.length === 0) return null;
   const cellText = (value: Cell) => value === null || value === undefined ? emptyLabel : text(value);
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
-      <Table>
+    <div className="rounded-md border border-border">
+      <Table scrollLabel={caption}>
         <caption className="sr-only">{caption}</caption>
         <TableHeader>
           <TableRow>

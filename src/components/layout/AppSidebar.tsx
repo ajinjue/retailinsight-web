@@ -5,7 +5,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Main" className="flex h-full flex-col bg-navy text-navy-foreground">
       <Link to="/" aria-label="RetailInsight AI home" onClick={onNavigate} className="flex h-14 items-center gap-2 border-b border-navy-foreground/10 px-5">
-        <BrandIcon className="h-5 w-5 text-teal" aria-hidden />
+        <BrandIcon className="h-5 w-5 text-navy-foreground" aria-hidden />
         <span className="font-semibold">RetailInsight AI</span>
       </Link>
       <ul className="flex-1 space-y-1 p-3">

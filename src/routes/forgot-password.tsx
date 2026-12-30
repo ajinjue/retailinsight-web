@@ -10,7 +10,7 @@ export const Route = createFileRoute("/forgot-password")({
     <AuthCard
       title="Reset your password"
       description="Enter your email and we will send you a reset link."
-      footer={<Link to="/sign-in" className="text-teal hover:underline">Back to sign in</Link>}
+      footer={<Link to="/sign-in" className="text-teal underline">Back to sign in</Link>}
     >
       <ForgotPasswordForm />
     </AuthCard>

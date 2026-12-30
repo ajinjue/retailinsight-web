@@ -15,7 +15,7 @@ export const Route = createFileRoute("/sign-up")({
     <AuthCard
       title="Create your account"
       description="Analyse your sales data with traceable answers."
-      footer={<>Already have an account? <Link to="/sign-in" className="text-teal hover:underline">Sign in</Link></>}
+      footer={<>Already have an account? <Link to="/sign-in" className="text-teal underline">Sign in</Link></>}
     >
       <SignUpForm />
     </AuthCard>

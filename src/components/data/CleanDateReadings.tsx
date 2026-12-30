@@ -5,8 +5,8 @@ import type { DateReading } from "@/lib/api/client";
 export function CleanDateReadings({ readings }: { readings: DateReading[] }) {
   if (readings.length === 0) return null;
   return (
-    <div className="max-w-md overflow-x-auto rounded-md border border-border">
-      <Table>
+    <div className="max-w-md rounded-md border border-border">
+      <Table scrollLabel="Example dates read day first and month first">
         <caption className="sr-only">Example dates read day first and month first</caption>
         <TableHeader>
           <TableRow>

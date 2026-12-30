@@ -47,7 +47,7 @@ export function ResetPasswordForm() {
     return (
       <div className="space-y-3">
         <FormMessage kind="error" text="This reset link is invalid or has expired." />
-        <Link to="/forgot-password" className="text-sm text-teal hover:underline">Request a new link</Link>
+        <Link to="/forgot-password" className="text-sm text-teal underline">Request a new link</Link>
       </div>
     );
   }

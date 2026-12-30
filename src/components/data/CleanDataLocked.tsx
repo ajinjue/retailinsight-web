@@ -8,7 +8,7 @@ export function CleanDataLocked({ guest }: { guest: boolean }) {
       <p id="clean-data-locked" className="text-sm text-muted-foreground">
         {guest ? (
           <>Guests can explore the sample dataset.{" "}
-            <Link to="/sign-up" className="font-medium text-teal hover:underline">Create a free account</Link> to upload, clean and enrich your own data.</>
+            <Link to="/sign-up" className="font-medium text-teal underline">Create a free account</Link> to upload, clean and enrich your own data.</>
         ) : "The sample dataset can't be changed. Upload your own file to clean it."}
       </p>
       <div className="flex flex-wrap gap-2">

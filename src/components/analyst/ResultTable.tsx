@@ -17,8 +17,8 @@ export function ResultTable({ table, total, headings, locale = "en-CA" }: Props)
   const count = (value: number) => formatRowCount(value, locale);
   return (
     <div>
-      <div className="max-w-full overflow-x-auto rounded-md border border-border" tabIndex={0} aria-label="Scrollable result data">
-        <Table className="min-w-max">
+      <div className="max-w-full rounded-md border border-border">
+        <Table scrollLabel="Scrollable result data" className="min-w-max">
           <TableHeader><TableRow>{table.columns.map((column, index) => <TableHead key={column} className="whitespace-nowrap bg-muted/50">{headings?.[index] ?? columnHeading(column)}</TableHead>)}</TableRow></TableHeader>
           <TableBody>{table.rows.map((row, rowIndex) => <TableRow key={rowIndex}>
             {row.map((cell, cellIndex) => <TableCell key={cellIndex} className="whitespace-pre-wrap">{cell}</TableCell>)}

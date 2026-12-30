@@ -24,7 +24,7 @@ function SignInPage() {
     <AuthCard
       title="Sign in"
       description="Welcome back to RetailInsight AI."
-      footer={<>No account yet? <Link to="/sign-up" className="text-teal hover:underline">Create one</Link></>}
+      footer={<>No account yet? <Link to="/sign-up" className="text-teal underline">Create one</Link></>}
     >
       <SignInForm redirectTo={search.redirect ?? "/dashboard"} />
     </AuthCard>

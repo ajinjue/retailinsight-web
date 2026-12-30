@@ -17,7 +17,7 @@ export function AnswerRating({ runId, children }: Props) {
     const active = current?.rating === rating;
     return (
       <Button type="button" variant="ghost" size="sm" aria-label={label} aria-pressed={active} disabled={busy}
-        className={active ? "text-teal hover:text-teal" : "text-muted-foreground"} onClick={() => void toggle(rating)}>
+        className={active ? "text-teal hover:bg-muted hover:text-teal" : "text-muted-foreground"} onClick={() => void toggle(rating)}>
         <Icon aria-hidden className={active ? "fill-teal/15" : ""} />
       </Button>
     );

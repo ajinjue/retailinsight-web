@@ -38,7 +38,7 @@ export function SignInForm({ redirectTo }: { redirectTo: string }) {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="password">Password</Label>
-          <Link to="/forgot-password" className="text-xs text-teal hover:underline">Forgot password?</Link>
+          <Link to="/forgot-password" className="text-xs text-teal underline">Forgot password?</Link>
         </div>
         <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>

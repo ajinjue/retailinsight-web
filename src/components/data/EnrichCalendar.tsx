@@ -17,8 +17,8 @@ export function EnrichCalendar({ calendar, addedColumns, caption = "Public holid
         Holidays for {calendarPlace(calendar)} ({calendar.holiday_count} in your data's dates)
       </p>
       {holidays.length > 0 ? (
-        <div className="max-w-full overflow-x-auto rounded-md border border-border" tabIndex={0} aria-label="Scrollable holiday list">
-          <Table>
+        <div className="max-w-full rounded-md border border-border">
+          <Table scrollLabel="Scrollable holiday list">
             <caption className="sr-only">{caption}</caption>
             <TableHeader><TableRow><TableHead scope="col">Date</TableHead><TableHead scope="col">Holiday</TableHead></TableRow></TableHeader>
             <TableBody>{holidays.map((holiday, index) => (

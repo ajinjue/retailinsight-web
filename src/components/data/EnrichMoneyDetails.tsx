@@ -10,7 +10,7 @@ export function EnrichMoneyDetails({ money, bands, locale }: { money?: MoneyCoun
       {money.notes?.map((note, i) => <p key={i} className="whitespace-pre-wrap break-words">{note}</p>)}
     </> : null}
     {bands ? <>
-      <Table>
+      <Table scrollLabel="Value bands">
         <caption className="sr-only">Value bands</caption>
         <TableHeader><TableRow><TableHead scope="col">Band</TableHead><TableHead scope="col">Rows</TableHead></TableRow></TableHeader>
         <TableBody>{bands.bands.map((band, i) => <TableRow key={i}><TableCell>{band.label}</TableCell><TableCell>{formatRowCount(band.rows, locale)}</TableCell></TableRow>)}</TableBody>

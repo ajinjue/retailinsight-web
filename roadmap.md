@@ -1,3 +1,9 @@
+# Accessibility fixes
+- [x] Darker teal, persistent auth/guest link underlines and one labelled keyboard scroll region per shared table.
+- [x] Contrast regression tests and all 668 tests pass across 59 files; platform type check clean; 360 px/desktop auth and isolated Preview/Clean browser checks pass.
+- [x] Production build passed.
+- [ ] Live signed-in app pages cannot be checked: user-managed sessions are unavailable; isolated responses used.
+
 # Columns role/type fix
 - [x] Shared compatibility rule, safe confirmation, saved counts and cleaning guidance.
 - [x] Compatibility/save/navigation regression tests and full suite; platform type check and production build pass.
