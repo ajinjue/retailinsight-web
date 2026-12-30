@@ -86,3 +86,12 @@ describe("landing example card", () => {
     expect(heights).toEqual(["68.6%", "57.9%", "89.2%", "73.3%", "95.4%", "100%", "97.5%"]);
   });
 });
+
+describe("landing footer", () => {
+  it("shows the portfolio data-use and retention note", async () => {
+    auth.getSession.mockResolvedValue({ data: { session: null } });
+    await renderLanding();
+
+    expect(screen.getByText("This is a portfolio demo, so please don't upload confidential or personal data. Your questions and dataset details are sent to Anthropic's Claude to produce answers. Daily question limits apply, and guest chats and saved insights are deleted after about 48 hours.")).toBeInTheDocument();
+  });
+});

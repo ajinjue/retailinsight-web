@@ -199,23 +199,6 @@ function Index() {
         </div>
       </section>
 
-      {/* Stats strip */}
-      <section className="border-b border-border">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-6 py-12 md:grid-cols-4">
-          {[
-            ["12", "Allowlisted analysis tools"],
-            ["0", "Lines of AI-generated code executed"],
-            ["< 60s", "From demo to first answer"],
-            ["100%", "Results with visible provenance"],
-          ].map(([n, l]) => (
-            <div key={l}>
-              <p className="font-display text-4xl font-semibold text-primary">{n}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{l}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* How it works */}
       <section id="how" className="mx-auto max-w-7xl px-6 py-24">
         <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">How it works</p>
@@ -331,13 +314,6 @@ function Index() {
         </div>
       </section>
 
-      <section aria-labelledby="good-to-know" className="mx-auto max-w-7xl px-6 pb-16">
-        <h2 id="good-to-know" className="font-display text-3xl font-semibold">Good to know</h2>
-        <ul className="mt-6 grid gap-4 text-sm text-muted-foreground md:grid-cols-2">
-          {["This is a portfolio demo. Please don't upload confidential or personal data.", "The guest demo uses synthetic data from an invented store.", "Questions are limited each day to keep the demo free.", "Guest chats and saved insights are deleted after about 48 hours.", "Answers cover past sales. The app doesn't make forecasts."].map(text => <li key={text} className="rounded-xl border border-border bg-card p-4">{text}</li>)}
-        </ul>
-      </section>
-
       {/* CTA */}
       <section id="cta" className="px-6 pb-24">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-ink px-8 py-16 text-center text-ink-foreground md:py-20">
@@ -358,9 +334,14 @@ function Index() {
       </section>
 
       <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-6 py-8 text-sm text-muted-foreground md:flex-row">
-          <span>© 2026 RetailInsight AI · retailinsight-web</span>
-          <span>A portfolio MVP in retail analytics engineering.</span>
+        <div className="mx-auto max-w-7xl px-6 py-8 text-sm text-muted-foreground">
+          <p className="mb-4 max-w-3xl leading-6">
+            This is a portfolio demo, so please don't upload confidential or personal data. Your questions and dataset details are sent to Anthropic's Claude to produce answers. Daily question limits apply, and guest chats and saved insights are deleted after about 48 hours.
+          </p>
+          <div className="flex flex-col justify-between gap-2 md:flex-row">
+            <span>© 2026 RetailInsight AI · retailinsight-web</span>
+            <span>A portfolio MVP in retail analytics engineering.</span>
+          </div>
         </div>
       </footer>
     </div>
