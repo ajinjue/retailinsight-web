@@ -204,7 +204,7 @@ describe("Export CSV", () => {
     expect(file).toMatchObject({ filename: "sales-by-month.csv", rowsShown: 50, rowsTotal: 1200 });
     expect(file.blob.size).toBe(8);
     fetchSpy.mockResolvedValue(new Response("a", { status: 200 }));
-    expect(await api.exportCsv("run")).toMatchObject({ filename: "retailinsight-export.csv", rowsShown: null, rowsTotal: null });
+    expect(await api.exportCsv("run")).toMatchObject({ filename: "salesinplain-export.csv", rowsShown: null, rowsTotal: null });
   });
 
   it("turns export failures into typed errors", async () => {

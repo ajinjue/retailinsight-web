@@ -40,7 +40,7 @@ describe("shared signed-in navigation", () => {
 
   it.each(["banner", "navigation"] as const)("returns to the landing page through the %s logo", async (role) => {
     const router = await renderHeader();
-    fireEvent.click(within(screen.getByRole(role)).getByRole("link", { name: "RetailInsight AI home" }));
+    fireEvent.click(within(screen.getByRole(role)).getByRole("link", { name: "SalesInPlain home" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
     if (role === "navigation") expect(controls.openMenu).toHaveBeenCalledTimes(1);
   });

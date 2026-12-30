@@ -5,7 +5,7 @@ import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
 export const Route = createFileRoute("/forgot-password")({
   ssr: false,
-  head: () => pageMeta("Forgot password", "Request a password reset for your RetailInsight AI account."),
+  head: () => pageMeta("Forgot password", "Request a password reset for your SalesInPlain account."),
   component: () => (
     <AuthCard
       title="Reset your password"

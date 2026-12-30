@@ -14,9 +14,9 @@ export function TopBar({ onOpenMenu, businessName }: { onOpenMenu: () => void; b
   return (
     <header className="sticky top-0 z-20 shrink-0 border-b border-border bg-background">
       <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" aria-label="RetailInsight AI home" className="flex shrink-0 items-center gap-2 font-semibold text-foreground">
+        <Link to="/" aria-label="SalesInPlain home" className="flex shrink-0 items-center gap-2 font-semibold text-foreground">
           <BrandIcon className="h-5 w-5 text-teal" aria-hidden />
-          <span>RetailInsight AI</span>
+          <span>SalesInPlain</span>
         </Link>
         <Button variant="ghost" size="icon" className="ml-auto md:hidden" aria-label="Open navigation" onClick={onOpenMenu}>
           <Menu className="h-5 w-5" />

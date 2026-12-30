@@ -27,13 +27,13 @@ export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { demoEnded?: boolean } => search["demoEnded"] === true || search["demoEnded"] === "true" ? { demoEnded: true } : {},
   head: () => ({
     meta: [
-      { title: "RetailInsight AI — Analytics for small & medium retailers" },
+      { title: "SalesInPlain — Analytics for small & medium retailers" },
       {
         name: "description",
         content:
           "Upload your sales spreadsheet, confirm what your columns mean, and ask plain-language questions. Every number comes from a tested function.",
       },
-      { property: "og:title", content: "RetailInsight AI — Analytics for small & medium retailers" },
+      { property: "og:title", content: "SalesInPlain — Analytics for small & medium retailers" },
       {
         property: "og:description",
         content: "Context-aware retail analytics with traceable, deterministic answers.",
@@ -116,7 +116,7 @@ function Index() {
             <span className="grid size-8 place-items-center rounded-lg bg-accent text-accent-foreground">
               <BarChart3 className="size-4" />
             </span>
-            <span className="font-display text-lg font-semibold">RetailInsight AI</span>
+            <span className="font-display text-lg font-semibold">SalesInPlain</span>
           </a>
           <nav className="hidden items-center gap-8 text-sm text-ink-muted lg:flex">
             <a href="#how" className="hover:text-ink-foreground">How it works</a>
@@ -345,7 +345,7 @@ function Index() {
             This is a portfolio demo, so please don't upload confidential or personal data. Your questions and dataset details are sent to Anthropic's Claude to produce answers. Daily question limits apply, and guest chats and saved insights are deleted after about 48 hours.
           </p>
           <div className="flex flex-col justify-between gap-2 md:flex-row">
-            <span>© 2026 RetailInsight AI · retailinsight-web</span>
+            <span>© 2026 SalesInPlain</span>
             <span>A portfolio MVP in retail analytics engineering.</span>
           </div>
         </div>

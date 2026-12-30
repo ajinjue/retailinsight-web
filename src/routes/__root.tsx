@@ -82,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RetailInsight AI — Retail analytics you can trust" },
+      { title: "SalesInPlain — Retail analytics you can trust" },
       { name: "description", content: "Context-aware analytics and reporting for small and medium retailers: upload sales data, ask questions, get traceable answers." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "RetailInsight AI — Retail analytics you can trust" },
+      { property: "og:title", content: "SalesInPlain — Retail analytics you can trust" },
       { property: "og:description", content: "Context-aware analytics and reporting for small and medium retailers: upload sales data, ask questions, get traceable answers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

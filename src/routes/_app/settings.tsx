@@ -9,7 +9,7 @@ import { useSignOut } from "@/hooks/use-sign-out";
 import { BackendConnectionCard } from "@/components/settings/BackendConnectionCard";
 
 export const Route = createFileRoute("/_app/settings")({
-  head: () => pageMeta("Settings", "Manage your RetailInsight AI account settings."),
+  head: () => pageMeta("Settings", "Manage your SalesInPlain account settings."),
   component: Page,
 });
 

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/sign-up")({
     const { data } = await supabase.auth.getSession();
     if (data.session && !data.session.user.is_anonymous) throw redirect({ to: "/dashboard" });
   },
-  head: () => pageMeta("Create account", "Create your RetailInsight AI account to analyse your retail sales."),
+  head: () => pageMeta("Create account", "Create your SalesInPlain account to analyse your retail sales."),
   component: () => (
     <AuthCard
       title="Create your account"

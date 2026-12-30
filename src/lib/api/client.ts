@@ -335,7 +335,7 @@ async function exportCsv(runId: string): Promise<CsvExport> {
       throw new ApiError("network_error", "Network failure or timeout.", 0);
     }
     const disposition = res.headers.get("Content-Disposition") ?? "";
-    const filename = /filename="([^"]+)"/i.exec(disposition)?.[1] ?? "retailinsight-export.csv";
+    const filename = /filename="([^"]+)"/i.exec(disposition)?.[1] ?? "salesinplain-export.csv";
     return { blob, filename, rowsShown: headerNumber(res, "X-Rows-Shown"), rowsTotal: headerNumber(res, "X-Rows-Total") };
   } finally {
     clearTimeout(timer);

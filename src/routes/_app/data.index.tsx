@@ -6,7 +6,7 @@ import { UploadDialog } from "@/components/data/UploadDialog";
 import { useViewer } from "@/hooks/use-is-guest";
 
 export const Route = createFileRoute("/_app/data/")({
-  head: () => pageMeta("Data", "Manage sales datasets in your RetailInsight AI workspace."),
+  head: () => pageMeta("Data", "Manage sales datasets in your SalesInPlain workspace."),
   component: Page,
 });
 

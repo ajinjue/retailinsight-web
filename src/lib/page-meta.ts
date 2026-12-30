@@ -1,5 +1,5 @@
 export function pageMeta(title: string, description: string) {
-  const fullTitle = `${title} — RetailInsight AI`;
+  const fullTitle = `${title} — SalesInPlain`;
   return { meta: [
     { title: fullTitle }, { name: "description", content: description },
     { property: "og:title", content: fullTitle }, { property: "og:description", content: description },

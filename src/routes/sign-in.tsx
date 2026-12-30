@@ -14,7 +14,7 @@ export const Route = createFileRoute("/sign-in")({
     const { data } = await supabase.auth.getSession();
     if (data.session && !data.session.user.is_anonymous) throw redirect({ to: "/dashboard" });
   },
-  head: () => pageMeta("Sign in", "Sign in to your RetailInsight AI retail analytics workspace."),
+  head: () => pageMeta("Sign in", "Sign in to your SalesInPlain retail analytics workspace."),
   component: SignInPage,
 });
 
@@ -23,7 +23,7 @@ function SignInPage() {
   return (
     <AuthCard
       title="Sign in"
-      description="Welcome back to RetailInsight AI."
+      description="Welcome back to SalesInPlain."
       footer={<>No account yet? <Link to="/sign-up" className="text-teal underline">Create one</Link></>}
     >
       <SignInForm redirectTo={search.redirect ?? "/dashboard"} />

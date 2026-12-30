@@ -4,9 +4,9 @@ import { BrandIcon, NAV_ITEMS } from "./nav-items";
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Main" className="flex h-full flex-col bg-navy text-navy-foreground">
-      <Link to="/" aria-label="RetailInsight AI home" onClick={onNavigate} className="flex h-14 items-center gap-2 border-b border-navy-foreground/10 px-5">
+      <Link to="/" aria-label="SalesInPlain home" onClick={onNavigate} className="flex h-14 items-center gap-2 border-b border-navy-foreground/10 px-5">
         <BrandIcon className="h-5 w-5 text-navy-foreground" aria-hidden />
-        <span className="font-semibold">RetailInsight AI</span>
+        <span className="font-semibold">SalesInPlain</span>
       </Link>
       <ul className="flex-1 space-y-1 p-3">
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (

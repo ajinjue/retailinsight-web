@@ -5,7 +5,7 @@ import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
-  head: () => pageMeta("Set a new password", "Set a new password for your RetailInsight AI account."),
+  head: () => pageMeta("Set a new password", "Set a new password for your SalesInPlain account."),
   component: () => (
     <AuthCard title="Set a new password">
       <ResetPasswordForm />

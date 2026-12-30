@@ -7,7 +7,7 @@ export function AuthCard({ title, description, children, footer }: { title: stri
     <div className="flex min-h-screen items-center justify-center bg-app-bg px-4 py-10 font-sans">
       <div className="w-full max-w-sm">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 font-semibold text-navy">
-          <BrandIcon className="h-5 w-5 text-teal" aria-hidden />RetailInsight AI
+          <BrandIcon className="h-5 w-5 text-teal" aria-hidden />SalesInPlain
         </Link>
         <div className="rounded-lg border border-border bg-card p-6 shadow-xs">
           <h1 className="text-xl font-semibold text-foreground">{title}</h1>
