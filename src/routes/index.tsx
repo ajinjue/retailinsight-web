@@ -102,7 +102,7 @@ const collaborators = [
   },
 ];
 
-const bars = [62, 48, 70, 55, 78, 92, 66];
+const bars = [68.6, 57.9, 89.2, 73.3, 95.4, 100, 97.5];
 
 function Index() {
   const { demoEnded } = Route.useSearch();
@@ -163,22 +163,20 @@ function Index() {
           <div className="relative">
             <div className="rounded-2xl border border-ink-border bg-ink-foreground/5 p-5 shadow-[var(--shadow-card)] backdrop-blur-md">
               <div className="flex items-center justify-between font-mono text-xs text-ink-muted">
-                <span>northside_store_2026.csv · v3 <span className="ml-2 rounded border border-ink-border px-2 py-0.5">Example</span></span>
-                <span className="rounded bg-accent/15 px-2 py-0.5 text-accent">quality 96%</span>
+                <span>Demo Retail Co. · v2 <span className="ml-2 rounded border border-ink-border px-2 py-0.5">Example</span></span>
               </div>
               <div className="mt-4 rounded-xl bg-ink-foreground/5 p-4 text-sm">
                 <span className="text-ink-muted">You asked</span>
-                <p className="mt-1">Which weekday drives the most net sales this quarter?</p>
+                <p className="mt-1">Which weekday had the highest net sales from July to September 2026?</p>
               </div>
               <div className="mt-4 rounded-xl border border-ink-border p-4">
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-xs text-ink-muted">Net sales by weekday</p>
-                    <p className="font-display text-3xl font-semibold">Saturday · $48.2k</p>
+                    <p className="text-xs text-ink-muted">Net sales by weekday (CAD)</p>
+                    <p className="font-display text-3xl font-semibold">Saturday · $86.3k</p>
                   </div>
-                  <span className="text-sm text-chart-2">+18% vs avg</span>
                 </div>
-                <div className="mt-5 flex h-32 items-end gap-2">
+                <div className="mt-5 flex h-32 items-end gap-2" role="img" aria-label="Bar chart of net sales by weekday: Saturday is highest at $86.3k.">
                   {bars.map((h, i) => (
                     <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
                       <div
@@ -191,7 +189,7 @@ function Index() {
                 </div>
               </div>
               <div className="mt-4 rounded-lg bg-ink-foreground/5 px-3 py-2 font-mono text-[11px] text-ink-muted">
-                tool: sales_by_period · group: day_of_week · range: 2026-07-01 → 2026-09-30 · rows: 12,408
+                tool: group_by_dimension · group: day_of_week · range: 2026-07-01 → 2026-09-30 · rows: 3,385
               </div>
             </div>
             <div className="absolute -bottom-6 -left-6 hidden items-center gap-2 rounded-xl bg-card px-4 py-3 text-sm text-card-foreground shadow-[var(--shadow-card)] md:flex">
