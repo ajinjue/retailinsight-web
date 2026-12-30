@@ -5,6 +5,7 @@ import { profileInsert, profileUpdate, type ProfileFields } from "@/lib/business
 
 export const businessProfileQuery = (userId: string, isGuest = false) => queryOptions({
   queryKey: isGuest ? ["business-profile", userId, "demo"] : ["business-profile", userId],
+  enabled: !!userId,
   staleTime: 60_000,
   retry: false,
   queryFn: async () => {

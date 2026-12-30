@@ -96,7 +96,7 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
   }, [clearRetryTimer, patchRun]);
 
   const pollForAnswer = useCallback(async (next: AnalystRun) => {
-    if (!next.conversationId || polling.current.has(next.clientId)) return;
+    if (!userId || !next.conversationId || polling.current.has(next.clientId)) return;
     polling.current.add(next.clientId);
     try {
       for (let attempt = 0; attempt < 24; attempt += 1) {
@@ -201,7 +201,7 @@ export function AnalystControllerProvider({ userId, children }: { userId: string
     });
   };
   const resumePending = (datasetId: string, conversationId: string, message: ConversationMessage) => {
-    if (!message.client_message_id || inFlight.current || runRef.current?.clientId === message.client_message_id) return;
+    if (!userId || !message.client_message_id || inFlight.current || runRef.current?.clientId === message.client_message_id) return;
     const next: AnalystRun = {
       clientId: message.client_message_id, text: message.content, datasetId, conversationId, status: "sending",
       answer: null, error: null, stage: null, preserveText: false, autoRetryUsed: false, busyRepeated: false,

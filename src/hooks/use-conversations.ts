@@ -20,6 +20,7 @@ export const conversationsQuery = (userId: string, datasetId: string) => queryOp
 /** The five most recently updated conversations across every dataset, with the dataset name. */
 export const recentConversationsQuery = (userId: string) => queryOptions({
   queryKey: ["conversations", userId, "recent"],
+  enabled: !!userId,
   retry: false,
   queryFn: async () => {
     const { data, error } = await supabase
@@ -64,13 +65,13 @@ export const messagesQuery = (userId: string, conversationId: string) => queryOp
 });
 
 export function useConversations(userId: string, datasetId: string | null) {
-  return useQuery({ ...conversationsQuery(userId, datasetId ?? "none"), enabled: !!datasetId });
+  return useQuery({ ...conversationsQuery(userId, datasetId ?? "none"), enabled: !!userId && !!datasetId });
 }
 
 export function useConversation(userId: string, conversationId: string | null) {
-  return useQuery({ ...conversationQuery(userId, conversationId ?? "none"), enabled: !!conversationId });
+  return useQuery({ ...conversationQuery(userId, conversationId ?? "none"), enabled: !!userId && !!conversationId });
 }
 
 export function useMessages(userId: string, conversationId: string | null) {
-  return useQuery({ ...messagesQuery(userId, conversationId ?? "none"), enabled: !!conversationId });
+  return useQuery({ ...messagesQuery(userId, conversationId ?? "none"), enabled: !!userId && !!conversationId });
 }

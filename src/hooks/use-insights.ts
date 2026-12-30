@@ -5,7 +5,7 @@ import type { InsightDetail, InsightItem } from "@/lib/insights";
 
 export const INSIGHTS_SELECT = "id, title, note, pinned, created_at, dataset_id, analysis_run_id, conversation_id:answer_json->>conversation_id, message_id:answer_json->>message_id, headline:answer_json->answer->>headline, version_id:answer_json->result->>dataset_version_id";
 export const insightQuery = (userId: string, id: string) => queryOptions({
-  queryKey: ["insights", userId, "detail", id], retry: false,
+  queryKey: ["insights", userId, "detail", id], enabled: !!userId && !!id, retry: false,
   queryFn: async (): Promise<InsightDetail | null> => {
     const { data, error } = await supabase.from("saved_insights").select(`${INSIGHTS_SELECT}, answer_json`).eq("user_id", userId).eq("id", id).maybeSingle();
     if (error) throw new Error("We couldn't load this insight. Please try again.");
