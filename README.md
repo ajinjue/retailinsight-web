@@ -1,4 +1,4 @@
-# retailinsight-web
+# SalesInPlain
 
 I want to create an analytic/reporting app for small and medium size retail businesses. Attached is the product requirement documentation that shows the role of Lovable and her collaborator tools in the project. The name of this project is SalesInPlain.
 
