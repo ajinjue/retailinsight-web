@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { safeSignInRedirect } from "@/lib/sign-in-redirect";
 import { Route } from "@/routes/sign-in";
 
-const origin = "https://retailinsight-web.lovable.app";
+const origin = "https://salesinplain.lovable.app";
 describe("sign-in redirect safety", () => {
   it.each(["//evil.com", "/\\evil.com", "/\t/evil.com", "javascript:alert(1)", "https://evil.com", "/\n/evil.com", "/path\u0000", "/path\u007f", "", undefined])("rejects unsafe redirect %s", (value) => {
     expect(safeSignInRedirect(value, origin)).toBe("/dashboard");

@@ -8,7 +8,7 @@ import { safeSignInRedirect } from "@/lib/sign-in-redirect";
 export const Route = createFileRoute("/sign-in")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { redirect?: string } => {
-    return { redirect: safeSignInRedirect(s["redirect"], typeof window === "undefined" ? "https://retailinsight-web.lovable.app" : window.location.origin) };
+    return { redirect: safeSignInRedirect(s["redirect"], typeof window === "undefined" ? "https://salesinplain.lovable.app" : window.location.origin) };
   },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();

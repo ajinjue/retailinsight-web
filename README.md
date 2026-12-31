@@ -6,7 +6,7 @@ Create a professional and high first impressive landing page for the project and
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://retailinsight-web.lovable.app
+**Live app**: https://salesinplain.lovable.app
 
 ## Build with Lovable
 
