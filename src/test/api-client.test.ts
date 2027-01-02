@@ -28,7 +28,7 @@ describe("api client", () => {
     const request = { current_version_id: "v1", expected_version_id: "v2" };
     expect(await api.switchVersion("data/id", request)).toEqual(profile);
     const [url, options] = fetch.mock.calls[0]!;
-    expect(url).toBe("https://retailinsight-api.onrender.com/api/datasets/data%2Fid");
+    expect(url).toBe("https://salesinplain-api-380802479895.us-east4.run.app/api/datasets/data%2Fid");
     expect(options?.method).toBe("PATCH");
     expect(JSON.parse(String(options?.body))).toEqual(request);
     expect((options?.headers as Headers).get("Authorization")).toBe("Bearer tok");
